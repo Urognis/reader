@@ -190,6 +190,7 @@
   .blk.heading.lv3{font-size:1.07em}
   .blk.heading.lv4,.blk.heading.lv5,.blk.heading.lv6{font-size:1em}
   .seg{border-radius:4px;transition:background-color .16s ease,color .16s ease}
+  .seg-instant .seg{transition:none !important}
   .seg.en{color:var(--en);font-size:.92em}
   .hide-en .seg.en{display:none}
   .seg.zh{cursor:pointer}
@@ -1450,7 +1451,7 @@
     btnStyle: DEFAULT_BTN_STYLE, skinOverrides: {}, pageWidth: 1160,
     keys: { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, home: DEFAULT_KEYS.home },
     tocOpen: true, barCollapsed: false,
-    annotations: {}, marked: {}
+    annotations: {}, marked: {}, zhSpans: [], appliedCur: -1
   };
   var capturing = null;
   var editingZh = -1;
@@ -2024,7 +2025,27 @@
     a.sort(function (x, y) { return x - y; });
     return a;
   }
-  function docSig(blocks) { return JSON.stringify(blocks); }
+  // 文档签名：改用短哈希，不再把整篇文本再存一份（超长文档在 iPhone 上很吃内存）
+  function docSig(blocks) {
+    var h1 = 0x811c9dc5, h2 = 0x9747b28c, len = 0;
+    function feed(s) {
+      for (var i = 0; i < s.length; i++) {
+        var c = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 0x01000193);
+        h2 = Math.imul(h2 ^ c, 0x85ebca6b);
+        h2 ^= h2 >>> 13;
+        len++;
+      }
+    }
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      if (!b) continue;
+      feed(b.type === 'heading' ? ('H' + (parseInt(b.level, 10) || 1) + '\u0001') : 'B\u0001');
+      feed(b.text || '');
+      feed('\u0002');
+    }
+    return 'h:' + len + ':' + (h1 >>> 0).toString(36) + ':' + (h2 >>> 0).toString(36);
+  }
 
   function sanitizeSrcBlocks(arr) {
     if (!Array.isArray(arr)) return null;
@@ -2098,7 +2119,7 @@
     }
     var createdAt = Number(raw.createdAt) || Date.now();
     var updatedAt = Number(raw.updatedAt) || createdAt;
-    var sig = typeof raw.sig === 'string' && raw.sig ? raw.sig : docSig(blocks);
+    var sig = (typeof raw.sig === 'string' && raw.sig.indexOf('h:') === 0) ? raw.sig : docSig(blocks);
     return { id: id, name: name, createdAt: createdAt, updatedAt: updatedAt, sig: sig, srcBlocks: blocks, cur: cur, annotations: annotations, marked: marked, total: total };
   }
 
@@ -2404,7 +2425,9 @@
 
   function renderContent() {
     contentEl.innerHTML = '';
+    contentEl.classList.remove('seg-instant');
     var frag = document.createDocumentFragment();
+    var zhSpans = [];
     for (var b = 0; b < state.blocks.length; b++) {
       var blk = state.blocks[b];
       if (blk.kind === 'heading') {
@@ -2423,7 +2446,11 @@
         var span = document.createElement('span');
         span.className = 'seg ' + (seg.zh ? 'zh' : 'en');
         span.textContent = seg.core;
-        if (seg.zh) span.dataset.i = String(seg.zhPos);
+        if (seg.zh) {
+          span.dataset.i = String(seg.zhPos);
+          if (state.marked[seg.zhPos]) span.classList.add('marked');
+          zhSpans[seg.zhPos] = span;
+        }
         p.appendChild(span);
         if (seg.zh && state.annotations[seg.zhPos]) {
           p.appendChild(createAnnEl(seg.zhPos, state.annotations[seg.zhPos]));
@@ -2433,16 +2460,39 @@
       frag.appendChild(p);
     }
     contentEl.appendChild(frag);
+    state.zhSpans = zhSpans;
+    state.appliedCur = -1;
     contentEl.classList.toggle('hide-en', !state.showEn);
   }
 
   function applySegClasses() {
-    var spans = contentEl.querySelectorAll('.seg.zh');
-    for (var k = 0; k < spans.length; k++) {
-      var i = Number(spans[k].dataset.i);
-      spans[k].classList.toggle('read', i < state.cur);
-      spans[k].classList.toggle('current', i === state.cur);
-      spans[k].classList.toggle('marked', !!state.marked[i]);
+    // 只更新发生变化的那一段句子（跳跃时不再全文遍历上万/几万个 span）
+    var spans = state.zhSpans || [];
+    var cur = state.cur;
+    var prev = state.appliedCur;
+    if (typeof prev !== 'number') prev = -1;
+    var from = prev < 0 ? 0 : Math.min(prev, cur);
+    var to = prev < 0 ? cur : Math.max(prev, cur);
+    if (from < 0) from = 0;
+    if (to >= spans.length) to = spans.length - 1;
+    // 跨度大时临时关闭过渡动画：否则成千上万个句子会同时跑颜色过渡，iPhone 上直接卡死/闪退
+    var many = (to - from) > 60;
+    if (many) contentEl.classList.add('seg-instant');
+    for (var i = from; i <= to; i++) {
+      var el = spans[i];
+      if (!el) continue;
+      var wantRead = i < cur;
+      var wantCur = i === cur;
+      var wantMark = !!state.marked[i];
+      if (el.classList.contains('read') !== wantRead) el.classList.toggle('read', wantRead);
+      if (el.classList.contains('current') !== wantCur) el.classList.toggle('current', wantCur);
+      if (el.classList.contains('marked') !== wantMark) el.classList.toggle('marked', wantMark);
+    }
+    state.appliedCur = cur;
+    if (many) {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { contentEl.classList.remove('seg-instant'); });
+      });
     }
     updateMarkButton();
   }
@@ -2472,8 +2522,10 @@
     if (r.top >= topBound && r.bottom <= bottomBound) return;
     var usable = vh - topBound;
     var desiredTop = topBound + Math.min(usable * 0.3, 240);
-    var y = window.scrollY + r.top - desiredTop;
-    window.scrollTo({ top: Math.max(0, y), behavior: reduceMotion() ? 'auto' : 'smooth' });
+    var y = Math.max(0, window.scrollY + r.top - desiredTop);
+    // 长距离一律瞬移：在 iPhone 上平滑滚动跨越很长的页面容易内存暴涨而崩溃
+    if (reduceMotion() || Math.abs(y - window.scrollY) > vh * 1.5) window.scrollTo(0, y);
+    else window.scrollTo({ top: y, behavior: 'smooth' });
   }
 
   function goTo(pos, opts) {
@@ -2642,18 +2694,28 @@
   function jumpToHeading(idx) {
     var h = state.headings[idx];
     if (!h) return;
-    var headEl = contentEl.querySelector('.blk.heading[data-h="' + idx + '"]');
+    // 手机上先把目录收起来（不触发自动滚动），再跳转，避免两次滚动打架
+    if (window.innerWidth < 760) setTocOpen(false, true, { noScroll: true });
     if (h.zhStart >= 0) goTo(h.zhStart, { scroll: false });
-    if (headEl) {
-      updateBarHeight();
-      var topBound = toolbarEl.getBoundingClientRect().bottom + 16;
-      var y = window.scrollY + headEl.getBoundingClientRect().top - topBound;
-      window.scrollTo({ top: Math.max(0, y), behavior: reduceMotion() ? 'auto' : 'smooth' });
-    } else if (h.zhStart >= 0) {
-      var el = contentEl.querySelector('.seg.zh[data-i="' + h.zhStart + '"]');
-      if (el) ensureVisible(el);
+    updateBarHeight();
+    var headEl = contentEl.querySelector('.blk.heading[data-h="' + idx + '"]');
+    var target = headEl || (h.zhStart >= 0 ? contentEl.querySelector('.seg.zh[data-i="' + h.zhStart + '"]') : null);
+    if (!target) return;
+    var vh = window.innerHeight;
+    var topBound = toolbarEl.getBoundingClientRect().bottom + 16;
+    var y = Math.max(0, window.scrollY + target.getBoundingClientRect().top - topBound);
+    if (reduceMotion() || Math.abs(y - window.scrollY) > vh * 1.5) {
+      // 远距离瞬移：不做跨半本书的平滑滚动（iPhone 上会内存暴涨而崩溃）
+      window.scrollTo(0, y);
+      requestAnimationFrame(function () {
+        var tb = toolbarEl.getBoundingClientRect().bottom + 16;
+        var r2 = target.getBoundingClientRect();
+        var y2 = Math.max(0, window.scrollY + r2.top - tb);
+        if (Math.abs(y2 - window.scrollY) > 4) window.scrollTo(0, y2);
+      });
+    } else {
+      window.scrollTo({ top: y, behavior: 'smooth' });
     }
-    if (window.innerWidth < 760) setTocOpen(false, true);
   }
 
   function updateTocActive() {
@@ -2676,7 +2738,8 @@
     }
   }
 
-  function setTocOpen(open, persist) {
+  function setTocOpen(open, persist, opts) {
+    opts = opts || {};
     state.tocOpen = !!open;
     var has = state.headings && state.headings.length > 0;
     var actual = state.tocOpen && has;
@@ -2686,7 +2749,7 @@
     updateBarHeight();
     if (persist !== false) touchSettings();
     if (actual) updateTocActive();
-    if (state.cur >= 0) {
+    if (!opts.noScroll && state.cur >= 0) {
       var el = contentEl.querySelector('.seg.zh.current');
       if (el) {
         requestAnimationFrame(function () {
