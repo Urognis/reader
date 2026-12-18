@@ -366,15 +366,18 @@
   @media (max-width:760px), (pointer:coarse){
     .float-nav{
       display:inline-flex;align-items:center;justify-content:center;
-      position:fixed;top:63%;bottom:auto;z-index:25;
-      width:56px;height:56px;padding:0;margin:0;border-radius:50%;
+      position:fixed;top:var(--floatY,60%);z-index:25;
+      width:48px;height:48px;padding:0;margin:0;border-radius:50%;
       background:var(--panel);color:var(--accent);
-      border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.14);
-      opacity:.62;-webkit-tap-highlight-color:transparent;
+      border:1px solid var(--border);box-shadow:0 3px 10px rgba(0,0,0,.12);
+      opacity:.5;-webkit-tap-highlight-color:transparent;
+      touch-action:none;-webkit-user-select:none;user-select:none;
     }
+    .float-nav svg{width:22px;height:22px;pointer-events:none}
+    .float-nav.dragging{opacity:.95;transform:none}
     .float-nav:active{opacity:1;transform:none;background:var(--accent-weak)}
-    #floatPrev{left:calc(50% - 76px)}
-    #floatNext{right:calc(50% - 76px)}
+    #floatPrev{left:var(--floatX,6px)}
+    #floatNext{right:var(--floatX,6px)}
     body.no-float-nav .float-nav,body.toc-open .float-nav{display:none}
     .slimbar #btnFloatNav{display:inline-flex;margin-left:auto}
     .card{padding:22px 18px 18px}
@@ -1870,7 +1873,7 @@
     cur: -1, showEn: true, fontSize: 19, lineHeight: 1.9, font: 'song', skin: DEFAULT_SKIN, bg: '',
     btnStyle: DEFAULT_BTN_STYLE, skinOverrides: {}, pageWidth: 1160,
     keys: { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, home: DEFAULT_KEYS.home },
-    tocOpen: true, barCollapsed: false, floatNav: true,
+    tocOpen: true, barCollapsed: false, floatNav: true, floatNavY: 60, floatNavX: 6,
     annotations: {}, marked: {}, zhSpans: [], appliedCur: -1
   };
   var capturing = null;
@@ -2298,7 +2301,7 @@
         skin: state.skin, bg: state.bg, skinOverrides: state.skinOverrides,
         btnStyle: state.btnStyle, pageWidth: state.pageWidth,
         font: state.font, fontSize: state.fontSize, lineHeight: state.lineHeight,
-        showEn: state.showEn, keys: state.keys, tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav,
+        showEn: state.showEn, keys: state.keys, tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatNavY: state.floatNavY, floatNavX: state.floatNavX,
         activeId: state.activeId, updatedAt: state.settingsUpdatedAt
       }));
     } catch (e) {}
@@ -2345,6 +2348,8 @@
     if (typeof s.tocOpen === 'boolean') state.tocOpen = s.tocOpen;
     if (typeof s.barCollapsed === 'boolean') state.barCollapsed = s.barCollapsed;
     if (typeof s.floatNav === 'boolean') state.floatNav = s.floatNav;
+    if (typeof s.floatNavY === 'number') state.floatNavY = clamp(Math.round(s.floatNavY), 6, 92);
+    if (typeof s.floatNavX === 'number') state.floatNavX = clamp(Math.round(s.floatNavX), 0, 400);
     if (typeof s.activeId === 'string') state.activeId = s.activeId;
     if (typeof s.updatedAt === 'number') state.settingsUpdatedAt = s.updatedAt;
     dedupeKeys();
@@ -3198,11 +3203,68 @@
   function applyFloatNav() {
     state.floatNav = state.floatNav !== false;
     document.body.classList.toggle('no-float-nav', !state.floatNav);
+    applyFloatPos();
     var b = $('btnFloatNav');
     if (b) {
       b.setAttribute('aria-pressed', String(state.floatNav));
-      b.title = (state.floatNav ? '隐藏' : '显示') + '手机上的悬浮翻页按钮';
+      b.title = (state.floatNav ? '隐藏' : '显示') + '手机上的悬浮翻页按钮（可拖动调整位置）';
     }
+  }
+
+  // 悬浮按钮位置：左右对称，可拖动；位置记在设置里
+  function applyFloatPos() {
+    var root = document.documentElement;
+    var maxX = Math.max(0, window.innerWidth - 48);
+    var x = clamp(Math.round(typeof state.floatNavX === 'number' ? state.floatNavX : 6), 0, maxX);
+    root.style.setProperty('--floatY', clamp(typeof state.floatNavY === 'number' ? state.floatNavY : 60, 6, 92) + '%');
+    root.style.setProperty('--floatX', x + 'px');
+  }
+
+  // 悬浮翻页按钮：点一下翻句，按住拖动可调整位置（拖完不触发翻句）
+  function bindFloatNav(el, action) {
+    if (!el) return;
+    var g = null, moved = false;
+    function endDrag() {
+      if (!g) return;
+      var wasMoved = g.moved;
+      var y = g.lastY, x = g.lastX;
+      el.classList.remove('dragging');
+      g = null;
+      if (wasMoved) {
+        moved = true;
+        if (typeof y === 'number') state.floatNavY = Math.round(y);
+        if (typeof x === 'number') state.floatNavX = Math.round(x);
+        touchSettings();
+        setTimeout(function () { moved = false; }, 80);
+      }
+    }
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button && e.button !== 0) return;
+      var r = el.getBoundingClientRect();
+      g = { id: e.pointerId, startX: e.clientX, startY: e.clientY, offX: e.clientX - r.left, offY: e.clientY - r.top, which: el.id === 'floatPrev' ? 'prev' : 'next', moved: false };
+      moved = false;
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      el.classList.add('dragging');
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!g || e.pointerId !== g.id) return;
+      if (!g.moved && Math.abs(e.clientX - g.startX) < 6 && Math.abs(e.clientY - g.startY) < 6) return;
+      g.moved = true;
+      var w = 48;
+      var ny = clamp(((e.clientY - g.offY) / (window.innerHeight || 1)) * 100, 6, 92);
+      var left = clamp(e.clientX - g.offX, 0, Math.max(0, window.innerWidth - w));
+      var nx = g.which === 'prev' ? left : clamp(window.innerWidth - (left + w), 0, Math.max(0, window.innerWidth - w));
+      document.documentElement.style.setProperty('--floatY', ny + '%');
+      document.documentElement.style.setProperty('--floatX', nx + 'px');
+      g.lastY = ny; g.lastX = nx;
+    });
+    el.addEventListener('pointerup', function (e) { if (g && e.pointerId === g.id) endDrag(); });
+    el.addEventListener('pointercancel', function (e) { if (g && e.pointerId === g.id) endDrag(); });
+    el.addEventListener('click', function (e) {
+      if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; return; }
+      action();
+      el.blur();
+    });
   }
 
   function setFloatNav(on, persist) {
@@ -3401,7 +3463,7 @@
       font: state.font, fontSize: state.fontSize, lineHeight: state.lineHeight,
       showEn: state.showEn,
       keys: { prev: state.keys.prev, next: state.keys.next, mark: state.keys.mark, en: state.keys.en, ann: state.keys.ann, home: state.keys.home },
-      tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav
+      tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatNavY: state.floatNavY, floatNavX: state.floatNavX
     };
   }
 
@@ -3502,6 +3564,8 @@
         if (typeof s.tocOpen === 'boolean') state.tocOpen = s.tocOpen;
         if (typeof s.barCollapsed === 'boolean') state.barCollapsed = s.barCollapsed;
         if (typeof s.floatNav === 'boolean') state.floatNav = s.floatNav;
+        if (typeof s.floatNavY === 'number') state.floatNavY = clamp(Math.round(s.floatNavY), 6, 92);
+        if (typeof s.floatNavX === 'number') state.floatNavX = clamp(Math.round(s.floatNavX), 0, 400);
       }
       state.font = resolveFont(state.font);
       applyTheme();
@@ -3667,8 +3731,8 @@
   bindButton($('btnNotes'), openNotesDialog);
   bindButton($('btnBarToggle'), function () { setBarCollapsed(!state.barCollapsed); });
   bindButton($('btnFloatNav'), function () { setFloatNav(!state.floatNav); });
-  bindButton($('floatPrev'), prev);
-  bindButton($('floatNext'), next);
+  bindFloatNav($('floatPrev'), prev);
+  bindFloatNav($('floatNext'), next);
   bindButton($('btnFontDown'), function () { setFontSize(state.fontSize - 1); });
   bindButton($('btnFontUp'), function () { setFontSize(state.fontSize + 1); });
   bindButton($('btnLhDown'), function () { setLineHeight(state.lineHeight - 0.1); });
