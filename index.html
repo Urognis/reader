@@ -151,7 +151,7 @@
   .opt-label{font-size:13px;color:var(--en);white-space:nowrap}
   .val{min-width:2.6em;text-align:center;font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
   #pbar{height:2px;background:transparent}
-  #pfill{height:100%;width:0;background:var(--accent);transition:width .18s ease}
+  #pfill{height:100%;width:0;background:var(--accent)}
   body.bar-collapsed #barMain{display:none}
 
   /* ---------- 阅读区 ---------- */
@@ -359,8 +359,24 @@
   }
   #toast.show{opacity:.92;transform:translate(-50%,0)}
 
+  /* ---------- 手机悬浮翻页按钮（仅移动端显示，可在顶部「悬浮翻页」关闭） ---------- */
+  .float-nav,.slimbar #btnFloatNav{display:none}
+
   /* ---------- 移动端 / 触屏优化 ---------- */
   @media (max-width:760px), (pointer:coarse){
+    .float-nav{
+      display:inline-flex;align-items:center;justify-content:center;
+      position:fixed;bottom:calc(20px + env(safe-area-inset-bottom, 0px));z-index:25;
+      width:56px;height:56px;padding:0;margin:0;border-radius:50%;
+      background:var(--panel);color:var(--accent);
+      border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.14);
+      opacity:.6;-webkit-tap-highlight-color:transparent;
+    }
+    .float-nav:active{opacity:1;transform:none;background:var(--accent-weak)}
+    #floatPrev{left:14px}
+    #floatNext{right:14px}
+    body.no-float-nav .float-nav,body.toc-open .float-nav{display:none}
+    .slimbar #btnFloatNav{display:inline-flex;margin-left:auto}
     .card{padding:22px 18px 18px}
     #input{height:36vh}
     .doc-open{padding:12px}
@@ -778,6 +794,7 @@
   <div class="slimbar">
     <button id="btnBarToggle" class="mini" aria-expanded="true" title="收起或展开顶部工具栏（手机上可收起，留出更多阅读空间）"><span id="barToggleIcon">▾</span> <span id="barToggleText">收起</span></button>
     <span id="progress">0 / 0</span>
+    <button id="btnFloatNav" class="mini" aria-pressed="true" title="显示或隐藏手机上的悬浮翻页按钮">悬浮翻页</button>
   </div>
   <div id="barMain">
     <div class="bar bar-nav">
@@ -836,6 +853,8 @@
 
 <main id="reader" class="hidden">
   <article id="content"></article>
+  <button id="floatPrev" class="float-nav" type="button" aria-label="上一句" title="上一句"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="floatNext" class="float-nav" type="button" aria-label="下一句" title="下一句"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </main>
 
 <!-- 目录面板 -->
@@ -1051,12 +1070,12 @@
   var CLOSERS = { '\u201d': 1, '\u2019': 1, '\u300d': 1, '\u300f': 1, '\u201c': 0,
                   '\uff09': 1, ')': 1, '\u3011': 1, ']': 1, '\u300b': 1, '\u3009': 1,
                   '"': 1, "'": 1 };
-  var NEXT_AFTER_ASCII_END = /[\s()\]\uFF08\uFF09\u3011\u300b\u3009"'\u201d\u2019\u300d\u300f\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
+  var NEXT_AFTER_ASCII_END = /[\s()\]\uFF08\uFF09\u3011\u300b\u3009"'\u201d\u2019\u300d\u300f\u2014\u2015\u201c\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
 
   function isTerm(text, i) {
     var ch = text.charAt(i);
-    if (ch === '\u3002' || ch === '\uFF01' || ch === '\uFF1F' || ch === '\uFF0E' || ch === '\u2026') {
-      return true; // 。！？．…
+    if (ch === '\u3002' || ch === '\uFF01' || ch === '\uFF1F' || ch === '\uFF0E' || ch === '\u2026' || ch === '\u22EF') {
+      return true; // 。！？．…⋯
     }
     if (ch === '!' || ch === '?' || ch === '.') {
       var prev = i > 0 ? text.charAt(i - 1) : '';
@@ -1104,13 +1123,19 @@
     return n;
   }
 
+  var ZH_HARD_PUNCT = /[\u3002\uFF0C\u3001\uFF1B\uFF1A\uFF01\uFF1F\u2026\u22EF]/; // 。，、；：！？…⋯
+
   function isChineseSentence(core) {
     var cjk = countCJK(core);
     if (!cjk) return false;
-    var latin = (core.match(/[A-Za-z]/g) || []).length;
-    // 中文字数至少达到英文字母数的一半，才视为以中文为主体的句子；
-    // 这样整句英文中夹一个中文书名号之类的不会被误选
-    return cjk * 2 >= latin;
+    var latinWords = (core.match(/[A-Za-z]+/g) || []).length;
+    var latinLetters = (core.match(/[A-Za-z]/g) || []).length;
+    if (!latinLetters) return true; // 没有拉丁字母 → 纯中文句
+    // 带中文句读标点（。，、；：！？…）且有两个以上汉字 → 中文句，哪怕里面夹了英文引文
+    if (cjk >= 2 && ZH_HARD_PUNCT.test(core)) return true;
+    // 否则按“汉字数 vs 英文单词数/字母数”比较（不再只用字母数硬算：夹两三个英文单词的中文短句会被误判成英文）
+    if (cjk >= 3 && cjk * 2 >= latinWords && cjk * 3 >= latinLetters) return true;
+    return cjk * 3 >= latinLetters;
   }
 
   function buildSegments(text) {
@@ -1414,6 +1439,82 @@
   var ACTION_LABEL = { prev: '上一句', next: '下一句', mark: '高亮当前句', en: '显示/隐藏英文', ann: '写/编辑批注', home: '返回主页' };
   var KEY_BTN = { prev: 'keyPrevBtn', next: 'keyNextBtn', mark: 'keyMarkBtn', en: 'keyEnBtn', ann: 'keyAnnBtn', home: 'keyHomeBtn' };
   var FONT_KEYS = ['song', 'noto', 'kai', 'fangsong', 'hei', 'yuanti'];
+  // 字体选项名称 + “真正有区分度”的字体名：用来检测这台设备上到底装了哪些字体
+  var FONT_LABELS = { song: '宋体', noto: '思源宋体', kai: '楷体', fangsong: '仿宋', hei: '黑体', yuanti: '圆体' };
+  var FONT_CHECK = {
+    song: ['Songti SC', 'STSong', 'SimSun'],
+    noto: ['Noto Serif SC', 'Source Han Serif SC'],
+    kai: ['Kaiti SC', 'STKaiti', 'KaiTi'],
+    fangsong: ['STFangsong', 'FangSong', 'FangSong_GB2312'],
+    hei: ['PingFang SC', 'Heiti SC', 'Microsoft YaHei', 'Hiragino Sans GB'],
+    yuanti: ['Yuanti SC']
+  };
+  // 本机没有该字体时的退路（按顺序找第一个本机有的）
+  var FONT_FALLBACK = {
+    song: ['song', 'hei'],
+    noto: ['noto', 'song', 'hei'],
+    kai: ['kai', 'song', 'hei'],
+    fangsong: ['fangsong', 'song', 'hei'],
+    hei: ['hei', 'song'],
+    yuanti: ['yuanti', 'hei', 'song']
+  };
+  var fontAvail = {};
+
+  function isFontInstalled(name) {
+    try {
+      var cv = document.createElement('canvas');
+      var ctx = cv.getContext && cv.getContext('2d');
+      if (!ctx) return true;
+      var sample = '汉字字体测试国永东ABCabc123';
+      var bases = ['monospace', 'serif', 'sans-serif'];
+      for (var i = 0; i < bases.length; i++) {
+        ctx.font = '40px ' + bases[i];
+        var w0 = ctx.measureText(sample).width;
+        ctx.font = '40px "' + name + '", ' + bases[i];
+        var w1 = ctx.measureText(sample).width;
+        if (Math.abs(w1 - w0) > 0.5) return true;
+      }
+      return false;
+    } catch (e) { return true; }
+  }
+
+  function detectFonts() {
+    var any = false;
+    for (var i = 0; i < FONT_KEYS.length; i++) {
+      var k = FONT_KEYS[i];
+      var list = FONT_CHECK[k] || [];
+      var ok = false;
+      for (var j = 0; j < list.length; j++) {
+        if (isFontInstalled(list[j])) { ok = true; break; }
+      }
+      fontAvail[k] = ok;
+      if (ok) any = true;
+    }
+    // 万一 canvas 检测失效（一个都不认），就当作都可用，保持原行为
+    if (!any) { for (var m = 0; m < FONT_KEYS.length; m++) fontAvail[FONT_KEYS[m]] = true; }
+  }
+
+  function resolveFont(font) {
+    if (FONT_KEYS.indexOf(font) < 0) font = 'song';
+    var chain = FONT_FALLBACK[font] || [font];
+    for (var i = 0; i < chain.length; i++) {
+      if (fontAvail[chain[i]] !== false) return chain[i];
+    }
+    return 'song';
+  }
+
+  function updateFontOptionsUI() {
+    if (!selFontEl) return;
+    for (var i = 0; i < selFontEl.options.length; i++) {
+      var o = selFontEl.options[i];
+      var k = o.value;
+      if (!FONT_LABELS[k]) continue;
+      var ok = fontAvail[k] !== false;
+      o.disabled = !ok;
+      o.textContent = FONT_LABELS[k] + (ok ? '' : '（本机无）');
+    }
+    selFontEl.title = '更改正文字体（标「本机无」的是这台设备没装的字体，选了也不会变）';
+  }
   var MOD_KEYS = ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'OS', 'ContextMenu'];
   var KEY_LABEL = {
     ' ': '空格', ArrowUp: '↑ 方向键上', ArrowDown: '↓ 方向键下',
@@ -1450,7 +1551,7 @@
     cur: -1, showEn: true, fontSize: 19, lineHeight: 1.9, font: 'song', skin: DEFAULT_SKIN, bg: '',
     btnStyle: DEFAULT_BTN_STYLE, skinOverrides: {}, pageWidth: 1160,
     keys: { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, home: DEFAULT_KEYS.home },
-    tocOpen: true, barCollapsed: false,
+    tocOpen: true, barCollapsed: false, floatNav: true,
     annotations: {}, marked: {}, zhSpans: [], appliedCur: -1
   };
   var capturing = null;
@@ -1668,7 +1769,7 @@
     state.skin = skinId;
     var ov = state.skinOverrides[skinId];
     state.bg = (ov && ov.bg && hexToRgb(ov.bg)) ? ov.bg : '';
-    state.font = SKINS[skinId].font;
+    state.font = resolveFont(SKINS[skinId].font);
     applyTheme();
     applyAppearance();
     syncBgUI(true);
@@ -1878,7 +1979,7 @@
         skin: state.skin, bg: state.bg, skinOverrides: state.skinOverrides,
         btnStyle: state.btnStyle, pageWidth: state.pageWidth,
         font: state.font, fontSize: state.fontSize, lineHeight: state.lineHeight,
-        showEn: state.showEn, keys: state.keys, tocOpen: state.tocOpen, barCollapsed: state.barCollapsed,
+        showEn: state.showEn, keys: state.keys, tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav,
         activeId: state.activeId, updatedAt: state.settingsUpdatedAt
       }));
     } catch (e) {}
@@ -1924,6 +2025,7 @@
     }
     if (typeof s.tocOpen === 'boolean') state.tocOpen = s.tocOpen;
     if (typeof s.barCollapsed === 'boolean') state.barCollapsed = s.barCollapsed;
+    if (typeof s.floatNav === 'boolean') state.floatNav = s.floatNav;
     if (typeof s.activeId === 'string') state.activeId = s.activeId;
     if (typeof s.updatedAt === 'number') state.settingsUpdatedAt = s.updatedAt;
     dedupeKeys();
@@ -2774,6 +2876,25 @@
     if (persist !== false) touchSettings();
   }
 
+  function applyFloatNav() {
+    state.floatNav = state.floatNav !== false;
+    document.body.classList.toggle('no-float-nav', !state.floatNav);
+    var b = $('btnFloatNav');
+    if (b) {
+      b.setAttribute('aria-pressed', String(state.floatNav));
+      b.title = (state.floatNav ? '隐藏' : '显示') + '手机上的悬浮翻页按钮';
+    }
+  }
+
+  function setFloatNav(on, persist) {
+    state.floatNav = !!on;
+    applyFloatNav();
+    if (persist !== false) {
+      touchSettings();
+      toast(state.floatNav ? '已显示悬浮翻页按钮' : '已隐藏悬浮翻页按钮（以后点顶部「悬浮翻页」可重新打开）');
+    }
+  }
+
   /* ================= 外观设置（字体 / 字号 / 行距 / 英文） ================= */
   function applyAppearance() {
     document.documentElement.style.setProperty('--fs', state.fontSize + 'px');
@@ -2806,7 +2927,7 @@
 
   function setFont(font, persist) {
     if (FONT_KEYS.indexOf(font) < 0) return;
-    state.font = font;
+    state.font = resolveFont(font);
     applyAppearance();
     if (persist !== false) touchSettings();
   }
@@ -2961,7 +3082,7 @@
       font: state.font, fontSize: state.fontSize, lineHeight: state.lineHeight,
       showEn: state.showEn,
       keys: { prev: state.keys.prev, next: state.keys.next, mark: state.keys.mark, en: state.keys.en, ann: state.keys.ann, home: state.keys.home },
-      tocOpen: state.tocOpen, barCollapsed: state.barCollapsed
+      tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav
     };
   }
 
@@ -3061,11 +3182,14 @@
         }
         if (typeof s.tocOpen === 'boolean') state.tocOpen = s.tocOpen;
         if (typeof s.barCollapsed === 'boolean') state.barCollapsed = s.barCollapsed;
+        if (typeof s.floatNav === 'boolean') state.floatNav = s.floatNav;
       }
+      state.font = resolveFont(state.font);
       applyTheme();
       applyAppearance();
       updateKeyUI();
       setShowEn(state.showEn, false);
+      applyFloatNav();
       renderSkinDialog();
       syncBgUI(true);
       saveLocalSettings();
@@ -3223,6 +3347,9 @@
   });
   bindButton($('btnNotes'), openNotesDialog);
   bindButton($('btnBarToggle'), function () { setBarCollapsed(!state.barCollapsed); });
+  bindButton($('btnFloatNav'), function () { setFloatNav(!state.floatNav); });
+  bindButton($('floatPrev'), prev);
+  bindButton($('floatNext'), next);
   bindButton($('btnFontDown'), function () { setFontSize(state.fontSize - 1); });
   bindButton($('btnFontUp'), function () { setFontSize(state.fontSize + 1); });
   bindButton($('btnLhDown'), function () { setLineHeight(state.lineHeight - 0.1); });
@@ -3554,11 +3681,16 @@
 
     await migrateLegacy(hasLocalSettings);
 
+    detectFonts();
+    updateFontOptionsUI();
+    state.font = resolveFont(state.font);
+
     applyTheme();
     renderSkinDialog();
     syncBgUI(true);
     $('btnEn').setAttribute('aria-pressed', String(state.showEn));
     applyAppearance();
+    applyFloatNav();
     updateKeyUI();
     renderLibrary();
 
