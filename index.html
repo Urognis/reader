@@ -359,27 +359,25 @@
   }
   #toast.show{opacity:.92;transform:translate(-50%,0)}
 
-  /* ---------- 手机悬浮翻页按钮（仅移动端显示，可在顶部「悬浮翻页」关闭） ---------- */
-  .float-nav,.slimbar #btnFloatNav{display:none}
+  /* ---------- 悬浮翻页按钮（手机/电脑都能开，可拖动或自定义位置） ---------- */
+  .float-nav{
+    display:none;position:fixed;z-index:25;width:48px;height:48px;padding:0;margin:0;border-radius:50%;
+    align-items:center;justify-content:center;
+    background:var(--panel);color:var(--accent);
+    border:1px solid var(--border);box-shadow:0 3px 10px rgba(0,0,0,.12);
+    opacity:.5;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
+  }
+  .float-nav svg{width:22px;height:22px;pointer-events:none}
+  .float-nav.dragging{opacity:.95;transform:none}
+  .float-nav:active{opacity:1;transform:none;background:var(--accent-weak)}
+  body.float-nav-on .float-nav{display:inline-flex}
+  #floatPrev{left:6px;top:58%}
+  #floatNext{left:auto;right:6px;top:58%}
+  .slimbar #btnFloatNav{display:inline-flex;margin-left:auto}
 
   /* ---------- 移动端 / 触屏优化 ---------- */
   @media (max-width:760px), (pointer:coarse){
-    .float-nav{
-      display:inline-flex;align-items:center;justify-content:center;
-      position:fixed;top:var(--floatY,60%);z-index:25;
-      width:48px;height:48px;padding:0;margin:0;border-radius:50%;
-      background:var(--panel);color:var(--accent);
-      border:1px solid var(--border);box-shadow:0 3px 10px rgba(0,0,0,.12);
-      opacity:.5;-webkit-tap-highlight-color:transparent;
-      touch-action:none;-webkit-user-select:none;user-select:none;
-    }
-    .float-nav svg{width:22px;height:22px;pointer-events:none}
-    .float-nav.dragging{opacity:.95;transform:none}
-    .float-nav:active{opacity:1;transform:none;background:var(--accent-weak)}
-    #floatPrev{left:var(--floatX,6px)}
-    #floatNext{right:var(--floatX,6px)}
-    body.no-float-nav .float-nav,body.toc-open .float-nav{display:none}
-    .slimbar #btnFloatNav{display:inline-flex;margin-left:auto}
+    body.toc-open .float-nav{display:none}
     .card{padding:22px 18px 18px}
     #input{height:36vh}
     .doc-open{padding:12px}
@@ -1047,6 +1045,14 @@
   }
 
   /* ================= 主页美化 END ================= */
+
+  /* 悬浮翻页设置弹窗 */
+  .float-onoff-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .float-pos-row{padding:10px 0 6px;border-bottom:1px dashed var(--border)}
+  .float-pos-title{font-size:13px;letter-spacing:.06em;color:var(--text);margin-bottom:4px}
+  .float-pos-row label{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--en);margin:6px 0}
+  .float-pos-row input[type=range]{flex:1 1 auto;min-width:0;accent-color:var(--accent);height:28px}
+  .float-pos-row .val{min-width:3.2em;text-align:right}
 </style>
 </head>
 <body>
@@ -1364,6 +1370,36 @@
     <div class="sheet-foot">
       <span class="spacer"></span>
       <button id="backupDone" type="button" class="primary">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 悬浮翻页设置对话框 -->
+<div id="floatDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="floatTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="floatTitle">悬浮翻页按钮</h2>
+      <button id="floatClose" class="mini" title="关闭">×</button>
+    </div>
+    <p class="sheet-desc">阅读时在屏幕上悬浮「上一句 ‹ / 下一句 ›」两个圆钮，手机和电脑都可以用。开启后也可以直接按住圆钮拖动（两个按钮各自独立），位置会记住。</p>
+    <div class="keyrow float-onoff-row">
+      <span>悬浮翻页按钮</span>
+      <button id="floatOnOff" type="button" aria-pressed="false">已关闭（点击开启）</button>
+    </div>
+    <div class="float-pos-row">
+      <div class="float-pos-title">上一句按钮 ‹</div>
+      <label><span>水平</span><input id="fpH" type="range" min="0" max="100" step="1" value="2"><span class="val" id="fpHv">2%</span></label>
+      <label><span>垂直</span><input id="fpV" type="range" min="0" max="100" step="1" value="58"><span class="val" id="fpVv">58%</span></label>
+    </div>
+    <div class="float-pos-row">
+      <div class="float-pos-title">下一句按钮 ›</div>
+      <label><span>水平</span><input id="fnH" type="range" min="0" max="100" step="1" value="98"><span class="val" id="fnHv">98%</span></label>
+      <label><span>垂直</span><input id="fnV" type="range" min="0" max="100" step="1" value="58"><span class="val" id="fnVv">58%</span></label>
+    </div>
+    <div class="sheet-foot">
+      <button id="floatReset" type="button">恢复默认位置</button>
+      <span class="spacer"></span>
+      <button id="floatDone" type="button" class="primary">完成</button>
     </div>
   </div>
 </div>
@@ -1873,7 +1909,7 @@
     cur: -1, showEn: true, fontSize: 19, lineHeight: 1.9, font: 'song', skin: DEFAULT_SKIN, bg: '',
     btnStyle: DEFAULT_BTN_STYLE, skinOverrides: {}, pageWidth: 1160,
     keys: { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, home: DEFAULT_KEYS.home },
-    tocOpen: true, barCollapsed: false, floatNav: true, floatNavY: 60, floatNavX: 6,
+    tocOpen: true, barCollapsed: false, floatNav: null, floatPos: { prev: { x: 2, y: 58 }, next: { x: 98, y: 58 } },
     annotations: {}, marked: {}, zhSpans: [], appliedCur: -1
   };
   var capturing = null;
@@ -1906,6 +1942,7 @@
   var skinDialogEl = $('skinDialog');
   var renameDialogEl = $('renameDialog');
   var backupDialogEl = $('backupDialog');
+  var floatDialogEl = $('floatDialog');
 
   /* ================= 小工具 ================= */
   var toastTimer = null;
@@ -2301,7 +2338,7 @@
         skin: state.skin, bg: state.bg, skinOverrides: state.skinOverrides,
         btnStyle: state.btnStyle, pageWidth: state.pageWidth,
         font: state.font, fontSize: state.fontSize, lineHeight: state.lineHeight,
-        showEn: state.showEn, keys: state.keys, tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatNavY: state.floatNavY, floatNavX: state.floatNavX,
+        showEn: state.showEn, keys: state.keys, tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatPos: state.floatPos,
         activeId: state.activeId, updatedAt: state.settingsUpdatedAt
       }));
     } catch (e) {}
@@ -2348,8 +2385,7 @@
     if (typeof s.tocOpen === 'boolean') state.tocOpen = s.tocOpen;
     if (typeof s.barCollapsed === 'boolean') state.barCollapsed = s.barCollapsed;
     if (typeof s.floatNav === 'boolean') state.floatNav = s.floatNav;
-    if (typeof s.floatNavY === 'number') state.floatNavY = clamp(Math.round(s.floatNavY), 6, 92);
-    if (typeof s.floatNavX === 'number') state.floatNavX = clamp(Math.round(s.floatNavX), 0, 400);
+    state.floatPos = sanitizeFloatPos(s.floatPos);
     if (typeof s.activeId === 'string') state.activeId = s.activeId;
     if (typeof s.updatedAt === 'number') state.settingsUpdatedAt = s.updatedAt;
     dedupeKeys();
@@ -3200,41 +3236,112 @@
     if (persist !== false) touchSettings();
   }
 
+  var DEFAULT_FLOAT_POS = { prev: { x: 2, y: 58 }, next: { x: 98, y: 58 } };
+
+  function isCoarseOrNarrow() {
+    try { return !!(window.matchMedia && window.matchMedia('(max-width:760px), (pointer:coarse)').matches); } catch (e) { return false; }
+  }
+
+  function floatNavEnabled() {
+    if (typeof state.floatNav === 'boolean') return state.floatNav;
+    return isCoarseOrNarrow();
+  }
+
+  function sanitizeFloatPos(p) {
+    var out = { prev: { x: DEFAULT_FLOAT_POS.prev.x, y: DEFAULT_FLOAT_POS.prev.y }, next: { x: DEFAULT_FLOAT_POS.next.x, y: DEFAULT_FLOAT_POS.next.y } };
+    if (p && typeof p === 'object') {
+      ['prev', 'next'].forEach(function (k) {
+        var o = p[k];
+        if (!o || typeof o !== 'object') return;
+        if (typeof o.x === 'number' && isFinite(o.x)) out[k].x = clamp(Math.round(o.x * 10) / 10, 0, 100);
+        if (typeof o.y === 'number' && isFinite(o.y)) out[k].y = clamp(Math.round(o.y * 10) / 10, 0, 100);
+      });
+    }
+    return out;
+  }
+
+  // 悬浮按钮位置：每个按钮各自记一个百分比坐标（0-100），按视口换算成像素
+  function applyFloatPos() {
+    state.floatPos = sanitizeFloatPos(state.floatPos);
+    var vw = window.innerWidth || 390, vh = window.innerHeight || 700;
+    var els = { prev: $('floatPrev'), next: $('floatNext') };
+    ['prev', 'next'].forEach(function (k) {
+      var el = els[k];
+      if (!el) return;
+      var p = state.floatPos[k];
+      var px = clamp(Math.round((p.x / 100) * vw), 6, Math.max(6, vw - 54));
+      var py = clamp(Math.round((p.y / 100) * vh), 4, Math.max(4, vh - 52));
+      el.style.left = px + 'px';
+      el.style.top = py + 'px';
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+    });
+  }
+
+  function setFloatPos(k, x, y, persist) {
+    state.floatPos = sanitizeFloatPos(state.floatPos);
+    state.floatPos[k].x = clamp(Math.round(x * 10) / 10, 0, 100);
+    state.floatPos[k].y = clamp(Math.round(y * 10) / 10, 0, 100);
+    applyFloatPos();
+    if (persist !== false) touchSettings();
+  }
+
+  function updateFloatDialogUI() {
+    if (!floatDialogEl) return;
+    var on = floatNavEnabled();
+    var b = $('floatOnOff');
+    if (b) {
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? '已开启（点击关闭）' : '已关闭（点击开启）';
+    }
+    state.floatPos = sanitizeFloatPos(state.floatPos);
+    var map = { prev: ['fpH', 'fpV'], next: ['fnH', 'fnV'] };
+    ['prev', 'next'].forEach(function (k) {
+      var p = state.floatPos[k];
+      var h = $(map[k][0]), v = $(map[k][1]);
+      if (h) h.value = String(Math.round(p.x));
+      if (v) v.value = String(Math.round(p.y));
+      var hv = $(map[k][0] + 'v'), vv = $(map[k][1] + 'v');
+      if (hv) hv.textContent = Math.round(p.x) + '%';
+      if (vv) vv.textContent = Math.round(p.y) + '%';
+    });
+  }
+
+  function openFloatDialog() {
+    closeModals();
+    updateFloatDialogUI();
+    floatDialogEl.classList.remove('hidden');
+  }
+
   function applyFloatNav() {
-    state.floatNav = state.floatNav !== false;
-    document.body.classList.toggle('no-float-nav', !state.floatNav);
+    var on = floatNavEnabled();
+    document.body.classList.toggle('float-nav-on', on);
+    document.body.classList.remove('no-float-nav');
     applyFloatPos();
     var b = $('btnFloatNav');
     if (b) {
-      b.setAttribute('aria-pressed', String(state.floatNav));
-      b.title = (state.floatNav ? '隐藏' : '显示') + '手机上的悬浮翻页按钮（可拖动调整位置）';
+      b.setAttribute('aria-pressed', String(on));
+      b.title = '悬浮翻页按钮设置（' + (on ? '已开启' : '已关闭') + '）';
     }
+    updateFloatDialogUI();
   }
 
-  // 悬浮按钮位置：左右对称，可拖动；位置记在设置里
-  function applyFloatPos() {
-    var root = document.documentElement;
-    var maxX = Math.max(0, window.innerWidth - 48);
-    var x = clamp(Math.round(typeof state.floatNavX === 'number' ? state.floatNavX : 6), 0, maxX);
-    root.style.setProperty('--floatY', clamp(typeof state.floatNavY === 'number' ? state.floatNavY : 60, 6, 92) + '%');
-    root.style.setProperty('--floatX', x + 'px');
-  }
-
-  // 悬浮翻页按钮：点一下翻句，按住拖动可调整位置（拖完不触发翻句）
+  // 悬浮翻页按钮：点一下翻句，按住拖动可调位置（两个按钮各自独立；拖完不触发翻句）
   function bindFloatNav(el, action) {
     if (!el) return;
     var g = null, moved = false;
     function endDrag() {
       if (!g) return;
       var wasMoved = g.moved;
-      var y = g.lastY, x = g.lastX;
       el.classList.remove('dragging');
+      var k = g.which, lx = g.lastX, ty = g.lastY;
       g = null;
       if (wasMoved) {
         moved = true;
-        if (typeof y === 'number') state.floatNavY = Math.round(y);
-        if (typeof x === 'number') state.floatNavX = Math.round(x);
-        touchSettings();
+        if (typeof lx === 'number' && typeof ty === 'number') {
+          setFloatPos(k, (lx / (window.innerWidth || 390)) * 100, (ty / (window.innerHeight || 700)) * 100, true);
+          updateFloatDialogUI();
+        }
         setTimeout(function () { moved = false; }, 80);
       }
     }
@@ -3250,13 +3357,13 @@
       if (!g || e.pointerId !== g.id) return;
       if (!g.moved && Math.abs(e.clientX - g.startX) < 6 && Math.abs(e.clientY - g.startY) < 6) return;
       g.moved = true;
-      var w = 48;
-      var ny = clamp(((e.clientY - g.offY) / (window.innerHeight || 1)) * 100, 6, 92);
-      var left = clamp(e.clientX - g.offX, 0, Math.max(0, window.innerWidth - w));
-      var nx = g.which === 'prev' ? left : clamp(window.innerWidth - (left + w), 0, Math.max(0, window.innerWidth - w));
-      document.documentElement.style.setProperty('--floatY', ny + '%');
-      document.documentElement.style.setProperty('--floatX', nx + 'px');
-      g.lastY = ny; g.lastX = nx;
+      var vw = window.innerWidth || 390, vh = window.innerHeight || 700;
+      var lx = clamp(e.clientX - g.offX, 0, Math.max(0, vw - 48));
+      var ty = clamp(e.clientY - g.offY, 0, Math.max(0, vh - 48));
+      el.style.left = lx + 'px';
+      el.style.top = ty + 'px';
+      el.style.right = 'auto';
+      g.lastX = lx; g.lastY = ty;
     });
     el.addEventListener('pointerup', function (e) { if (g && e.pointerId === g.id) endDrag(); });
     el.addEventListener('pointercancel', function (e) { if (g && e.pointerId === g.id) endDrag(); });
@@ -3272,7 +3379,7 @@
     applyFloatNav();
     if (persist !== false) {
       touchSettings();
-      toast(state.floatNav ? '已显示悬浮翻页按钮' : '已隐藏悬浮翻页按钮（以后点顶部「悬浮翻页」可重新打开）');
+      toast(state.floatNav ? '已开启悬浮翻页按钮' : '已关闭悬浮翻页按钮');
     }
   }
 
@@ -3463,7 +3570,7 @@
       font: state.font, fontSize: state.fontSize, lineHeight: state.lineHeight,
       showEn: state.showEn,
       keys: { prev: state.keys.prev, next: state.keys.next, mark: state.keys.mark, en: state.keys.en, ann: state.keys.ann, home: state.keys.home },
-      tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatNavY: state.floatNavY, floatNavX: state.floatNavX
+      tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatPos: state.floatPos
     };
   }
 
@@ -3564,8 +3671,7 @@
         if (typeof s.tocOpen === 'boolean') state.tocOpen = s.tocOpen;
         if (typeof s.barCollapsed === 'boolean') state.barCollapsed = s.barCollapsed;
         if (typeof s.floatNav === 'boolean') state.floatNav = s.floatNav;
-        if (typeof s.floatNavY === 'number') state.floatNavY = clamp(Math.round(s.floatNavY), 6, 92);
-        if (typeof s.floatNavX === 'number') state.floatNavX = clamp(Math.round(s.floatNavX), 0, 400);
+        if (s.floatPos && typeof s.floatPos === 'object') state.floatPos = sanitizeFloatPos(s.floatPos);
       }
       state.font = resolveFont(state.font);
       applyTheme();
@@ -3654,6 +3760,7 @@
     skinDialogEl.classList.add('hidden');
     renameDialogEl.classList.add('hidden');
     backupDialogEl.classList.add('hidden');
+    if (floatDialogEl) floatDialogEl.classList.add('hidden');
     editingZh = -1;
     renamingId = '';
     endCapture();
@@ -3730,9 +3837,32 @@
   });
   bindButton($('btnNotes'), openNotesDialog);
   bindButton($('btnBarToggle'), function () { setBarCollapsed(!state.barCollapsed); });
-  bindButton($('btnFloatNav'), function () { setFloatNav(!state.floatNav); });
+  bindButton($('btnFloatNav'), openFloatDialog);
   bindFloatNav($('floatPrev'), prev);
   bindFloatNav($('floatNext'), next);
+  bindButton($('floatClose'), closeModals);
+  bindButton($('floatDone'), closeModals);
+  bindButton($('floatOnOff'), function () { setFloatNav(!floatNavEnabled()); });
+  bindButton($('floatReset'), function () {
+    state.floatPos = sanitizeFloatPos(null);
+    applyFloatPos();
+    updateFloatDialogUI();
+    touchSettings();
+    toast('已恢复默认位置');
+  });
+  [['fpH', 'prev', 'x', 'fpHv'], ['fpV', 'prev', 'y', 'fpVv'], ['fnH', 'next', 'x', 'fnHv'], ['fnV', 'next', 'y', 'fnVv']].forEach(function (m) {
+    var inp = $(m[0]);
+    if (!inp) return;
+    inp.addEventListener('input', function () {
+      var v = clamp(parseFloat(inp.value) || 0, 0, 100);
+      state.floatPos = sanitizeFloatPos(state.floatPos);
+      state.floatPos[m[1]][m[2]] = v;
+      var lbl = $(m[3]);
+      if (lbl) lbl.textContent = Math.round(v) + '%';
+      applyFloatPos();
+    });
+    inp.addEventListener('change', function () { touchSettings(); });
+  });
   bindButton($('btnFontDown'), function () { setFontSize(state.fontSize - 1); });
   bindButton($('btnFontUp'), function () { setFontSize(state.fontSize + 1); });
   bindButton($('btnLhDown'), function () { setLineHeight(state.lineHeight - 0.1); });
@@ -3981,7 +4111,7 @@
     }
   });
 
-  window.addEventListener('resize', updateBarHeight);
+  window.addEventListener('resize', function () { updateBarHeight(); applyFloatPos(); });
   if (typeof ResizeObserver !== 'undefined') {
     try { new ResizeObserver(updateBarHeight).observe(toolbarEl); } catch (e) {}
   }
