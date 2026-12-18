@@ -366,15 +366,15 @@
   @media (max-width:760px), (pointer:coarse){
     .float-nav{
       display:inline-flex;align-items:center;justify-content:center;
-      position:fixed;bottom:calc(20px + env(safe-area-inset-bottom, 0px));z-index:25;
+      position:fixed;top:63%;bottom:auto;z-index:25;
       width:56px;height:56px;padding:0;margin:0;border-radius:50%;
       background:var(--panel);color:var(--accent);
       border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.14);
-      opacity:.6;-webkit-tap-highlight-color:transparent;
+      opacity:.62;-webkit-tap-highlight-color:transparent;
     }
     .float-nav:active{opacity:1;transform:none;background:var(--accent-weak)}
-    #floatPrev{left:14px}
-    #floatNext{right:14px}
+    #floatPrev{left:calc(50% - 76px)}
+    #floatNext{right:calc(50% - 76px)}
     body.no-float-nav .float-nav,body.toc-open .float-nav{display:none}
     .slimbar #btnFloatNav{display:inline-flex;margin-left:auto}
     .card{padding:22px 18px 18px}
@@ -737,6 +737,293 @@
     background:var(--accent-weak);border-left:3px solid var(--accent);border-radius:3px;padding:8px 11px;
   }
 
+  /* ================= 各皮肤专属装饰（每套皮肤独立设计，不是滤镜） ================= */
+
+  /* —— 皮肤选择卡片里的迷你纹样 —— */
+  .skin-preview.pv-guji{background-image:radial-gradient(circle at 14% 22%, rgba(190,160,110,.22), transparent 42%), radial-gradient(circle at 86% 82%, rgba(190,160,110,.18), transparent 44%)}
+  .skin-preview.pv-moye{background-image:linear-gradient(180deg, rgba(201,168,106,.18), transparent 55%), repeating-linear-gradient(90deg, rgba(255,255,255,.055) 0 1px, transparent 1px 6px)}
+  .skin-preview.pv-qingci{background-image:linear-gradient(115deg, transparent 0 46%, rgba(76,122,111,.24) 46% 48%, transparent 48% 100%), linear-gradient(60deg, transparent 0 68%, rgba(76,122,111,.18) 68% 70%, transparent 70% 100%)}
+  .skin-preview.pv-zhusha{background-image:repeating-linear-gradient(45deg, rgba(178,58,44,.14) 0 1px, transparent 1px 9px), repeating-linear-gradient(-45deg, rgba(178,58,44,.14) 0 1px, transparent 1px 9px)}
+  .skin-preview.pv-zhuying{background-image:linear-gradient(90deg, #7C9A5E 0 4px, transparent 4px), repeating-linear-gradient(0deg, transparent 0 8px, rgba(94,124,67,.16) 8px 9px)}
+  .skin-preview.pv-dianya{background-image:repeating-linear-gradient(0deg, rgba(176,141,87,.18) 0 1px, transparent 1px 5px), repeating-linear-gradient(90deg, rgba(46,74,95,.10) 0 1px, transparent 1px 5px), linear-gradient(180deg, transparent 0 5px, rgba(176,141,87,.5) 5px 6px, transparent 6px 100%)}
+  .skin-preview.pv-greece{
+    background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='20'%20height='14'%20viewBox='0%200%2020%2014'%3E%3Cpath%20d='M0%202H20M4%202V12H16V7H9'%20fill='none'%20stroke='%231F5A8A'%20stroke-width='1.6'/%3E%3C/svg%3E"), linear-gradient(110deg, transparent 0 62%, rgba(120,110,90,.2) 62% 63%, transparent 63% 100%);
+    background-repeat:repeat-x, no-repeat;background-size:16px 11px, auto;
+  }
+
+  /* —— 墨夜乌木：漆黑大漆 + 鎏金细线 + 乌木纹 —— */
+  html[data-skin="moye"] body{
+    background-color:#121419;
+    background-image:
+      radial-gradient(ellipse 90% 55% at 18% 0%, rgba(201,168,106,.10), transparent 60%),
+      repeating-linear-gradient(88deg, rgba(255,255,255,.018) 0 1px, transparent 1px 8px),
+      linear-gradient(180deg, #1A1D24 0%, #121419 60%, #0E1014 100%);
+    background-attachment:fixed;
+  }
+  html[data-skin="moye"] .card,
+  html[data-skin="moye"] .sheet{
+    background:linear-gradient(180deg, #21252D 0%, #191C22 100%);
+    border-color:#40382A;
+    box-shadow:0 18px 50px rgba(0,0,0,.55), inset 0 0 0 1px rgba(201,168,106,.22);
+  }
+  html[data-skin="moye"] .card::before,
+  html[data-skin="moye"] .card::after{border-color:rgba(201,168,106,.75);width:18px;height:18px}
+  html[data-skin="moye"] .brand-seal{
+    background:transparent;color:var(--accent);border:1px solid var(--accent);
+    box-shadow:inset 0 0 0 2px #1B1E25, inset 0 0 0 3px rgba(201,168,106,.55);
+  }
+  html[data-skin="moye"] .card h1{color:#EAD9AE}
+  html[data-skin="moye"] .blk.heading{color:#D9C08A}
+  html[data-skin="moye"] .blk.heading.lv1{border-bottom:1px solid rgba(201,168,106,.45)}
+  html[data-skin="moye"] .file-list{
+    background:linear-gradient(180deg, #1F232A, #181B21);border-color:#3A3325;
+    box-shadow:0 1px 2px rgba(0,0,0,.4), inset 0 0 0 3px #1B1E24, inset 0 0 0 4px rgba(201,168,106,.28);
+  }
+  html[data-skin="moye"] .doc-ico{background:#161920;border-color:#3A3325}
+  html[data-skin="moye"] .upload-bar{background:rgba(0,0,0,.22);border-color:rgba(201,168,106,.4)}
+  html[data-skin="moye"] #toolbar{background:linear-gradient(180deg, #1B1E25, #161920);border-bottom-color:#3A3325}
+  html[data-skin="moye"] .bar2{border-top-color:rgba(201,168,106,.18)}
+  html[data-skin="moye"] #toc{
+    background:linear-gradient(180deg, #1D2027, #16181E);
+    border-left-color:#3A3325;box-shadow:-12px 0 32px rgba(0,0,0,.5);
+  }
+  html[data-skin="moye"] .toc-item.active{background:rgba(201,168,106,.14);border-left-color:var(--accent)}
+  html[data-skin="moye"] .seg.zh.current{
+    background:rgba(201,168,106,.12);color:#F2E6C8;
+    box-shadow:0 0 0 1px var(--accent), 0 0 14px rgba(201,168,106,.28);border-radius:2px;
+  }
+  html[data-skin="moye"] .seg.zh.current:hover{background:rgba(201,168,106,.16);color:#F2E6C8}
+  html[data-skin="moye"] .modal{background:rgba(0,0,0,.62)}
+
+  /* —— 青瓷烟雨：冰裂釉面 + 圆润瓷边 + 玉色点缀 —— */
+  html[data-skin="qingci"] body{
+    background-color:#E7EFEA;
+    background-image:
+      linear-gradient(115deg, transparent 0 43%, rgba(76,122,111,.07) 43% 43.6%, transparent 43.6% 100%),
+      linear-gradient(58deg, transparent 0 61%, rgba(76,122,111,.06) 61% 61.6%, transparent 61.6% 100%),
+      linear-gradient(160deg, transparent 0 72%, rgba(76,122,111,.05) 72% 72.6%, transparent 72.6% 100%),
+      radial-gradient(circle at 82% 12%, rgba(76,122,111,.10), transparent 46%),
+      linear-gradient(180deg, #EDF4F0, #E2ECE6);
+    background-size:260px 260px, 300px 300px, 340px 340px, auto, auto;
+    background-attachment:fixed;
+  }
+  html[data-skin="qingci"] .card,
+  html[data-skin="qingci"] .sheet{
+    border-radius:14px;border-color:#B9D2C7;
+    background:linear-gradient(180deg, #FCFEFC 0%, #F2F8F5 100%);
+    box-shadow:0 16px 40px rgba(60,100,88,.14), inset 0 0 0 1px rgba(255,255,255,.8), inset 0 0 24px rgba(76,122,111,.06);
+    outline:1px solid rgba(76,122,111,.32);outline-offset:5px;
+  }
+  html[data-skin="qingci"] .card::before,
+  html[data-skin="qingci"] .card::after{display:none}
+  html[data-skin="qingci"] .brand-seal{
+    border-radius:50%;background:radial-gradient(circle at 32% 28%, #7FAE9F, #4C7A6F 70%);
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.35), 0 2px 5px rgba(60,100,88,.25);
+  }
+  html[data-skin="qingci"] .card h1{color:#2E5B52}
+  html[data-skin="qingci"] .blk.heading{color:#2E5B52}
+  html[data-skin="qingci"] .blk.heading.lv1{border-bottom:1px solid rgba(76,122,111,.45)}
+  html[data-skin="qingci"] .file-list{
+    border-radius:12px;border-color:#B9D2C7;background:linear-gradient(180deg,#FAFDFB,#F0F6F2);
+    box-shadow:inset 0 0 0 3px #F7FBF9, inset 0 0 0 4px rgba(76,122,111,.22);
+  }
+  html[data-skin="qingci"] .doc-ico{border-radius:8px;background:#F2F8F5;border-color:#BCD4C9}
+  html[data-skin="qingci"] .upload-bar{border-radius:12px;border-color:rgba(76,122,111,.45);background:rgba(255,255,255,.55)}
+  html[data-skin="qingci"] #toolbar{background:linear-gradient(180deg,#F4F9F6,#E9F1EC);border-bottom-color:#BCD4C9}
+  html[data-skin="qingci"] #toc{background:linear-gradient(180deg,#F5FAF7,#EAF2ED);border-left-color:#BCD4C9}
+  html[data-skin="qingci"] .toc-item.active{background:rgba(76,122,111,.13);border-left-color:var(--accent)}
+  html[data-skin="qingci"] .seg.zh.current{
+    background:rgba(76,122,111,.13);color:#1F3B35;border-radius:6px;
+    box-shadow:0 0 0 1px rgba(76,122,111,.55), 0 4px 12px -6px rgba(76,122,111,.35);
+  }
+  html[data-skin="qingci"] .seg.zh.current:hover{background:rgba(76,122,111,.16);color:#1F3B35}
+  html[data-skin="qingci"] .sheet-head::after{content:"◈";color:var(--accent)}
+  html[data-skin="qingci"] .modal{background:rgba(20,40,35,.38)}
+
+  /* —— 朱砂宫笺：宫窗斜格暗纹 + 朱红双线 + 朱印方章 —— */
+  html[data-skin="zhusha"] body{
+    background-color:#F6EAE0;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(178,58,44,.045) 0 1px, transparent 1px 18px),
+      repeating-linear-gradient(-45deg, rgba(178,58,44,.045) 0 1px, transparent 1px 18px),
+      radial-gradient(circle at 12% 8%, rgba(178,58,44,.08), transparent 42%),
+      radial-gradient(circle at 88% 92%, rgba(178,58,44,.08), transparent 42%),
+      linear-gradient(180deg, #FBEFE6, #F3E3D6);
+  }
+  html[data-skin="zhusha"] .card,
+  html[data-skin="zhusha"] .sheet{
+    background:linear-gradient(180deg, #FFFCF9 0%, #FBF0E8 100%);
+    border-color:#DDB6A2;border-radius:4px;
+    box-shadow:0 16px 42px rgba(110,50,30,.14), inset 0 0 0 3px #FDF6F1, inset 0 0 0 4px rgba(178,58,44,.35);
+  }
+  html[data-skin="zhusha"] .card::before,
+  html[data-skin="zhusha"] .card::after{border-color:var(--accent);width:16px;height:16px;opacity:1}
+  html[data-skin="zhusha"] .brand-seal{
+    border-radius:2px;background:linear-gradient(135deg,#C24A36,#9E2C1E);
+    box-shadow:inset 0 0 0 2px #F8E6DC, inset 0 0 0 3px rgba(178,58,44,.9);
+  }
+  html[data-skin="zhusha"] .card h1{color:#7A2A1F;letter-spacing:.3em}
+  html[data-skin="zhusha"] .blk.heading{color:#7A2A1F}
+  html[data-skin="zhusha"] .blk.heading.lv1{border-bottom:3px double rgba(178,58,44,.5);padding-bottom:.35em}
+  html[data-skin="zhusha"] .file-list{
+    background:linear-gradient(180deg,#FFFCF9,#FAEFE6);border-color:#DDB6A2;
+    box-shadow:inset 0 0 0 3px #FDF7F2, inset 0 0 0 4px rgba(178,58,44,.25);
+  }
+  html[data-skin="zhusha"] .doc-ico{background:#FBF1E9;border-color:#E4C4B3}
+  html[data-skin="zhusha"] .upload-bar{background:rgba(255,250,246,.7);border-color:rgba(178,58,44,.45)}
+  html[data-skin="zhusha"] #toolbar{background:linear-gradient(180deg,#FBF1E8,#F7E9DE);border-bottom-color:#E3C4B3}
+  html[data-skin="zhusha"] #toc{background:linear-gradient(180deg,#FCF3EB,#F7E9DE);border-left-color:#E3C4B3}
+  html[data-skin="zhusha"] .toc-item.active{background:rgba(178,58,44,.10);border-left-color:var(--accent)}
+  html[data-skin="zhusha"] .seg.zh.current{
+    background:rgba(178,58,44,.09);color:#3A1E18;border-radius:2px;
+    box-shadow:inset 0 -2px 0 var(--accent);
+  }
+  html[data-skin="zhusha"] .seg.zh.current:hover{background:rgba(178,58,44,.12);color:#3A1E18}
+  html[data-skin="zhusha"] .modal{background:rgba(50,20,12,.42)}
+
+  /* —— 竹影清斋：竹节立边 + 竹叶疏影 —— */
+  html[data-skin="zhuying"] body{
+    background-color:#EDF1E2;
+    background-image:
+      radial-gradient(ellipse 240px 70px at 86% 4%, rgba(94,124,67,.16), transparent 70%),
+      radial-gradient(ellipse 180px 52px at 10% 22%, rgba(94,124,67,.11), transparent 70%),
+      radial-gradient(ellipse 200px 60px at 78% 70%, rgba(94,124,67,.08), transparent 70%),
+      linear-gradient(90deg, rgba(94,124,67,.05) 0 1px, transparent 1px 64px),
+      linear-gradient(180deg, #F2F5E8, #E6ECD8);
+    background-attachment:fixed;
+  }
+  html[data-skin="zhuying"] .card,
+  html[data-skin="zhuying"] .sheet{
+    background:linear-gradient(180deg, #FCFDF7 0%, #F1F5E7 100%);
+    border-color:#C3D1AA;border-left:5px solid #7C9A5E;
+    box-shadow:0 14px 40px rgba(70,92,45,.13);
+  }
+  html[data-skin="zhuying"] .card::before{
+    display:block;left:0;top:0;bottom:0;width:5px;height:auto;border:none;opacity:1;
+    background:repeating-linear-gradient(180deg, #7C9A5E 0 46px, #D6E1C2 46px 48px, #7C9A5E 48px 49px);
+  }
+  html[data-skin="zhuying"] .card::after{display:none}
+  html[data-skin="zhuying"] .sheet{outline-color:rgba(124,154,94,.45)}
+  html[data-skin="zhuying"] .brand-seal{
+    background:linear-gradient(180deg,#7FA05F,#5E7C43);border-radius:4px;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.12);
+  }
+  html[data-skin="zhuying"] .card h1{color:#3E5A2C}
+  html[data-skin="zhuying"] .blk.heading{color:#3E5A2C}
+  html[data-skin="zhuying"] .blk.heading.lv1{
+    border-bottom:none;border-left:4px solid #5E7C43;padding-left:10px;line-height:1.35;
+  }
+  html[data-skin="zhuying"] .file-list{
+    background:linear-gradient(180deg,#FCFDF7,#F2F6E9);border-color:#C3D1AA;border-left:4px solid #7C9A5E;
+  }
+  html[data-skin="zhuying"] .upload-bar{background:rgba(255,255,255,.6);border-color:rgba(94,124,67,.45)}
+  html[data-skin="zhuying"] #toolbar{background:linear-gradient(180deg,#F5F8EC,#ECF1DE);border-bottom-color:#C9D6B2}
+  html[data-skin="zhuying"] #toc{background:linear-gradient(180deg,#F6F9EE,#ECF1DE);border-left-color:#C9D6B2}
+  html[data-skin="zhuying"] .toc-item.active{background:rgba(94,124,67,.12);border-left-color:var(--accent)}
+  html[data-skin="zhuying"] .seg.zh.current{
+    background:rgba(94,124,67,.13);color:#243019;border-radius:3px;
+    box-shadow:0 0 0 1px rgba(94,124,67,.55);
+  }
+  html[data-skin="zhuying"] .seg.zh.current:hover{background:rgba(94,124,67,.16);color:#243019}
+  html[data-skin="zhuying"] .modal{background:rgba(25,38,15,.42)}
+
+  /* —— 典雅金墨：亚麻布纹 + 烫金双线 + 普鲁士蓝印章 —— */
+  html[data-skin="dianya"] body{
+    background-color:#EFEBDD;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(46,74,95,.045) 0 1px, transparent 1px 6px),
+      repeating-linear-gradient(90deg, rgba(176,141,87,.06) 0 1px, transparent 1px 6px),
+      linear-gradient(180deg, #F4F1E6, #E9E4D4);
+    background-attachment:fixed;
+  }
+  html[data-skin="dianya"] .card,
+  html[data-skin="dianya"] .sheet{
+    background:linear-gradient(180deg, #FDFBF4 0%, #F6F2E4 100%);
+    border-color:#C9BB9C;
+    box-shadow:0 16px 44px rgba(70,56,28,.14), inset 0 0 0 2px #FAF7EC, inset 0 0 0 3px rgba(176,141,87,.55);
+    outline:1px solid rgba(176,141,87,.75);outline-offset:4px;
+  }
+  html[data-skin="dianya"] .card::before,
+  html[data-skin="dianya"] .card::after{border-color:#B08D57;width:17px;height:17px;opacity:1}
+  html[data-skin="dianya"] .brand-seal{
+    background:linear-gradient(180deg,#37586F,#243C4E);color:#EADAB2;
+    box-shadow:inset 0 0 0 1px #F2EEE3, inset 0 0 0 2px #B08D57;
+  }
+  html[data-skin="dianya"] .card h1{color:#23384A}
+  html[data-skin="dianya"] .blk.heading{color:#23384A}
+  html[data-skin="dianya"] .blk.heading.lv1{border-bottom:1px solid rgba(176,141,87,.65)}
+  html[data-skin="dianya"] .file-list{
+    background:linear-gradient(180deg,#FDFBF4,#F6F2E4);border-color:#C9BB9C;
+    box-shadow:inset 0 0 0 2px #FAF7EC, inset 0 0 0 3px rgba(176,141,87,.4);
+  }
+  html[data-skin="dianya"] .doc-ico{background:#F6F2E4;border-color:#CFC1A2}
+  html[data-skin="dianya"] .upload-bar{background:rgba(253,251,244,.7);border-color:rgba(176,141,87,.6)}
+  html[data-skin="dianya"] #toolbar{background:linear-gradient(180deg,#FAF7EC,#F2EEDF);border-bottom-color:#C9BB9C}
+  html[data-skin="dianya"] #toc{background:linear-gradient(180deg,#FBF8EE,#F2EEDF);border-left-color:#C9BB9C}
+  html[data-skin="dianya"] .toc-item.active{background:rgba(46,74,95,.10);border-left-color:var(--accent)}
+  html[data-skin="dianya"] .seg.zh.current{
+    background:rgba(46,74,95,.09);color:#1C2733;border-radius:2px;
+    box-shadow:0 0 0 1px #2E4A5F, 0 0 0 3px rgba(176,141,87,.45);
+  }
+  html[data-skin="dianya"] .seg.zh.current:hover{background:rgba(46,74,95,.12);color:#1C2733}
+  html[data-skin="dianya"] .modal{background:rgba(28,24,14,.45)}
+
+  /* —— 爱琴廊柱（古希腊）：大理石纹 + 希腊回纹饰带 + 爱琴海蓝 —— */
+  html[data-skin="greece"] body{
+    background-color:#F3EFE5;
+    background-image:
+      linear-gradient(115deg, transparent 0 44%, rgba(120,110,90,.07) 44% 44.5%, transparent 44.5% 100%),
+      linear-gradient(72deg, transparent 0 67%, rgba(120,110,90,.055) 67% 67.5%, transparent 67.5% 100%),
+      radial-gradient(ellipse 80% 50% at 20% 0%, rgba(255,255,255,.55), transparent 60%),
+      radial-gradient(circle at 85% 90%, rgba(31,90,138,.07), transparent 45%),
+      linear-gradient(180deg, #F7F4EB, #EEE9DC);
+    background-attachment:fixed;
+  }
+  html[data-skin="greece"] .card,
+  html[data-skin="greece"] .sheet{
+    background:linear-gradient(180deg, #FDFBF6 0%, #F5F1E6 100%);
+    border:1px solid #C6BBA2;border-radius:2px;
+    box-shadow:0 16px 44px rgba(70,56,28,.14), inset 0 0 0 2px #FBF8F1, inset 0 0 0 3px rgba(31,90,138,.28);
+    outline:1px solid rgba(31,90,138,.45);outline-offset:4px;
+    padding-top:36px;padding-bottom:34px;
+  }
+  html[data-skin="greece"] .card::before,
+  html[data-skin="greece"] .card::after{
+    display:block;left:10px;right:10px;top:auto;bottom:auto;width:auto;height:11px;border:none;opacity:.85;
+    background:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='20'%20height='14'%20viewBox='0%200%2020%2014'%3E%3Cpath%20d='M0%202H20M4%202V12H16V7H9'%20fill='none'%20stroke='%231F5A8A'%20stroke-width='1.6'/%3E%3C/svg%3E") repeat-x left center;
+    background-size:18px 11px;
+  }
+  html[data-skin="greece"] .card::before{top:10px}
+  html[data-skin="greece"] .card::after{bottom:10px}
+  html[data-skin="greece"] .sheet{
+    background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='20'%20height='14'%20viewBox='0%200%2020%2014'%3E%3Cpath%20d='M0%202H20M4%202V12H16V7H9'%20fill='none'%20stroke='%231F5A8A'%20stroke-width='1.6'/%3E%3C/svg%3E"), linear-gradient(180deg, #FDFBF6 0%, #F5F1E6 100%);
+    background-repeat:repeat-x, no-repeat;background-size:18px 11px, 100% 100%;background-position:left bottom, 0 0;
+  }
+  html[data-skin="greece"] .brand-seal{
+    border-radius:2px;background:linear-gradient(180deg,#2C6A9C,#1C4E79);color:#F3EFE5;
+    box-shadow:inset 0 0 0 2px #F5F1E6, inset 0 0 0 3px rgba(31,90,138,.9);
+  }
+  html[data-skin="greece"] .card h1{color:#1C4F7B;letter-spacing:.26em}
+  html[data-skin="greece"] .blk.heading{color:#1C4E79}
+  html[data-skin="greece"] .blk.heading.lv1{
+    border-bottom:1px solid rgba(31,90,138,.4);padding-bottom:.35em;letter-spacing:.12em;
+  }
+  html[data-skin="greece"] .file-list{
+    background:linear-gradient(180deg,#FDFBF6,#F5F1E6);border-color:#C6BBA2;
+    box-shadow:inset 0 0 0 3px #FAF7EF, inset 0 0 0 4px rgba(31,90,138,.28);
+  }
+  html[data-skin="greece"] .doc-ico{background:#F5F1E6;border-color:#CDC2A8}
+  html[data-skin="greece"] .upload-bar{background:rgba(253,251,246,.7);border-color:rgba(31,90,138,.45);border-radius:2px}
+  html[data-skin="greece"] #toolbar{background:linear-gradient(180deg,#F9F6EE,#F1EDE1);border-bottom-color:#C6BBA2}
+  html[data-skin="greece"] #toc{background:linear-gradient(180deg,#FBF8F1,#F1EDE1);border-left-color:#C6BBA2}
+  html[data-skin="greece"] .toc-item.active{background:rgba(31,90,138,.10);border-left-color:var(--accent)}
+  html[data-skin="greece"] .seg.zh.current{
+    background:rgba(31,90,138,.11);color:#18222D;border-radius:0;
+    box-shadow:inset 0 -2px 0 var(--accent);
+  }
+  html[data-skin="greece"] .seg.zh.current:hover{background:rgba(31,90,138,.14);color:#18222D}
+  html[data-skin="greece"] .modal{background:rgba(14,24,34,.42)}
+
 </style>
 </head>
 <body>
@@ -1007,7 +1294,7 @@
       <h2 id="skinTitle">皮肤与按钮</h2>
       <button id="skinClose" class="mini" title="关闭">×</button>
     </div>
-    <p class="sheet-desc">六款古典雅致皮肤，点击即可即时切换；切换皮肤会套用该皮肤的底色与推荐正文字体。每套皮肤会分别记住你调整过的背景色，之后切回来仍是你的颜色。下方可挑选顶部按钮的样式。</p>
+    <p class="sheet-desc">七款古典雅致皮肤，点击即可即时切换；每套皮肤都有自己的纹样与装饰（不只是换颜色）。切换皮肤会套用该皮肤的底色与推荐正文字体；每套皮肤会分别记住你调整过的背景色，之后切回来仍是你的颜色。下方可挑选顶部按钮的样式。</p>
     <div id="skinGrid" class="skin-grid"></div>
     <div class="btnstyle-row">
       <span class="opt-label">按钮样式</span>
@@ -1538,7 +1825,8 @@
     qingci: { name: '青瓷烟雨', desc: '天青釉色 · 松绿点缀 · 思源宋体', font: 'noto', dark: false, bg: '#E9F0EB', panel: '#F8FBF9', text: '#263431', en: '#7C908A', zh: '#263431', zhRead: '#7E928C', hl: '#F2E2A0', hlText: '#2B2612', accent: '#4C7A6F', accentWeak: '#DCEAE3', border: '#CADBD3', hover: '#DEEBE5', frameLine: '#A8C0B6' },
     zhusha: { name: '朱砂宫笺', desc: '暖玉粉笺 · 朱砂批点 · 楷体', font: 'kai', dark: false, bg: '#F8EDE4', panel: '#FFF9F4', text: '#33231F', en: '#A08B80', zh: '#33231F', zhRead: '#9C8478', hl: '#F5D79A', hlText: '#2E1E0C', accent: '#B23A2C', accentWeak: '#F3DED4', border: '#E9D4C6', hover: '#F4E2D7', frameLine: '#D2B5A3' },
     zhuying: { name: '竹影清斋', desc: '竹青素笺 · 苔绿点缀 · 仿宋', font: 'fangsong', dark: false, bg: '#EEF2E3', panel: '#F9FBF3', text: '#2A3324', en: '#88947A', zh: '#2A3324', zhRead: '#88947A', hl: '#E8E4A9', hlText: '#2A2710', accent: '#5E7C43', accentWeak: '#E1EAD5', border: '#D4DEC3', hover: '#E4EBD5', frameLine: '#B5C79E' },
-    dianya: { name: '典雅金墨', desc: '亚麻纸白 · 普鲁士蓝 · 烫金细线 · 宋体', font: 'song', dark: false, bg: '#F2EEE3', panel: '#FBF8F0', text: '#232B31', en: '#8C8577', zh: '#232B31', zhRead: '#8E8879', hl: '#EAD9A6', hlText: '#2A220F', accent: '#2E4A5F', accentWeak: '#E3E4DA', border: '#D8CEBB', hover: '#EAE4D4', frameLine: '#B08D57' }
+    dianya: { name: '典雅金墨', desc: '亚麻纸白 · 普鲁士蓝 · 烫金细线 · 宋体', font: 'song', dark: false, bg: '#F2EEE3', panel: '#FBF8F0', text: '#232B31', en: '#8C8577', zh: '#232B31', zhRead: '#8E8879', hl: '#EAD9A6', hlText: '#2A220F', accent: '#2E4A5F', accentWeak: '#E3E4DA', border: '#D8CEBB', hover: '#EAE4D4', frameLine: '#B08D57' },
+    greece: { name: '爱琴廊柱', desc: '大理石白 · 爱琴海蓝 · 希腊回纹 · 宋体', font: 'song', dark: false, bg: '#F3EFE5', panel: '#FCFAF4', text: '#262421', en: '#8A8478', zh: '#262421', zhRead: '#98917F', hl: '#F0D68E', hlText: '#2A2008', accent: '#1F5A8A', accentWeak: '#DCE7F1', border: '#D8D0BC', hover: '#EAE4D2', frameLine: '#B7AC90' }
   };
 
   var state = {
@@ -1850,7 +2138,7 @@
       card.dataset.skin = id;
       card.title = '切换为：' + sk.name;
       var pv = document.createElement('span');
-      pv.className = 'skin-preview';
+      pv.className = 'skin-preview pv-' + id;
       pv.style.background = sk.bg;
       pv.style.color = sk.zh;
       pv.innerHTML = '<span style="font-size:19px">雅</span><span style="font-size:11px;letter-spacing:.12em;margin-left:6px;color:' + sk.accent + '">· ' + sk.name.slice(0, 2) + '</span>';
