@@ -1090,7 +1090,7 @@
     <div id="inputMsg" class="msg hidden" role="alert"></div>
     <div id="installHint" class="install-hint hidden"></div>
     <div class="home-foot">
-      <kbd>↑</kbd>/<kbd>↓</kbd> 选句 · <kbd>空格</kbd> 高亮 · <kbd>A</kbd> 批注 · <kbd>H</kbd> 返回主页 · <kbd>·</kbd> 显隐英文 · <kbd>C</kbd> 复制当前句（可在「快捷键」自定义）<br>
+      <kbd>↑</kbd>/<kbd>↓</kbd> 选句 · <kbd>空格</kbd> 高亮 · <kbd>A</kbd> 批注 · <kbd>H</kbd> 返回主页 · <kbd>·</kbd> 显隐原文 · <kbd>C</kbd> 复制当前句（可在「快捷键」自定义）<br>
       纯本地运行、不联网：各设备的「我的文件」各自独立保存。
     </div>
   </div>
@@ -1111,7 +1111,7 @@
         <button id="btnMark" aria-pressed="false" title="高亮当前句">高亮 <kbd id="markKbd">空格</kbd></button>
       </div>
       <div class="grp right">
-        <button id="btnEn" aria-pressed="true" title="显示或隐藏英文原句">英文 <kbd id="enKbd">·</kbd></button>
+        <button id="btnEn" aria-pressed="true" title="显示或隐藏原文（原文与译文对照）">原文 <kbd id="enKbd">·</kbd></button>
         <button id="btnToc" class="hidden" aria-pressed="false" title="显示或隐藏目录（各级标题导航）">目录</button>
         <button id="btnAnn" title="给当前选中的中文句子添加/编辑批注">批注 <kbd id="annKbd">A</kbd></button>
         <button id="btnNotes" title="批注总览：查看全部批注并跳转">总览</button>
@@ -1228,7 +1228,7 @@
       <button id="keyMarkBtn" class="keybtn" type="button">空格</button>
     </div>
     <div class="keyrow">
-      <span>显示 / 隐藏英文</span>
+      <span>显示 / 隐藏原文</span>
       <button id="keyEnBtn" class="keybtn" type="button">·</button>
     </div>
     <div class="keyrow">
@@ -1376,8 +1376,10 @@
   var CJK_RE = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
   var CLOSERS = { '\u201d': 1, '\u2019': 1, '\u300d': 1, '\u300f': 1, '\u201c': 0,
                   '\uff09': 1, ')': 1, '\u3011': 1, ']': 1, '\u300b': 1, '\u3009': 1,
-                  '"': 1, "'": 1 };
-  var NEXT_AFTER_ASCII_END = /[\s()\]\uFF08\uFF09\u3011\u300b\u3009"'\u201d\u2019\u300d\u300f\u2014\u2015\u201c\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
+                  '\u00bb': 1, '\u203a': 1, '"': 1, "'": 1 };
+  var NEXT_AFTER_ASCII_END = /[\s()\]\uFF08\uFF09\u3011\u300b\u3009"'\u201d\u2019\u300d\u300f\u2014\u2015\u201c\u00bb\u203a\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
+  // 缩写 / 人名首字母（É. Weil、M. Dupont、cf.、p. 12、etc.、vol. 等）：后面的句点不算句末
+  var ABBREV_RE = /^(?:M|MM|Mme|Mlle|Mgr|Dr|Pr|Me|St|Ste|cf|etc|p|pp|vol|chap|ch|art|fig|no|n\u00b0|ibid|op|cit|loc|\u00e9d|ed|trad|coll|sect|fasc|av|apr|env|ex|sq|sqq|vs|liv|tit|part|anc|mod|svp|r|t|[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F])$/i;
 
   function isTerm(text, i) {
     var ch = text.charAt(i);
@@ -1391,6 +1393,15 @@
       if (ch === '.') {
         // 避免小数 3.14 以及 B.C / e.g / U.S 这类缩写内部被切断
         if (/[A-Za-z0-9]/.test(prev) && /[A-Za-z0-9]/.test(next)) return false;
+        // 人名首字母与常见缩写后的句点（É. Weil、M. Dupont、cf.、p. 12、etc.）不算句末
+        var k = i - 1;
+        while (k >= 0 && /[A-Za-z\u00C0-\u024F]/.test(text.charAt(k))) k--;
+        var tok = text.slice(k + 1, i);
+        if (tok && ABBREV_RE.test(tok)) {
+          // 但 B.C. / U.S. / e.g. 这类“字母+点”组成的缩写，末尾句点仍当句末
+          var initialism = tok.length === 1 && text.charAt(k) === '.' && k >= 1 && /[A-Za-z\u00C0-\u024F]/.test(text.charAt(k - 1));
+          if (!initialism) return false;
+        }
       }
       // 英文式句末标点：后面必须是空白、右引号/右括号、中文或结尾
       return NEXT_AFTER_ASCII_END.test(next);
@@ -1743,7 +1754,7 @@
   var DEFAULT_ANN_COLOR = '#D23C3C';
   var DEFAULT_KEYS = { prev: 'ArrowUp', next: 'ArrowDown', mark: ' ', en: '\u00b7', ann: 'a', home: 'h' };
   var KEY_ACTIONS = ['prev', 'next', 'mark', 'en', 'ann', 'home'];
-  var ACTION_LABEL = { prev: '上一句', next: '下一句', mark: '高亮当前句', en: '显示/隐藏英文', ann: '写/编辑批注', home: '返回主页' };
+  var ACTION_LABEL = { prev: '上一句', next: '下一句', mark: '高亮当前句', en: '显示/隐藏原文', ann: '写/编辑批注', home: '返回主页' };
   var KEY_BTN = { prev: 'keyPrevBtn', next: 'keyNextBtn', mark: 'keyMarkBtn', en: 'keyEnBtn', ann: 'keyAnnBtn', home: 'keyHomeBtn' };
   var FONT_KEYS = ['song', 'noto', 'kai', 'fangsong', 'hei', 'yuanti'];
   // 字体选项名称 + “真正有区分度”的字体名：用来检测这台设备上到底装了哪些字体
@@ -2237,7 +2248,7 @@
     $('btnEdit').title = '返回主页（' + keyLabel(k.home) + '）';
     $('btnPrev').title = '上一句（' + keyLabel(k.prev) + '）';
     $('btnNext').title = '下一句（' + keyLabel(k.next) + '）';
-    $('btnEn').title = '显示或隐藏英文原句（' + keyLabel(k.en) + '）';
+    $('btnEn').title = '显示或隐藏原文（' + keyLabel(k.en) + '）';
     $('btnAnn').title = '给当前选中的中文句子添加/编辑批注（' + keyLabel(k.ann) + '）';
     $('btnMark').title = (state.cur >= 0 && state.marked[state.cur] ? '取消高亮当前句' : '高亮当前句') + '（' + keyLabel(k.mark) + '）';
     if (!capturing) {
@@ -3203,7 +3214,7 @@
     }
   }
 
-  /* ================= 外观设置（字体 / 字号 / 行距 / 英文） ================= */
+  /* ================= 外观设置（字体 / 字号 / 行距 / 原文） ================= */
   function applyAppearance() {
     document.documentElement.style.setProperty('--fs', state.fontSize + 'px');
     document.documentElement.style.setProperty('--pw', state.pageWidth + 'px');
@@ -3246,7 +3257,7 @@
     $('btnEn').setAttribute('aria-pressed', String(state.showEn));
     if (persist !== false) {
       touchSettings();
-      toast(state.showEn ? '已显示英文' : '已隐藏英文');
+      toast(state.showEn ? '已显示原文' : '已隐藏原文');
     }
   }
 
