@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#FAF6E6">
+<meta name="theme-color" content="#F3EFE5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -3775,12 +3775,25 @@
       var dt = new Date();
       function p(n) { return n < 10 ? '0' + n : '' + n; }
       var fname = '译文阅读器备份-' + dt.getFullYear() + p(dt.getMonth() + 1) + p(dt.getDate()) + '-' + p(dt.getHours()) + p(dt.getMinutes()) + '.json';
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = fname;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { try { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {} }, 1500);
+      if (window.ReaderAndroid && typeof window.ReaderAndroid.saveFile === 'function') {
+        // 安卓 App 内：通过原生接口保存到「下载」目录
+        var fr = new FileReader();
+        fr.onload = function () {
+          try {
+            var ds = String(fr.result || '');
+            var ci = ds.indexOf(',');
+            window.ReaderAndroid.saveFile(fname, ci >= 0 ? ds.slice(ci + 1) : '');
+          } catch (e) {}
+        };
+        fr.readAsDataURL(blob);
+      } else {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { try { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {} }, 1500);
+      }
       setBackupMsg('已导出备份：' + fname + '（共 ' + state.allDocs.length + ' 个文件）');
       toast('已导出备份文件');
     })['catch'](function (e) {
@@ -4379,14 +4392,25 @@
   }
 
   // iPhone / iPad：Safari 里提示“添加到主屏幕”（像 App 一样全屏运行，数据更稳定）
-  (function iosInstallHint() {
+  (function installHints() {
     try {
       var ua = navigator.userAgent || '';
       var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/i.test(ua);
       var standalone = (window.navigator.standalone === true) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      var isWebView = /; wv\)|Version\/[\d.]+ Chrome\/|ReaderApp/.test(ua);
       var el = document.getElementById('installHint');
-      if (el && isIOS && !standalone) {
+      if (!el || standalone || isWebView) return;
+      if (isIOS) {
         el.textContent = '提示：点 Safari 底部的「分享」→「添加到主屏幕」，即可像 App 一样全屏打开，并由系统独立保存你的文件与进度。';
+        el.classList.remove('hidden');
+      } else if (isAndroid) {
+        var isChrome = /Chrome\//.test(ua) && !/EdgA|OPR|Firefox|SamsungBrowser|UCBrowser|MQQBrowser|MicroMessenger|Quark|baidu/i.test(ua);
+        if (isChrome) {
+          el.textContent = '提示：点 Chrome 右上角菜单（⋮）→「安装应用」或「添加到主屏幕」，就能像 App 一样在桌面独立打开（用的是 Chrome 内核，最流畅，离线也能用）。';
+        } else {
+          el.textContent = '提示：建议用 Chrome 打开本页，点右上角菜单（⋮）→「安装应用 / 添加到主屏幕」，即可像 App 一样独立运行、离线可用。';
+        }
         el.classList.remove('hidden');
       }
     } catch (e) {}
