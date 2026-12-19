@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="译文阅读器">
+<meta name="apple-mobile-web-app-title" content="逐句阅读器">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>主页 · 译文逐句阅读器</title>
+<title>主页 · 逐句阅读器</title>
 <style>
   :root{
     color-scheme: light;
@@ -1096,6 +1096,167 @@
   @media (max-width:760px), (pointer:coarse){
     #tocScrubBubble{width:170px}
   }
+  /* ================= 正文内链接 + 返回原处按钮 ================= */
+  .ilink{color:var(--accent);border-bottom:1px dashed var(--accent);cursor:pointer;padding:0 1px;-webkit-tap-highlight-color:transparent}
+  .ilink:hover{background:var(--accent-weak)}
+  .link-back,
+  html[data-btnstyle] button.link-back{
+    position:fixed;left:14px;left:calc(14px + env(safe-area-inset-left, 0px));
+    bottom:18px;bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+    z-index:70;min-height:52px;padding:12px 22px;border-radius:999px;
+    border:2px solid var(--accent);background:var(--panel-a, rgba(255,253,244,.82));
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    color:var(--accent);font-family:inherit;font-size:17px;font-weight:700;line-height:1.2;letter-spacing:.05em;
+    box-shadow:0 6px 20px rgba(0,0,0,.22);filter:none;cursor:pointer;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+    -webkit-user-select:none;user-select:none;
+    transition:background .18s ease,transform .12s ease;
+  }
+  .link-back:hover,
+  html[data-btnstyle] button.link-back:hover{background:var(--panel);color:var(--accent);border-color:var(--accent);filter:none}
+  .link-back:active,
+  html[data-btnstyle] button.link-back:active{transform:scale(.96);background:var(--panel);box-shadow:0 3px 10px rgba(0,0,0,.2)}
+  .link-back:focus-visible,
+  html[data-btnstyle] button.link-back:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  @keyframes linkBackIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .link-back:not(.hidden),
+  html[data-btnstyle] button.link-back:not(.hidden){animation:linkBackIn .22s ease-out}
+  @media (max-width:600px), (pointer:coarse){
+    .link-back,
+    html[data-btnstyle] button.link-back{min-height:56px;padding:14px 24px;font-size:18px}
+  }
+
+  /* ================= Markdown 渲染 ================= */
+  .blk.body.md-quote{margin:0 0 .65em;padding:.15em 0 .15em .9em;border-left:3px solid var(--accent);color:var(--text);opacity:.93}
+  .blk.body.md-li{position:relative}
+  .md-marker{position:absolute;top:0;left:0;color:var(--accent);font-weight:700;-webkit-user-select:none;user-select:none;pointer-events:none}
+  .blk.md-code{margin:.55em 0 .75em;border:1px solid var(--border);border-radius:6px;background:var(--hover);overflow:hidden}
+  .blk.md-code pre{margin:0;padding:10px 13px;overflow-x:auto;-webkit-overflow-scrolling:touch;font-family:"SF Mono","Menlo","Consolas","Liberation Mono",monospace;font-size:.86em;line-height:1.6;color:var(--text);white-space:pre;background:transparent;border:0}
+  .blk.md-hr{border:0;border-top:1px solid var(--border);margin:1.1em 0;height:0}
+  .blk.md-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:.55em 0 .8em}
+  .md-table{border-collapse:collapse;width:100%;font-size:.95em;line-height:1.6}
+  .md-table th,.md-table td{border:1px solid var(--border);padding:6px 10px;vertical-align:top;text-align:left}
+  .md-table th{background:var(--hover);font-weight:600}
+  .seg strong{font-weight:700;color:inherit}
+  .seg em{font-style:italic}
+  .seg s{text-decoration:line-through;opacity:.72}
+  .seg code,.md-code-inline{font-family:"SF Mono","Menlo","Consolas","Liberation Mono",monospace;font-size:.88em;background:var(--hover);border:1px solid var(--border);border-radius:4px;padding:1px 4px;white-space:pre-wrap;word-break:break-word}
+  html[data-skin="moye"] .blk.md-code{background:rgba(0,0,0,.28)}
+  html[data-skin="moye"] .seg code,html[data-skin="moye"] .md-code-inline{background:rgba(0,0,0,.3)}
+
+  /* ================= AI 助手面板 / 文献库 / 笔记 ================= */
+  #aiPanel{position:fixed;top:12px;right:12px;bottom:12px;width:420px;max-width:calc(100vw - 24px);z-index:65;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.24);overflow:hidden;color:var(--text);font-family:var(--ui-font);font-size:14px;line-height:1.75;opacity:0;transform:translateX(14px);transition:opacity .16s ease,transform .16s ease}
+  #aiPanel.show{opacity:1;transform:none}
+  #aiPanel.hidden{display:none !important}
+  .ai-head{padding:10px 12px 9px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,var(--panel),var(--bg));flex:0 0 auto}
+  .ai-title-row{display:flex;align-items:center;gap:8px}
+  .ai-title{font-weight:700;letter-spacing:.1em;color:var(--accent);font-size:15px;white-space:nowrap}
+  #aiPanel .ai-mode-switch{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-left:auto}
+  #aiPanel .ai-mode-switch button{border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;padding:4px 10px !important;min-height:0 !important;font-size:12.5px;letter-spacing:.03em;color:var(--text);transform:none !important}
+  #aiPanel .ai-mode-switch button.active{background:var(--accent-weak) !important;color:var(--accent) !important;font-weight:700}
+  #aiPanel .ai-close{padding:3px 9px;min-height:0;font-size:16px;line-height:1.2}
+  .ai-sub-row{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12.5px;color:var(--en)}
+  .ai-sub-row select{font-family:inherit;font-size:12.5px;padding:3px 6px;border-radius:6px;border:1px solid var(--border);background:var(--panel);color:var(--text)}
+  .ai-model-hint{margin-left:auto;font-size:11.5px;letter-spacing:.03em;opacity:.85}
+  .ai-context{padding:9px 12px;border-bottom:1px solid var(--border);flex:0 0 auto;background:var(--bg)}
+  .ai-ctx-label{font-size:11px;letter-spacing:.12em;color:var(--accent);font-weight:700;margin-bottom:3px}
+  .ai-quote{font-size:13px;line-height:1.65;border-left:3px solid var(--accent);padding:2px 0 2px 9px;white-space:pre-wrap;max-height:86px;overflow-y:auto;word-break:break-word}
+  .ai-ctx-meta{font-size:11.5px;color:var(--en);margin-top:5px;line-height:1.5;word-break:break-word}
+  .ai-answer{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 8px;min-height:80px}
+  .ai-answer .ai-sec{border:1px solid var(--border);border-radius:8px;margin:0 0 10px;background:var(--bg);overflow:hidden}
+  .ai-answer .ai-sec>summary{cursor:pointer;padding:8px 11px;font-weight:700;color:var(--accent);letter-spacing:.06em;list-style:none;display:flex;align-items:center;gap:6px;font-size:13.5px;-webkit-user-select:none;user-select:none}
+  .ai-answer .ai-sec>summary::-webkit-details-marker{display:none}
+  .ai-answer .ai-sec>summary::before{content:"▸";font-size:11px;transition:transform .15s ease;display:inline-block}
+  .ai-answer .ai-sec[open]>summary::before{transform:rotate(90deg)}
+  .ai-answer .ai-sec-body{padding:4px 12px 8px;border-top:1px solid var(--border)}
+  .ai-answer .ai-md-h{font-weight:700;color:var(--accent);margin:.6em 0 .25em;font-size:13.5px;letter-spacing:.04em}
+  .ai-pending{border:1px dashed var(--border);border-radius:8px;padding:11px 13px;background:var(--bg);font-size:13px;line-height:1.8;color:var(--text)}
+  .ai-pending-title{font-weight:700;color:var(--accent);letter-spacing:.08em;margin-bottom:4px;font-size:13.5px}
+  .ai-pending-line{margin:2px 0;color:var(--en)}
+  .ai-pending-line b{color:var(--text);font-weight:700}
+  .ai-pending-kbd{margin-top:6px;font-size:12px;color:var(--accent)}
+  .ai-answer .blk.heading{font-size:13.5px}
+  .ai-answer .ai-msg-user{margin:0 0 10px;padding:7px 11px;border-radius:8px;background:var(--accent-weak);color:var(--text);white-space:pre-wrap;font-size:13.5px;border:1px solid var(--border);word-break:break-word}
+  .ai-answer .ai-msg-user .ai-msg-label{font-size:11px;color:var(--accent);letter-spacing:.1em;margin-right:7px;font-weight:700}
+  .ai-answer .ai-msg-ai{margin:0 0 12px}
+  .ai-answer .blk.body{font-size:13.5px;line-height:1.82;margin:0 0 .5em}
+  .ai-answer .ai-error{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--accent-weak);color:var(--text);font-size:13px;line-height:1.7}
+  .ai-answer .ai-error button{margin-top:6px;padding:4px 10px;font-size:12.5px;min-height:0}
+  .ai-foot{flex:0 0 auto;padding:9px 12px 11px;border-top:1px solid var(--border);background:var(--bg)}
+  .ai-status{font-size:12px;color:var(--en);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .ai-status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;animation:aiPulse 1s infinite ease-in-out}
+  @keyframes aiPulse{0%,100%{opacity:.25}50%{opacity:1}}
+  #aiInput{width:100%;box-sizing:border-box;resize:vertical;min-height:46px;max-height:150px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-family:var(--ui-font);font-size:14px;line-height:1.55;letter-spacing:.01em}
+  #aiInput:focus{outline:none;border-color:var(--accent)}
+  .ai-actions{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .ai-actions .spacer{flex:1 1 auto}
+  #aiPanel .ai-actions button{padding:5px 10px;min-height:32px;font-size:12.5px;letter-spacing:.02em}
+  #aiPanel .ai-actions .primary{padding:5px 14px}
+  .ai-mic-hint{font-size:11.5px;color:var(--accent);margin-top:6px;line-height:1.55}
+  .home-section{margin-top:22px}
+  .ai-lib-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .ai-lib-hint{font-size:12px;color:var(--en)}
+  .ai-lib-list,.ai-notes-list{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
+  .ai-lib-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);font-size:13px}
+  .ai-lib-item .ai-item-main{flex:1 1 auto;min-width:0}
+  .ai-lib-item .ai-item-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .ai-lib-item .ai-item-sub{display:block;font-size:11.5px;color:var(--en);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ai-lib-item button{flex:0 0 auto;padding:3px 8px;min-height:0;font-size:12px}
+  .ai-lib-empty{padding:10px 12px;border:1px dashed var(--border);border-radius:6px;color:var(--en);font-size:12.5px;text-align:center}
+  .ai-note-item{cursor:pointer}
+  .ai-note-item:hover{border-color:var(--accent)}
+  .ai-key-row{margin:10px 0 4px}
+  .ai-key-row>label{display:block;font-size:13px;margin-bottom:5px;color:var(--text)}
+  .ai-key-wrap{display:flex;gap:8px;align-items:center}
+  .ai-key-wrap input{flex:1 1 auto;min-width:0;font-family:inherit}
+  #noteNameInput{width:100%;box-sizing:border-box;margin:4px 0 8px;font-family:inherit;font-size:15px}
+  #noteTextInput{width:100%;box-sizing:border-box;min-height:240px;resize:vertical;font-family:var(--ui-font);font-size:13.5px;line-height:1.75;padding:10px 11px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text)}
+  @media (max-width:760px){
+    #aiPanel{top:0;right:0;bottom:0;left:0;width:auto;max-width:none;border-radius:0;border-left:0;border-right:0}
+  }
+  /* ================= AI 聊天窗口（WeChat 风格对话） ================= */
+  #aiPanel .ai-sub-row{flex-wrap:wrap;gap:8px}
+  #aiPanel .ai-head-btn{padding:3px 9px !important;min-height:0 !important;font-size:12px !important;letter-spacing:.02em}
+  #aiPanel .ai-depth-label{font-size:12px;color:var(--en)}
+  #aiPanel .ai-model-hint{margin-left:auto}
+  #aiThreadList{margin-top:8px;border:1px solid var(--border);border-radius:8px;background:var(--panel);max-height:210px;overflow-y:auto;padding:4px}
+  .ai-th-item{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:12.5px}
+  .ai-th-item:hover{background:var(--hover)}
+  .ai-th-item.active{background:var(--accent-weak)}
+  .ai-th-item .ai-th-main{flex:1 1 auto;min-width:0}
+  .ai-th-item .ai-th-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--text)}
+  .ai-th-item .ai-th-meta{display:block;font-size:11px;color:var(--en);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ai-th-item .ai-th-del{flex:0 0 auto;padding:2px 7px !important;min-height:0 !important;font-size:11.5px !important}
+  .ai-th-empty{padding:8px 10px;font-size:12px;color:var(--en);text-align:center}
+  #aiPanel .ai-answer.ai-chat{padding:12px 12px 10px;display:block}
+  .ai-msg-row{display:flex;width:100%;margin:0 0 12px}
+  .ai-msg-row.user{justify-content:flex-end}
+  .ai-msg-row.assistant{justify-content:flex-start}
+  .ai-bubble{max-width:94%;border-radius:10px;padding:8px 11px;font-size:13.5px;line-height:1.8;word-break:break-word;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .ai-bubble-user{background:var(--accent-weak);border:1px solid var(--border);color:var(--text);border-top-right-radius:3px;max-width:88%}
+  .ai-bubble-ai{background:var(--bg);border:1px solid var(--border);color:var(--text);border-top-left-radius:3px;width:100%;max-width:100%}
+  .ai-bubble-quote{border-left:2px solid var(--accent);padding:1px 0 1px 7px;margin:0 0 5px;font-size:12px;line-height:1.6;color:var(--text);opacity:.88;white-space:pre-wrap;max-height:86px;overflow:hidden;position:relative}
+  .ai-bubble-quote::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(180deg,transparent,var(--accent-weak));pointer-events:none}
+  .ai-quote-label{font-size:10.5px;letter-spacing:.08em;color:var(--accent);font-weight:700;margin-bottom:2px}
+  .ai-user-text{white-space:pre-wrap}
+  .ai-bubble-meta{font-size:10.5px;color:var(--en);margin-top:4px;letter-spacing:.02em}
+  .ai-bubble-actions{display:flex;gap:6px;margin-top:6px;padding-top:5px;border-top:1px dashed var(--border);flex-wrap:wrap}
+  .ai-bubble-actions button{padding:2px 8px !important;min-height:0 !important;font-size:11.5px !important;letter-spacing:.02em}
+  .ai-bubble-actions .ai-act-right{margin-left:auto}
+  .ai-bubble-user .ai-bubble-meta{text-align:right;opacity:.85}
+  .ai-stopped{font-size:11px;color:var(--en);margin-top:4px;font-style:italic}
+  .ai-draft{border:1px solid var(--border);border-radius:8px;padding:7px 9px;margin-bottom:8px;background:var(--panel)}
+  .ai-draft-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
+  .ai-draft-label{font-size:11px;letter-spacing:.1em;color:var(--accent);font-weight:700}
+  #aiPanel .ai-draft-x{border:0 !important;background:transparent !important;box-shadow:none !important;padding:0 5px !important;min-height:0 !important;font-size:16px;line-height:1;color:var(--en)}
+  #aiPanel .ai-draft-x:hover{color:var(--accent)}
+  .ai-draft .ai-quote{font-size:12.5px;line-height:1.6;max-height:66px;overflow-y:auto}
+  .ai-draft .ai-ctx-meta{margin-top:4px;font-size:11px}
+  .ai-chat-empty{border:1px dashed var(--border);border-radius:8px;padding:11px 13px;background:var(--bg);font-size:13px;line-height:1.8;color:var(--en)}
+  .ai-chat-empty b{color:var(--text);font-weight:700}
+  .ai-chat-empty .ai-empty-title{font-weight:700;color:var(--accent);letter-spacing:.06em;margin-bottom:3px;font-size:13.5px}
+  .ai-typing{color:var(--en);font-size:12.5px}
+  .ai-bubble-ai .ai-error{margin-top:4px}
 </style>
 </head>
 <body>
@@ -1107,17 +1268,18 @@
       <div class="brand">
         <span class="brand-seal" aria-hidden="true">译</span>
         <div class="brand-text">
-          <span class="brand-name">译文逐句阅读器</span>
+          <span class="brand-name">逐句阅读器</span>
           <span class="brand-sub">轻量本地版 · 纯本地</span>
         </div>
       </div>
       <div class="home-actions">
         <button id="btnBackupHome" class="mini" title="导出 / 导入备份文件">备份</button>
         <button id="btnSkinHome" class="mini" title="更换皮肤与按钮样式">皮肤</button>
+        <button id="btnAiSettingsHome" class="mini" title="配置 AI 助手（DeepSeek API Key）">AI 设置</button>
       </div>
     </div>
     <h1>主页</h1>
-    <p class="sub">上传 Word / 文本文件，读过的文件会自动出现在「我的文件」里，并记住进度、批注与高亮；一切只保存在本机。</p>
+    <p class="sub">上传文本、Word、EPUB、MOBI 电子书，读过的文件会自动出现在「我的文件」里，并记住进度、批注与高亮；原文/译文对照只是其中一项功能，任何文字都可以逐句阅读；一切只保存在本机。</p>
 
     <section id="librarySection">
       <div class="lib-head">
@@ -1134,15 +1296,37 @@
       <div id="libList" class="file-list" role="list"></div>
     </section>
 
+    <section id="aiLibSection" class="home-section">
+      <div class="lib-head">
+        <h2>文献库</h2>
+        <span id="aiLibCount" class="hint"></span>
+      </div>
+      <div class="ai-lib-bar">
+        <button id="btnImportLib" class="mini" type="button" title="导入 Markdown 文件作为 AI 讲解的文献依据">导入 Markdown 文献</button>
+        <input type="file" id="libFileInput" class="vh-input" multiple tabindex="-1" aria-hidden="true" accept=".md,.markdown,.mdown,.mkd,.txt,text/markdown,text/plain">
+        <span class="ai-lib-hint">作为 AI 讲解的依据，可一次选多篇；仅保存在本机</span>
+      </div>
+      <div id="aiLibMsg" class="msg hidden" role="status"></div>
+      <div id="aiLibList" class="ai-lib-list"></div>
+    </section>
+
+    <section id="aiNotesSection" class="home-section">
+      <div class="lib-head">
+        <h2>笔记</h2>
+        <span id="aiNotesCount" class="hint"></span>
+      </div>
+      <div id="aiNotesList" class="ai-notes-list"></div>
+    </section>
+
     <div id="uploadBar" class="upload-bar">
       <button id="btnFile" class="primary upload-btn" title="读取 Word (.docx) / 文本 (.txt / .md) 文件">上传文件</button>
-      <span class="upload-hint">支持 Word（.docx）/ .txt / .md，或把文件拖到本页面</span>
-      <input type="file" id="fileInput" class="vh-input" tabindex="-1" aria-hidden="true" accept=".docx,.doc,.txt,.md,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+      <span class="upload-hint">支持 .txt / .md（Markdown）/ .docx / .epub / .mobi，或把文件拖到本页面</span>
+      <input type="file" id="fileInput" class="vh-input" tabindex="-1" aria-hidden="true" accept=".txt,.md,.markdown,.mdown,.mkd,.docx,.epub,.mobi,.azw,.azw3,.prc,text/plain,text/markdown,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
     </div>
     <div id="inputMsg" class="msg hidden" role="alert"></div>
     <div id="installHint" class="install-hint hidden"></div>
     <div class="home-foot">
-      <kbd>↑</kbd>/<kbd>↓</kbd> 选句 · <kbd>空格</kbd> 高亮 · <kbd>A</kbd> 批注 · <kbd>H</kbd> 返回主页 · <kbd>T</kbd> 目录 · <kbd>F</kbd> 聚焦 · <kbd>·</kbd> 显隐原文 · <kbd>C</kbd> 复制当前句（可在「快捷键」自定义）<br>
+      <kbd>↑</kbd>/<kbd>↓</kbd> 选句 · <kbd>空格</kbd> AI 助手 · <kbd>M</kbd> 高亮 · <kbd>A</kbd> 批注 · <kbd>H</kbd> 返回主页 · <kbd>T</kbd> 目录 · <kbd>F</kbd> 聚焦 · <kbd>·</kbd> 显隐原文 · <kbd>C</kbd> 复制当前句（可在「快捷键」自定义）<br>
       纯本地运行、不联网：各设备的「我的文件」各自独立保存。
     </div>
   </div>
@@ -1166,6 +1350,7 @@
         <button id="btnEn" aria-pressed="true" title="显示或隐藏原文（原文与译文对照）">原文 <kbd id="enKbd">·</kbd></button>
         <button id="btnToc" class="hidden" aria-pressed="false" title="显示或隐藏目录（各级标题导航）">目录 <kbd id="tocKbd">T</kbd></button>
         <button id="btnAnn" title="给当前选中的中文句子添加/编辑批注">批注 <kbd id="annKbd">A</kbd></button>
+        <button id="btnAi" title="呼出 AI 助手">AI <kbd id="aiKbd">空格</kbd></button>
         <button id="btnNotes" title="批注总览：查看全部批注并跳转">总览</button>
         <button id="btnEdit" title="返回主页">返回主页 <kbd id="homeKbd">H</kbd></button>
       </div>
@@ -1287,7 +1472,15 @@
     </div>
     <div class="keyrow">
       <span>高亮当前句</span>
-      <button id="keyMarkBtn" class="keybtn" type="button">空格</button>
+      <button id="keyMarkBtn" class="keybtn" type="button">M</button>
+    </div>
+    <div class="keyrow">
+      <span>呼出 / 收起 AI 助手</span>
+      <button id="keyAiBtn" class="keybtn" type="button">空格</button>
+    </div>
+    <div class="keyrow">
+      <span>语音输入（AI 助手内）</span>
+      <button id="keyVoiceBtn" class="keybtn" type="button">V</button>
     </div>
     <div class="keyrow">
       <span>显示 / 隐藏原文</span>
@@ -1435,6 +1628,96 @@
   </div>
 </div>
 
+<!-- AI 设置对话框 -->
+<div id="aiDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="aiDialogTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="aiDialogTitle">AI 助手设置</h2>
+      <button id="aiClose" class="mini" title="关闭">×</button>
+    </div>
+    <p class="sheet-desc">AI 助手使用 DeepSeek 官方 API。请填写你自己的 API Key（在 platform.deepseek.com 创建）。Key 只保存在这台设备上，不会写入备份文件；AI 使用需要联网，其余阅读功能仍可完全离线使用。</p>
+    <div class="ai-key-row">
+      <label for="aiKeyInput">DeepSeek API Key</label>
+      <div class="ai-key-wrap">
+        <input id="aiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+        <button id="btnAiKeyShow" type="button" class="mini" title="显示或隐藏 Key">显示</button>
+      </div>
+    </div>
+    <div id="aiKeyMsg" class="msg hidden" role="status"></div>
+    <div class="sheet-foot">
+      <button id="btnAiKeyClear" type="button">清除 Key</button>
+      <span class="spacer"></span>
+      <button id="aiCancel" type="button">取消</button>
+      <button id="aiSave" type="button" class="primary">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 笔记编辑对话框 -->
+<div id="noteDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="noteDialogTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="noteDialogTitle">编辑笔记</h2>
+      <button id="noteClose" class="mini" title="关闭">×</button>
+    </div>
+    <p class="sheet-desc">笔记是 Markdown 文本，保存后会自动加入文献库，之后的 AI 讲解可以检索并引用它。</p>
+    <input id="noteNameInput" type="text" maxlength="120" placeholder="笔记标题" autocomplete="off" spellcheck="false">
+    <textarea id="noteTextInput" spellcheck="false" placeholder="笔记内容（Markdown）"></textarea>
+    <div class="sheet-foot">
+      <button id="noteDelete" type="button">删除笔记</button>
+      <span class="spacer"></span>
+      <button id="noteCancel" type="button">取消</button>
+      <button id="noteSave" type="button" class="primary">保存</button>
+    </div>
+  </div>
+</div>
+
+<aside id="aiPanel" class="hidden" aria-label="AI 助手">
+  <div class="ai-head">
+    <div class="ai-title-row">
+      <span class="ai-title">AI 助手</span>
+      <div class="ai-mode-switch" role="group" aria-label="助手模式">
+        <button id="aiModeExplain" type="button" class="active" title="讲解模式：由表及里讲解选中的内容">讲解</button>
+        <button id="aiModeLang" type="button" title="语言助手：词典 + 语法书">语言助手</button>
+      </div>
+      <button id="aiPanelClose" type="button" class="mini ai-close" title="收起（空格 / Esc）">×</button>
+    </div>
+    <div class="ai-sub-row">
+      <button id="aiNewThread" type="button" class="mini ai-head-btn" title="开始一段新的对话（当前对话会保留在历史里）">＋ 新对话</button>
+      <button id="aiHistoryBtn" type="button" class="mini ai-head-btn" title="查看这本书的历史对话">历史 <span id="aiHistoryCount"></span></button>
+      <label for="aiDepth" class="ai-depth-label">深度</label>
+      <select id="aiDepth" title="快速：只看当前句和段落；标准：加文献库检索；深度：DeepSeek 深度思考模型">
+        <option value="quick">快速</option>
+        <option value="standard" selected>标准</option>
+        <option value="deep">深度</option>
+      </select>
+      <span id="aiModelHint" class="ai-model-hint">deepseek-chat</span>
+    </div>
+    <div id="aiThreadList" class="ai-thread-list hidden" role="list"></div>
+  </div>
+  <div id="aiAnswer" class="ai-answer ai-chat" aria-live="polite"></div>
+  <div class="ai-foot">
+    <div id="aiDraft" class="ai-draft hidden">
+      <div class="ai-draft-head">
+        <span class="ai-draft-label">当前选中（待讲解）</span>
+        <button id="aiDraftClear" type="button" class="ai-draft-x" title="不引用这句，直接提问 / 继续对话">×</button>
+      </div>
+      <div id="aiQuote" class="ai-quote"></div>
+      <div id="aiCtxMeta" class="ai-ctx-meta"></div>
+    </div>
+    <div id="aiStatus" class="ai-status hidden"></div>
+    <textarea id="aiInput" rows="2" placeholder="输入你想问的问题…（Enter 发送，Shift+Enter 换行）" spellcheck="false"></textarea>
+    <div class="ai-actions">
+      <button id="aiMic" type="button" class="mini" title="语音输入（调用系统听写）">🎤 语音</button>
+      <button id="aiStop" type="button" class="mini hidden" title="停止生成">停止</button>
+      <span class="spacer"></span>
+      <button id="aiSend" type="button" class="primary" title="发送（Enter）">发送</button>
+    </div>
+    <div id="aiMicHint" class="ai-mic-hint hidden">请按两下 Fn 开始系统听写（需先在 系统设置 → 键盘 → 听写 里开启）；说完后按 Enter 发送。</div>
+  </div>
+</aside>
+
+<button id="linkBackBtn" class="link-back hidden" type="button" title="返回到跳转前的位置">‹ 返回原处</button>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <!-- 聚焦模式遮罩：只有当前句那一块亮着，其余变暗 -->
@@ -1655,6 +1938,497 @@
     return blocks;
   }
 
+  /* ================= Markdown 解析与渲染支持 ================= */
+  // 行内格式用私有区控制字符标记，句子切分、批注、复制时会被剥离，不影响正文检索
+  var MD_B = '\uE001', MD_BE = '\uE002', MD_I = '\uE003', MD_IE = '\uE004',
+      MD_S = '\uE005', MD_SE = '\uE006', MD_C = '\uE007', MD_CE = '\uE008';
+  var MD_MARK_RE = /[\uE001-\uE008]/;
+
+  function mdStripFmt(s) {
+    return String(s == null ? '' : s).replace(MD_MARK_RE, '');
+  }
+
+  function mdPlain(marked, links) {
+    var s = String(marked == null ? '' : marked), out = '';
+    for (var i = 0; i < s.length; i++) {
+      var code = s.charCodeAt(i);
+      if (code >= 0xE001 && code <= 0xE008) continue;
+      if (code >= 0xE200 && code <= 0xEFFF) {
+        var lk = links ? links[code - 0xE200] : null;
+        if (lk && lk.text) out += lk.text;
+        continue;
+      }
+      out += s.charAt(i);
+    }
+    return out;
+  }
+
+  function mdSlugify(s) {
+    var t = String(s || '').toLowerCase().replace(/^\s+|\s+$/g, '').replace(/\s+/g, '-');
+    t = t.replace(/[^\w\u4e00-\u9fff\u3400-\u4dbf-]/g, '').replace(/-+/g, '-').replace(/^-+|-+$/g, '');
+    return t || 'section';
+  }
+
+  function mdParseLinkAt(s, start) {
+    if (s.charAt(start) !== '[') return null;
+    var depth = 0, i = start, n = s.length;
+    for (; i < n; i++) {
+      var c = s.charAt(i);
+      if (c === '\\') { i++; continue; }
+      if (c === '`') {
+        var run = 1; while (s.charAt(i + run) === '`') run++;
+        var f = new Array(run + 1).join('`');
+        var cl = s.indexOf(f, i + run);
+        if (cl > 0) { i = cl + run - 1; continue; }
+      }
+      if (c === '[') depth++;
+      else if (c === ']') { depth--; if (depth === 0) break; }
+    }
+    if (depth !== 0 || i >= n) return null;
+    var label = s.slice(start + 1, i);
+    if (s.charAt(i + 1) !== '(') return null;
+    var j = i + 2, pd = 1, ds = j;
+    for (; j < n; j++) {
+      var cj = s.charAt(j);
+      if (cj === '\\') { j++; continue; }
+      if (cj === '(') pd++;
+      else if (cj === ')') { pd--; if (pd === 0) break; }
+    }
+    if (pd !== 0) return null;
+    var raw = s.slice(ds, j).replace(/^\s+|\s+$/g, '');
+    var dest = raw;
+    var tm = raw.match(/^(\S+)\s+["'(].*$/);
+    if (tm) dest = tm[1];
+    if (dest.charAt(0) === '<' && dest.charAt(dest.length - 1) === '>') dest = dest.slice(1, -1);
+    dest = dest.replace(/\\([\\`*_{}\[\]()#+\-.!~|])/g, '$1');
+    return { label: label, dest: dest, end: j + 1 };
+  }
+
+  function mdTokenize(s, links) {
+    var tokens = [], buf = '';
+    function flushBuf() { if (buf) { tokens.push({ t: 'text', s: buf }); buf = ''; } }
+    function pushText(t) { if (t) tokens.push({ t: 'text', s: t }); }
+    var i = 0, n = s.length;
+    while (i < n) {
+      var ch = s.charAt(i);
+      if (ch === '\\' && i + 1 < n && /[\\`*_{}\[\]()#+\-.!~>|]/.test(s.charAt(i + 1))) {
+        buf += s.charAt(i + 1); i += 2; continue;
+      }
+      if (ch === '`') {
+        var run = 1; while (s.charAt(i + run) === '`') run++;
+        var fence = new Array(run + 1).join('`');
+        var cl = s.indexOf(fence, i + run);
+        if (cl >= 0) {
+          var codeTxt = s.slice(i + run, cl);
+          if (codeTxt.length >= 2 && codeTxt.charAt(0) === ' ' && codeTxt.charAt(codeTxt.length - 1) === ' ' && /[^ ]/.test(codeTxt)) codeTxt = codeTxt.slice(1, -1);
+          codeTxt = codeTxt.replace(/\n/g, ' ');
+          flushBuf(); pushText(MD_C + codeTxt + MD_CE);
+          i = cl + run; continue;
+        }
+      }
+      if (ch === '!' && s.charAt(i + 1) === '[') {
+        var im = mdParseLinkAt(s, i + 1);
+        if (im) {
+          var alt = mdPlain(mdInline(im.label).text, []);
+          flushBuf(); pushText('[图片' + (alt ? '：' + alt : '') + ']');
+          i = im.end; continue;
+        }
+      }
+      if (ch === '[') {
+        var lk = mdParseLinkAt(s, i);
+        if (lk) {
+          var inner = mdInline(lk.label);
+          var label = mdPlain(inner.text, inner.links) || lk.label;
+          if (lk.dest) {
+            var idx = links.length;
+            links.push({ href: lk.dest, text: label });
+            flushBuf(); pushText(String.fromCharCode(0xE200 + idx));
+          } else {
+            flushBuf(); pushText(label);
+          }
+          i = lk.end; continue;
+        }
+      }
+      if (ch === '<') {
+        var rest = s.slice(i);
+        var am = rest.match(/^<((?:https?|mailto):[^>\s]+)>/i);
+        if (am) {
+          var aidx = links.length;
+          links.push({ href: am[1], text: am[1] });
+          flushBuf(); pushText(String.fromCharCode(0xE200 + aidx));
+          i += am[0].length; continue;
+        }
+        var brm = rest.match(/^<br\s*\/?>/i);
+        if (brm) { buf += '\n'; i += brm[0].length; continue; }
+      }
+      if ((ch === 'h' || ch === 'H') && /^https?:\/\//i.test(s.slice(i, i + 8))) {
+        var m = s.slice(i).match(/^https?:\/\/[^\s<>"'`]+/i);
+        if (m) {
+          var url = m[0];
+          while (url.length && /[.,;:!?]/.test(url.charAt(url.length - 1))) url = url.slice(0, -1);
+          while (url.length && url.charAt(url.length - 1) === ')' && (url.match(/\(/g) || []).length < (url.match(/\)/g) || []).length) url = url.slice(0, -1);
+          if (url.length > 8) {
+            var uidx = links.length;
+            links.push({ href: url, text: url });
+            flushBuf(); pushText(String.fromCharCode(0xE200 + uidx));
+            i += url.length; continue;
+          }
+        }
+      }
+      if (ch === '*' || ch === '_' || ch === '~') {
+        var j = i;
+        while (j < n && s.charAt(j) === ch) j++;
+        var cnt = j - i;
+        if (ch === '~' && cnt === 1) { buf += '~'; i++; continue; }
+        var prev = i > 0 ? s.charAt(i - 1) : ' ';
+        var next = j < n ? s.charAt(j) : ' ';
+        var prevSp = /\s/.test(prev), nextSp = /\s/.test(next);
+        var punctRe = /[!-"#-*,\/:;<=>?@\[\\\]^_`{|}~]/;
+        var prevP = punctRe.test(prev), nextP = punctRe.test(next);
+        var canOpen = !nextSp && (!nextP || prevSp || prevP);
+        var canClose = !prevSp && (!prevP || nextSp || nextP);
+        if (ch === '_') {
+          if (prev && /[A-Za-z0-9]/.test(prev)) canOpen = false;
+          if (next && /[A-Za-z0-9]/.test(next)) canClose = false;
+        }
+        if (!canOpen && !canClose) { buf += new Array(cnt + 1).join(ch); i = j; continue; }
+        flushBuf();
+        tokens.push({ t: 'delim', ch: ch, count: cnt, canOpen: canOpen, canClose: canClose, used: 0 });
+        i = j; continue;
+      }
+      buf += ch; i++;
+    }
+    flushBuf();
+    return tokens;
+  }
+
+  function mdResolveEmphasis(tokens) {
+    var stack = [], matches = [], seq = 0;
+    for (var i = 0; i < tokens.length; i++) {
+      var tok = tokens[i];
+      if (tok.t !== 'delim') continue;
+      if (tok.canClose) {
+        while (tok.used < tok.count) {
+          var found = -1, use = 0;
+          for (var k = stack.length - 1; k >= 0; k--) {
+            var op = tokens[stack[k]];
+            if (!op || op.t !== 'delim' || op.ch !== tok.ch || !op.canOpen) continue;
+            var oc = op.count - op.used, cc = tok.count - tok.used;
+            if (oc <= 0 || cc <= 0) continue;
+            if (tok.ch === '~') {
+              if (oc < 2 || cc < 2) continue;
+              use = 2;
+            } else {
+              if (oc >= 2 && cc >= 2) use = 2;
+              else use = 1;
+            }
+            found = k; break;
+          }
+          if (found < 0) break;
+          var opener = tokens[stack[found]];
+          opener.used += use; tok.used += use;
+          matches.push({ op: stack[found], cl: i, use: use, seq: seq++ });
+          if (found < stack.length - 1) stack.length = found + 1;
+          if (opener.used >= opener.count) stack.splice(found, 1);
+        }
+      }
+      if (tok.canOpen && tok.used < tok.count) stack.push(i);
+    }
+    var openMap = {}, closeMap = {};
+    for (var m = 0; m < matches.length; m++) {
+      var mt = matches[m];
+      (openMap[mt.op] || (openMap[mt.op] = [])).push(mt);
+      (closeMap[mt.cl] || (closeMap[mt.cl] = [])).push(mt);
+    }
+    for (var ti = 0; ti < tokens.length; ti++) {
+      var tk = tokens[ti];
+      if (tk.t !== 'delim') continue;
+      var opens = openMap[ti] || [], closes = closeMap[ti] || [];
+      closes.sort(function (a, b) { return (b.op - a.op) || (b.seq - a.seq); });
+      opens.sort(function (a, b) { return (b.cl - a.cl) || (a.seq - b.seq); });
+      var closeStr = '', openStr = '';
+      for (var ci = 0; ci < closes.length; ci++) closeStr += (closes[ci].use === 2 ? (tk.ch === '~' ? MD_SE : MD_BE) : MD_IE);
+      for (var oi = 0; oi < opens.length; oi++) openStr += (opens[oi].use === 2 ? (tk.ch === '~' ? MD_S : MD_B) : MD_I);
+      var leftover = tk.count - tk.used;
+      tk.out = closeStr + (leftover > 0 ? new Array(leftover + 1).join(tk.ch) : '') + openStr;
+    }
+  }
+
+  function mdInline(s) {
+    var src = String(s == null ? '' : s).replace(/<!--[\s\S]*?-->/g, '');
+    var links = [];
+    var tokens = mdTokenize(src, links);
+    mdResolveEmphasis(tokens);
+    var out = '';
+    for (var i = 0; i < tokens.length; i++) {
+      var tk = tokens[i];
+      if (tk.t === 'text') out += tk.s;
+      else if (tk.t === 'delim') out += (tk.out != null ? tk.out : new Array(tk.count + 1).join(tk.ch));
+    }
+    // 站内锚点链接（#标题）转换为对应标题的锚点 key
+    for (var li = 0; li < links.length; li++) {
+      var lk = links[li];
+      if (lk && typeof lk.href === 'string' && lk.href.charAt(0) === '#') {
+        var raw = lk.href.slice(1);
+        try { raw = decodeURIComponent(raw); } catch (e) {}
+        lk.targetKey = 'md:' + mdSlugify(raw);
+      }
+    }
+    return { text: out, links: links };
+  }
+
+  function mdIndentWidth(ws) {
+    var w = 0;
+    for (var i = 0; i < ws.length; i++) w += ws.charAt(i) === '\t' ? 4 : 1;
+    return w;
+  }
+
+  function mdSplitTableRow(line) {
+    var s = String(line == null ? '' : line).trim();
+    if (s.charAt(0) === '|') s = s.slice(1);
+    if (s.charAt(s.length - 1) === '|' && s.charAt(s.length - 2) !== '\\') s = s.slice(0, -1);
+    var cells = [], buf = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (c === '\\' && s.charAt(i + 1) === '|') { buf += '|'; i++; continue; }
+      if (c === '|') { cells.push(buf.replace(/^\s+|\s+$/g, '')); buf = ''; continue; }
+      buf += c;
+    }
+    cells.push(buf.replace(/^\s+|\s+$/g, ''));
+    return cells;
+  }
+
+  function mdIsTableSep(line) {
+    if (String(line).indexOf('-') < 0) return false;
+    var cells = mdSplitTableRow(line);
+    if (!cells.length) return false;
+    for (var i = 0; i < cells.length; i++) {
+      if (!/^:?-+:?$/.test(cells[i])) return false;
+    }
+    return true;
+  }
+
+  function mdTableAlign(line) {
+    var cells = mdSplitTableRow(line), out = [];
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i];
+      if (/^:.*:$/.test(c)) out.push('center');
+      else if (/:$/.test(c)) out.push('right');
+      else if (/^:/.test(c)) out.push('left');
+      else out.push('');
+    }
+    return out;
+  }
+
+  function mdJoinSoft(para) {
+    var joined = '';
+    var prevHard = false;
+    for (var i = 0; i < para.length; i++) {
+      var raw = para[i];
+      var hard = /(?: {2,}|\\)[ \t]*$/.test(raw);
+      var cur = raw.replace(/[ \t]+$/, '');
+      if (hard && cur.slice(-1) === '\\') cur = cur.slice(0, -1);
+      cur = cur.replace(/^\s+|\s+$/g, '');
+      if (i > 0) {
+        if (prevHard) joined += '\n';
+        else if (/[\u4e00-\u9fff]$/.test(joined) && /^[\u4e00-\u9fff，。、；：！？）】》」』]/.test(cur)) joined += '';
+        else joined += ' ';
+      }
+      joined += cur;
+      prevHard = hard;
+    }
+    return joined;
+  }
+
+  // Markdown 文本 → 源块列表（标题 / 正文 / 列表 / 引用 / 代码块 / 表格 / 分隔线）
+  function parseMarkdownBlocks(text) {
+    var src = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+    var lines = src.split('\n');
+    var blocks = [], usedSlugs = {};
+    var i = 0, n = lines.length;
+
+    // 跳过 YAML 头信息（--- ... ---）
+    if (n > 2 && /^---\s*$/.test(lines[0])) {
+      var fmEnd = -1, hasColon = false;
+      for (var fk = 1; fk < n && fk <= 40; fk++) {
+        if (/^(---|\.\.\.)\s*$/.test(lines[fk])) { fmEnd = fk; break; }
+        if (lines[fk].indexOf(':') >= 0) hasColon = true;
+      }
+      if (fmEnd > 0 && hasColon) i = fmEnd + 1;
+    }
+
+    function pushHeading(level, raw) {
+      var inl = mdInline(raw);
+      var plain = mdPlain(inl.text, inl.links).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      if (!plain) return;
+      var base = mdSlugify(plain), slug = base, num = 1;
+      while (usedSlugs[slug]) { slug = base + '-' + (num++); }
+      usedSlugs[slug] = 1;
+      blocks.push({ type: 'heading', level: level, text: plain, anchorKeys: ['md:' + slug] });
+    }
+
+    function pushBody(raw, extra) {
+      var joined = String(raw == null ? '' : raw).replace(/^\n+|\n+$/g, '');
+      if (!joined.replace(/\s+/g, '')) return;
+      var inl = mdInline(joined);
+      var marked = inl.text.replace(/^[ \t\n]+|[ \t\n]+$/g, '');
+      if (!mdPlain(marked, inl.links).trim()) return;
+      var b = { type: 'body', text: marked };
+      if (inl.links && inl.links.length) b.links = inl.links;
+      if (extra) {
+        if (extra.mdStyle) b.mdStyle = extra.mdStyle;
+        if (extra.liOrdered) b.liOrdered = true;
+        if (typeof extra.liDepth === 'number') b.liDepth = extra.liDepth;
+        if (extra.liMarker) b.liMarker = extra.liMarker;
+      }
+      blocks.push(b);
+    }
+
+    while (i < n) {
+      var line = lines[i];
+      var trimmed = line.replace(/^\s+|\s+$/g, '');
+      if (!trimmed) { i++; continue; }
+
+      // HTML 注释块不显示
+      if (/^\s*<!--/.test(line)) {
+        while (i < n && lines[i].indexOf('-->') < 0) i++;
+        i++;
+        continue;
+      }
+
+      // 围栏代码块
+      var fm = line.match(/^\s{0,3}(`{3,}|~{3,})(.*)$/);
+      if (fm) {
+        var fenceChar = fm[1].charAt(0), fenceLen = fm[1].length;
+        var info = fm[2].replace(/^\s+|\s+$/g, '').split(/\s+/)[0] || '';
+        var codeLines = [];
+        i++;
+        while (i < n) {
+          var cm = lines[i].match(/^\s{0,3}(`{3,}|~{3,})[ \t]*$/);
+          if (cm && cm[1].charAt(0) === fenceChar && cm[1].length >= fenceLen) { i++; break; }
+          codeLines.push(lines[i]); i++;
+        }
+        if (codeLines.length) blocks.push({ type: 'code', text: codeLines.join('\n'), lang: info });
+        continue;
+      }
+
+      // ATX 标题 # ~ ######
+      var hm = line.match(/^\s{0,3}(#{1,6})(?:[ \t]+(.*)|[ \t]*)$/);
+      if (hm) {
+        var title = (hm[2] || '').replace(/[ \t]+#+[ \t]*$/, '').replace(/[ \t]+$/, '');
+        if (title) pushHeading(hm[1].length, title);
+        i++; continue;
+      }
+
+      // 水平分隔线
+      if (/^\s{0,3}((\*[ \t]*){3,}|(-[ \t]*){3,}|(_[ \t]*){3,})$/.test(line)) {
+        blocks.push({ type: 'hr' }); i++; continue;
+      }
+
+      // 引用块
+      if (/^\s{0,3}>/.test(line)) {
+        var qLines = [];
+        while (i < n && /^\s{0,3}>/.test(lines[i])) {
+          qLines.push(lines[i].replace(/^\s{0,3}(>[ \t]?)+/, ''));
+          i++;
+        }
+        var qbuf = [];
+        for (var qi = 0; qi < qLines.length; qi++) {
+          if (!qLines[qi].trim()) {
+            if (qbuf.length) { pushBody(mdJoinSoft(qbuf), { mdStyle: 'quote' }); qbuf = []; }
+          } else qbuf.push(qLines[qi]);
+        }
+        if (qbuf.length) pushBody(mdJoinSoft(qbuf), { mdStyle: 'quote' });
+        continue;
+      }
+
+      // 列表项（支持嵌套缩进、有序/无序、任务清单）
+      var lm = line.match(/^([ \t]*)([-+*]|\d{1,9}[.)])[ \t]+(.*)$/);
+      if (lm) {
+        var indent = mdIndentWidth(lm[1]);
+        var ordered = /\d/.test(lm[2]);
+        var itemLines = [lm[3]];
+        i++;
+        while (i < n) {
+          var nl = lines[i];
+          if (!nl.trim()) break;
+          if (/^\s{0,3}(#{1,6})([ \t]+|$)/.test(nl)) break;
+          if (/^\s{0,3}(`{3,}|~{3,})/.test(nl)) break;
+          if (/^\s{0,3}>/.test(nl)) break;
+          if (/^\s{0,3}((\*[ \t]*){3,}|(-[ \t]*){3,}|(_[ \t]*){3,})$/.test(nl)) break;
+          if (/^([ \t]*)([-+*]|\d{1,9}[.)])[ \t]+(.*)$/.test(nl)) break;
+          itemLines.push(nl);
+          i++;
+        }
+        var itemText = mdJoinSoft(itemLines);
+        var taskMark = null;
+        var tm = itemText.match(/^\[([ xX])\]\s+/);
+        if (tm) {
+          taskMark = tm[1].toLowerCase() === 'x' ? '☑' : '☐';
+          itemText = itemText.slice(tm[0].length);
+        }
+        var depth = Math.floor(indent / 2);
+        if (depth < 0) depth = 0;
+        if (depth > 5) depth = 5;
+        pushBody(itemText, {
+          mdStyle: 'li',
+          liOrdered: ordered,
+          liDepth: depth,
+          liMarker: ordered ? lm[2] : (taskMark || '•')
+        });
+        continue;
+      }
+
+      // 表格（表头行 + 分隔行 |---|---|）
+      if (trimmed.indexOf('|') >= 0 && i + 1 < n && mdIsTableSep(lines[i + 1])) {
+        var aligns = mdTableAlign(lines[i + 1]);
+        var tRows = [line];
+        i += 2;
+        while (i < n && lines[i].trim() && lines[i].indexOf('|') >= 0) {
+          tRows.push(lines[i]); i++;
+        }
+        var tblock = { type: 'table', text: tRows.join('\n') };
+        if (aligns.length) tblock.mdAlign = aligns;
+        blocks.push(tblock);
+        continue;
+      }
+
+      // 缩进代码块（4 个空格或 Tab 开头；列表已在前面处理）
+      if (/^( {4}|\t)/.test(line)) {
+        var indLines = [];
+        while (i < n && /^( {4}|\t)/.test(lines[i])) {
+          indLines.push(lines[i].replace(/^( {4}|\t)/, ''));
+          i++;
+        }
+        if (indLines.length) blocks.push({ type: 'code', text: indLines.join('\n'), lang: '' });
+        continue;
+      }
+
+      // 普通段落（含 Setext 标题、软换行、硬换行）
+      var para = [];
+      var setextDone = false;
+      while (i < n) {
+        var pl = lines[i];
+        if (!pl.trim()) break;
+        if (para.length && /^\s{0,3}(=+|-+)\s*$/.test(pl)) {
+          pushHeading(pl.trim().charAt(0) === '=' ? 1 : 2, mdJoinSoft(para));
+          para = []; i++; setextDone = true; break;
+        }
+        if (para.length) {
+          if (/^\s{0,3}(#{1,6})([ \t]+|$)/.test(pl)) break;
+          if (/^\s{0,3}(`{3,}|~{3,})/.test(pl)) break;
+          if (/^\s{0,3}>/.test(pl)) break;
+          if (/^\s{0,3}([-+*]|\d{1,9}[.)])[ \t]+/.test(pl)) break;
+          if (/^\s{0,3}((\*[ \t]*){3,}|(-[ \t]*){3,}|(_[ \t]*){3,})$/.test(pl)) break;
+          if (pl.indexOf('|') >= 0 && i + 1 < n && mdIsTableSep(lines[i + 1])) break;
+        }
+        para.push(pl); i++;
+      }
+      if (!setextDone && para.length) pushBody(mdJoinSoft(para), { mdStyle: 'p' });
+    }
+    return blocks;
+  }
+
   // 块列表 → 阅读模型（标题 + 正文句段 + 中文句子索引表）
   function buildDocument(blocks) {
     var model = { blocks: [], zhList: [], headings: [] };
@@ -1667,7 +2441,24 @@
         var lvl = Math.max(1, Math.min(6, parseInt(blk.level, 10) || 1));
         var hIdx = model.headings.length;
         model.headings.push({ level: lvl, text: txt, zhStart: -1, blockIdx: model.blocks.length });
-        model.blocks.push({ kind: 'heading', level: lvl, text: txt, hIndex: hIdx });
+        var hblk = { kind: 'heading', level: lvl, text: txt, hIndex: hIdx };
+        if (blk.anchorKeys && blk.anchorKeys.length) hblk.anchorKeys = blk.anchorKeys;
+        model.blocks.push(hblk);
+        continue;
+      }
+      if (blk.type === 'code') {
+        if (blk.text && blk.text.replace(/\s+/g, '')) {
+          model.blocks.push({ kind: 'code', text: blk.text, lang: blk.lang || '' });
+        }
+        continue;
+      }
+      if (blk.type === 'hr') { model.blocks.push({ kind: 'hr' }); continue; }
+      if (blk.type === 'table') {
+        if (blk.text && blk.text.replace(/\s+/g, '')) {
+          var tmdl = { kind: 'table', text: blk.text };
+          if (blk.mdAlign && blk.mdAlign.length) tmdl.mdAlign = blk.mdAlign;
+          model.blocks.push(tmdl);
+        }
         continue;
       }
       var segs = buildSegments(blk.text);
@@ -1677,6 +2468,7 @@
       var outSegs = [];
       for (var s = 0; s < segs.length; s++) {
         var seg = segs[s];
+        if (blk.links && blk.links.length) seg.links = blk.links;
         if (seg.zh) {
           var zhPos = model.zhList.length;
           seg.zhPos = zhPos;
@@ -1687,7 +2479,41 @@
         }
         outSegs.push(seg);
       }
-      model.blocks.push({ kind: 'body', segs: outSegs });
+      var bb = { kind: 'body', segs: outSegs };
+      if (blk.mdStyle === 'quote' || blk.mdStyle === 'li') {
+        bb.mdStyle = blk.mdStyle;
+        if (blk.mdStyle === 'li') {
+          bb.liOrdered = !!blk.liOrdered;
+          bb.liDepth = blk.liDepth || 0;
+          bb.liMarker = blk.liMarker || '•';
+        }
+      }
+      if (blk.anchorKeys && blk.anchorKeys.length) bb.anchorKeys = blk.anchorKeys;
+      model.blocks.push(bb);
+    }
+    // 通用阅读模式：如果全文几乎没有中文句子（例如纯英文/法文/日文原版书），
+    // 就把所有句子都当作可逐句阅读的主句，而不是只把中文句列为可选句
+    var totalSent = 0;
+    for (var tb = 0; tb < model.blocks.length; tb++) {
+      if (model.blocks[tb].kind === 'body') totalSent += model.blocks[tb].segs.length;
+    }
+    if (totalSent > 0 && (model.zhList.length === 0 || (totalSent >= 4 && model.zhList.length * 3 < totalSent))) {
+      model.zhList = [];
+      var curH2 = -1;
+      for (var hh = 0; hh < model.headings.length; hh++) model.headings[hh].zhStart = -1;
+      for (var bi2 = 0; bi2 < model.blocks.length; bi2++) {
+        var mb2 = model.blocks[bi2];
+        if (mb2.kind === 'heading') { curH2 = mb2.hIndex; continue; }
+        if (!mb2.segs) continue;
+        for (var si2 = 0; si2 < mb2.segs.length; si2++) {
+          var sg2 = mb2.segs[si2];
+          var zp2 = model.zhList.length;
+          sg2.zh = true;
+          sg2.zhPos = zp2;
+          model.zhList.push({ core: sg2.core, block: bi2, headingIdx: curH2 });
+          if (curH2 >= 0 && model.headings[curH2].zhStart < 0) model.headings[curH2].zhStart = zp2;
+        }
+      }
     }
     // 有些标题（例如纯外文的章节标题，译文在下一个小节里）后面没有直接的中文句，
     // zhStart 会是 -1：点目录跳过去时不更新“当前句”，关闭目录就会弹回旧位置。
@@ -1897,6 +2723,502 @@
     });
   }
 
+  /* ================= EPUB / MOBI 解析（输出与 docx 相同的块列表） ================= */
+  function normalizeBlockText(s) {
+    return String(s == null ? '' : s)
+      .replace(/\u00a0/g, ' ')
+      .replace(/[ \t\r\f\v]+/g, ' ')
+      .replace(/[ \t]*\n[ \t]*/g, '\n')
+      .replace(/\n{2,}/g, '\n')
+      .replace(/^\s+|\s+$/g, '');
+  }
+
+  // 把 HTML / XHTML 片段转成阅读块（h1-h6 → heading；段落、列表项、引用等 → body）
+  function htmlToReaderBlocks(html) {
+    var doc = null;
+    try { doc = new DOMParser().parseFromString(String(html || ''), 'text/html'); } catch (e) { doc = null; }
+    var blocks = [];
+    if (!doc || !doc.body) {
+      var plain0 = normalizeBlockText(String(html || '').replace(/<[^>]*>/g, ' '));
+      if (plain0) blocks.push({ type: 'body', text: plain0 });
+      return blocks;
+    }
+    var SKIP = { script: 1, style: 1, head: 1, noscript: 1, svg: 1, img: 1, picture: 1, video: 1, audio: 1, iframe: 1, object: 1, embed: 1, canvas: 1, nav: 1, rt: 1, rp: 1, map: 1, area: 1, button: 1, select: 1, input: 1, template: 1 };
+    var INLINE = { abbr: 1, b: 1, bdi: 1, bdo: 1, big: 1, cite: 1, code: 1, data: 1, del: 1, dfn: 1, em: 1, font: 1, i: 1, ins: 1, kbd: 1, label: 1, mark: 1, q: 1, s: 1, samp: 1, small: 1, span: 1, strike: 1, strong: 1, sub: 1, sup: 1, time: 1, tt: 1, u: 1, var: 1, ruby: 1, wbr: 1 };
+    var BLOCK = { p: 1, blockquote: 1, pre: 1, dt: 1, dd: 1, figcaption: 1, caption: 1, address: 1, hgroup: 1 };
+    var CONTAINER = { div: 1, section: 1, article: 1, main: 1, header: 1, footer: 1, aside: 1, figure: 1, details: 1, center: 1, ul: 1, ol: 1, dl: 1, table: 1, thead: 1, tbody: 1, tfoot: 1, form: 1, fieldset: 1 };
+
+    var pendingAnchors = [];
+    var linkList = [];
+
+    function tagOf(el) { return (el.tagName || '').toLowerCase(); }
+
+    function collectAnchor(el) {
+      if (!el || !el.getAttribute) return;
+      try {
+        var idv = el.getAttribute('id');
+        if (idv) pendingAnchors.push(idv);
+        if (tagOf(el) === 'a') {
+          var nm = el.getAttribute('name');
+          if (nm) pendingAnchors.push(nm);
+        }
+      } catch (e) {}
+    }
+
+    function attachAnchors(blk) {
+      if (pendingAnchors.length) {
+        var seen = {}, arr = [];
+        for (var i = 0; i < pendingAnchors.length; i++) {
+          var x = pendingAnchors[i];
+          if (!seen[x]) { seen[x] = 1; arr.push(x); }
+        }
+        if (arr.length) blk.anchorIds = arr;
+        pendingAnchors.length = 0;
+      }
+      return blk;
+    }
+
+    function flushBuf(buf, out) {
+      var t = normalizeBlockText(buf.join(''));
+      if (t) out.push(attachAnchors({ type: 'body', text: t }));
+      buf.length = 0;
+    }
+
+    // 把 <a href="..."> 记成一个占位字符（\uE200 + 序号），正文里显示为可点击的小链接
+    function addLink(el, buf) {
+      var href = '';
+      try { href = el.getAttribute('href') || ''; } catch (e) { href = ''; }
+      href = String(href).trim();
+      var txt = normalizeBlockText(el.textContent || '').replace(/\s+/g, ' ');
+      if (!href || /^javascript:/i.test(href) || !txt || txt.length > 60 || linkList.length > 3500) {
+        var tmp = [];
+        walkInline(el, tmp);
+        buf.push(tmp.join(''));
+        return;
+      }
+      var idx = linkList.length;
+      linkList.push({ href: href, text: txt });
+      buf.push(String.fromCharCode(0xE200 + idx));
+    }
+
+    function walkInline(el, buf) {
+      var kids = el.childNodes;
+      for (var i = 0; i < kids.length; i++) {
+        var n = kids[i];
+        if (n.nodeType === 3) { buf.push(n.nodeValue || ''); continue; }
+        if (n.nodeType !== 1) continue;
+        var tg = tagOf(n);
+        if (SKIP[tg] || tg === 'img') continue;
+        collectAnchor(n);
+        if (tg === 'br' || tg === 'hr') { buf.push('\n'); continue; }
+        if (tg === 'a') { addLink(n, buf); continue; }
+        if (tg === 'p' || tg === 'div' || /^h[1-6]$/.test(tg) || tg === 'li' || CONTAINER[tg] || BLOCK[tg]) {
+          buf.push('\n');
+        }
+        // 关键：行内遍历里遇到块级元素也只当行内文字处理，绝不往文字缓冲里塞块对象（否则会变成 [object Object]）
+        walkInline(n, buf);
+      }
+    }
+
+    function walkBlock(el, out) {
+      collectAnchor(el);
+      var buf = [];
+      var kids = el.childNodes;
+      for (var i = 0; i < kids.length; i++) {
+        var n = kids[i];
+        if (n.nodeType === 3) { buf.push(n.nodeValue || ''); continue; }
+        if (n.nodeType !== 1) continue;
+        var tg = tagOf(n);
+        if (SKIP[tg]) continue;
+        collectAnchor(n);
+        if (tg === 'a') { addLink(n, buf); continue; }
+        if (/^h[1-6]$/.test(tg)) {
+          flushBuf(buf, out);
+          var ht = normalizeBlockText(n.textContent || '').replace(/[\uE200-\uEFFF]/g, '');
+          if (ht) out.push(attachAnchors({ type: 'heading', level: parseInt(tg.charAt(1), 10) || 1, text: ht }));
+          continue;
+        }
+        if (tg === 'br') { buf.push('\n'); continue; }
+        if (tg === 'hr') { flushBuf(buf, out); continue; }
+        if (tg === 'tr') {
+          flushBuf(buf, out);
+          var cells = [];
+          for (var c = 0; c < n.children.length; c++) {
+            var ct = normalizeBlockText(n.children[c].textContent || '');
+            if (ct) cells.push(ct);
+          }
+          if (cells.length) out.push(attachAnchors({ type: 'body', text: cells.join('  ') }));
+          continue;
+        }
+        if (tg === 'td' || tg === 'th') {
+          var cellT = normalizeBlockText(n.textContent || '');
+          if (cellT) buf.push(cellT + ' ');
+          continue;
+        }
+        if (INLINE[tg]) { walkInline(n, buf); continue; }
+        if (BLOCK[tg] || tg === 'li') {
+          flushBuf(buf, out);
+          var hasBlockChild = false;
+          for (var cc = 0; cc < n.children.length; cc++) {
+            var cg = tagOf(n.children[cc]);
+            if (/^h[1-6]$/.test(cg) || BLOCK[cg] || CONTAINER[cg] || cg === 'li' || cg === 'tr') { hasBlockChild = true; break; }
+          }
+          if (hasBlockChild) {
+            walkBlock(n, out);
+          } else {
+            var sub = [];
+            walkInline(n, sub);
+            var bt = normalizeBlockText(sub.join(''));
+            if (bt) out.push(attachAnchors({ type: 'body', text: bt }));
+          }
+          continue;
+        }
+        if (CONTAINER[tg]) {
+          flushBuf(buf, out);
+          walkBlock(n, out);
+          continue;
+        }
+        walkInline(n, buf);
+      }
+      flushBuf(buf, out);
+    }
+
+    walkBlock(doc.body, blocks);
+    if (linkList.length) {
+      for (var bi = 0; bi < blocks.length; bi++) {
+        var b = blocks[bi];
+        if (b && b.text && /[\uE200-\uEFFF]/.test(b.text)) b.links = linkList.slice();
+      }
+    }
+    return blocks;
+  }
+
+  function decodeUtf8Bytes(bytes) {
+    try { return new TextDecoder('utf-8').decode(bytes); } catch (e) { return ''; }
+  }
+
+  function zipReadText(u8, name) {
+    var ent = findZipEntry(u8, name);
+    if (!ent) return Promise.resolve('');
+    return inflateZipEntry(ent).then(function (data) { return decodeUtf8Bytes(data); }, function () { return ''; });
+  }
+
+  function resolveZipPath(baseDir, href) {
+    var h = String(href || '');
+    var hash = h.indexOf('#');
+    if (hash >= 0) h = h.slice(0, hash);
+    try { h = decodeURIComponent(h); } catch (e) {}
+    if (!h) return '';
+    var parts = (baseDir ? baseDir.split('/') : []).concat(h.split('/'));
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (!p || p === '.') continue;
+      if (p === '..') { out.pop(); continue; }
+      out.push(p);
+    }
+    return out.join('/');
+  }
+
+  function parseXmlAttrMap(tagStr) {
+    var attrs = {};
+    var re = /([\w:.-]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
+    var m;
+    while ((m = re.exec(tagStr))) {
+      attrs[m[1].toLowerCase()] = m[3] !== undefined ? m[3] : m[4];
+    }
+    return attrs;
+  }
+
+  // 汇总各章节块：把锚点 id 写成全局定位键，并解析内部链接的跳转目标
+  function finalizeLinkedBlocks(chapters) {
+    var all = [];
+    var fileOf = [];
+    var anchorMap = {};
+    var fileTop = {};
+    for (var ci = 0; ci < chapters.length; ci++) {
+      var ch = chapters[ci];
+      var path = ch.path || '';
+      var blks = ch.blocks || [];
+      var first = true;
+      for (var bi = 0; bi < blks.length; bi++) {
+        var b = blks[bi];
+        if (!b) continue;
+        var gIdx = all.length;
+        all.push(b);
+        fileOf.push(path);
+        if (first) {
+          first = false;
+          if (!fileTop['F:' + path]) fileTop['F:' + path] = gIdx;
+        }
+        var ids = b.anchorIds || [];
+        for (var ii = 0; ii < ids.length; ii++) {
+          var id = ids[ii];
+          if (id && anchorMap['A:' + path + '#' + id] === undefined) anchorMap['A:' + path + '#' + id] = gIdx;
+        }
+        delete b.anchorIds;
+      }
+    }
+    for (var key in anchorMap) {
+      var ti = anchorMap[key];
+      if (all[ti]) {
+        if (!all[ti].anchorKeys) all[ti].anchorKeys = [];
+        if (all[ti].anchorKeys.indexOf(key) < 0) all[ti].anchorKeys.push(key);
+      }
+    }
+    for (var fkey in fileTop) {
+      var fi = fileTop[fkey];
+      if (all[fi]) {
+        if (!all[fi].anchorKeys) all[fi].anchorKeys = [];
+        if (all[fi].anchorKeys.indexOf(fkey) < 0) all[fi].anchorKeys.push(fkey);
+      }
+    }
+    for (var gi = 0; gi < all.length; gi++) {
+      var block = all[gi];
+      if (!block || !block.links) continue;
+      var curPath = fileOf[gi] || '';
+      var slash = curPath.lastIndexOf('/');
+      var curDir = slash >= 0 ? curPath.slice(0, slash) : '';
+      for (var li = 0; li < block.links.length; li++) {
+        var lk = block.links[li];
+        if (!lk || typeof lk.href !== 'string') continue;
+        var href = lk.href;
+        if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(href)) continue; // http/mailto 等外链保持原样
+        var hashIdx = href.indexOf('#');
+        var filePart = hashIdx >= 0 ? href.slice(0, hashIdx) : href;
+        var anchorPart = hashIdx >= 0 ? href.slice(hashIdx + 1) : '';
+        try { filePart = decodeURIComponent(filePart); } catch (e) {}
+        try { anchorPart = decodeURIComponent(anchorPart); } catch (e) {}
+        var targetPath = filePart ? resolveZipPath(curDir, filePart) : curPath;
+        if (anchorPart) {
+          var ak = 'A:' + targetPath + '#' + anchorPart;
+          if (anchorMap[ak] !== undefined) {
+            lk.targetKey = ak;
+          } else {
+            var foundKey = '';
+            var lowerAk = ak.toLowerCase();
+            for (var k2 in anchorMap) {
+              if (k2.toLowerCase() === lowerAk) { foundKey = k2; break; }
+            }
+            if (foundKey) lk.targetKey = foundKey;
+            else if (fileTop['F:' + targetPath] !== undefined) lk.targetKey = 'F:' + targetPath;
+          }
+        } else if (fileTop['F:' + targetPath] !== undefined) {
+          lk.targetKey = 'F:' + targetPath;
+        }
+      }
+    }
+    return all;
+  }
+
+  function extractEpubBlocks(u8) {
+    return new Promise(function (resolve, reject) {
+      try {
+        if (!u8 || u8.length < 22) { reject(new Error('文件为空或已损坏')); return; }
+        zipReadText(u8, 'META-INF/container.xml').then(function (containerXml) {
+          if (!containerXml) { reject(new Error('不是有效的 epub 文件（缺少 META-INF/container.xml）')); return; }
+          var opfPath = '';
+          var m = containerXml.match(/<rootfile[^>]*full-path\s*=\s*["']([^"']+)["']/i);
+          if (m) {
+            try { opfPath = decodeURIComponent(m[1]); } catch (e) { opfPath = m[1]; }
+          }
+          if (!opfPath) { reject(new Error('不是有效的 epub 文件（找不到 OPF）')); return; }
+          var slash = opfPath.lastIndexOf('/');
+          var opfDir = slash >= 0 ? opfPath.slice(0, slash) : '';
+          zipReadText(u8, opfPath).then(function (opfXml) {
+            if (!opfXml) { reject(new Error('不是有效的 epub 文件（OPF 为空）')); return; }
+            var manifest = {};
+            var itemRe = /<item\b[^>]*>/gi;
+            var im;
+            while ((im = itemRe.exec(opfXml))) {
+              var at = parseXmlAttrMap(im[0]);
+              if (at.id && at.href) manifest[at.id] = { href: at.href, type: at.mediatype || '' };
+            }
+            var spine = [];
+            var refRe = /<itemref\b[^>]*>/gi;
+            var rm;
+            while ((rm = refRe.exec(opfXml))) {
+              var ra = parseXmlAttrMap(rm[0]);
+              if (ra.idref && manifest[ra.idref]) spine.push(manifest[ra.idref]);
+            }
+            if (!spine.length) {
+              for (var k in manifest) {
+                if (manifest[k] && /html/i.test((manifest[k].type || '') + ' ' + (manifest[k].href || ''))) spine.push(manifest[k]);
+              }
+            } else {
+              // 脚注/注释文件有时不在 spine 里（只被链接引用）：把清单里其余的 xhtml 补到末尾，保证链接能跳过去
+              var inSpine = {};
+              for (var si = 0; si < spine.length; si++) inSpine[spine[si].href] = 1;
+              for (var mk in manifest) {
+                var mi = manifest[mk];
+                if (!mi || !mi.href || inSpine[mi.href]) continue;
+                if (!/html/i.test((mi.type || '') + ' ' + mi.href)) continue;
+                if (/nav|toc/i.test(mk + ' ' + (mi.props || ''))) continue;
+                inSpine[mi.href] = 1;
+                spine.push(mi);
+              }
+            }
+            if (!spine.length) { reject(new Error('epub 里没有找到正文内容')); return; }
+            var rawChapters = [];
+            var idx = 0;
+            function nextChapter() {
+              if (idx >= spine.length) { resolve(finalizeLinkedBlocks(rawChapters)); return; }
+              var item = spine[idx++];
+              var path = resolveZipPath(opfDir, item.href);
+              zipReadText(u8, path).then(function (html) {
+                if (html) {
+                  try {
+                    var bs = htmlToReaderBlocks(html);
+                    if (bs && bs.length) rawChapters.push({ path: path, blocks: bs });
+                  } catch (e) {}
+                }
+                nextChapter();
+              }, function () { nextChapter(); });
+            }
+            nextChapter();
+          }, function () { reject(new Error('读取 epub 的 OPF 失败')); });
+        }, function () { reject(new Error('读取 epub 目录失败')); });
+      } catch (e) { reject(e); }
+    });
+  }
+
+  /* ---------- MOBI ---------- */
+  function palmdocDecompress(data) {
+    var out = [];
+    var i = 0, n = data.length;
+    while (i < n) {
+      var c = data[i++];
+      if (c >= 1 && c <= 8) {
+        for (var k = 0; k < c && i < n; k++) out.push(data[i++]);
+      } else if (c < 0x80) {
+        out.push(c);
+      } else if (c >= 0xC0) {
+        out.push(0x20);
+        out.push(c ^ 0x80);
+      } else {
+        if (i >= n) break;
+        var c2 = data[i++];
+        var pair = ((c << 8) | c2) & 0x3FFF;
+        var dist = pair >> 3;
+        var len = (pair & 7) + 3;
+        if (dist <= 0 || dist > out.length) continue;
+        for (var q = 0; q < len; q++) out.push(out[out.length - dist]);
+      }
+    }
+    return out;
+  }
+
+  // 读取末尾反向变长整数（mobi 文本记录额外数据的长度）
+  function trailingEntrySize(bytes, end) {
+    var result = 0, shift = 0, pos = end - 1;
+    while (pos >= 0 && shift < 28) {
+      var v = bytes[pos--];
+      result |= (v & 0x7f) << shift;
+      shift += 7;
+      if (!(v & 0x80)) break;
+    }
+    return result;
+  }
+
+  function trimMobiTrailing(data, flags) {
+    if (!flags) return data;
+    var size = data.length;
+    var num = 0;
+    var test = flags >> 1;
+    while (test) {
+      if (test & 1) num += trailingEntrySize(data, size - num);
+      test >>= 1;
+    }
+    if (flags & 1) {
+      var idx = size - num - 1;
+      if (idx >= 0) num += (data[idx] & 0x3) + 1;
+    }
+    if (num <= 0) return data;
+    if (num >= size) return new Uint8Array(0);
+    return data.subarray(0, size - num);
+  }
+
+  function extractMobiBlocks(u8) {
+    return new Promise(function (resolve, reject) {
+      try {
+        if (!u8 || u8.length < 100) { reject(new Error('文件为空或已损坏')); return; }
+        var sig = '';
+        for (var s = 60; s < 68 && s < u8.length; s++) sig += String.fromCharCode(u8[s]);
+        if (sig !== 'BOOKMOBI' && sig !== 'TEXtREAd') { reject(new Error('不是有效的 mobi / azw 电子书')); return; }
+        var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+        var numRecords = dv.getUint16(76, false);
+        if (numRecords < 2) { reject(new Error('不是有效的 mobi 文件')); return; }
+        var recOffsets = [];
+        for (var r = 0; r < numRecords; r++) recOffsets.push(dv.getUint32(78 + r * 8, false));
+        recOffsets.push(u8.length);
+        function recData(i) { return u8.subarray(recOffsets[i], Math.min(u8.length, recOffsets[i + 1])); }
+        var rec0 = recData(0);
+        if (rec0.length < 16) { reject(new Error('mobi 文件损坏')); return; }
+        var rdv = new DataView(rec0.buffer, rec0.byteOffset, rec0.byteLength);
+        var compression = rdv.getUint16(0, false);
+        var textLength = rdv.getUint32(4, false);
+        var textRecordCount = rdv.getUint16(8, false);
+        var encryptionType = rdv.getUint16(12, false);
+        if (encryptionType !== 0) { reject(new Error('这本 mobi 有 DRM 保护，暂不支持')); return; }
+        if (compression !== 1 && compression !== 2) {
+          reject(new Error('这本 mobi 使用了不支持的压缩方式（HUFF/CDIC）'));
+          return;
+        }
+        var encoding = 65001;
+        var extraFlags = 0;
+        var hasMobi = rec0.length >= 20 && rec0[16] === 0x4D && rec0[17] === 0x4F && rec0[18] === 0x42 && rec0[19] === 0x49;
+        if (hasMobi) {
+          try {
+            var mlen = rdv.getUint32(20, false);
+            if (mlen >= 16) encoding = rdv.getUint32(28, false);
+            if (mlen > 0xE4) extraFlags = rdv.getUint32(16 + 0xE0, false);
+          } catch (e) { extraFlags = 0; }
+        }
+        var parts = [];
+        var total = 0;
+        var maxRec = Math.min(textRecordCount, numRecords - 1);
+        for (var i = 1; i <= maxRec; i++) {
+          var raw = recData(i);
+          var arr;
+          if (compression === 2) {
+            var dec = palmdocDecompress(raw);
+            arr = new Uint8Array(dec);
+          } else {
+            arr = new Uint8Array(raw.length);
+            arr.set(raw);
+          }
+          arr = trimMobiTrailing(arr, extraFlags);
+          parts.push(arr);
+          total += arr.length;
+        }
+        var all = new Uint8Array(textLength && textLength < total ? textLength : total);
+        var off = 0;
+        for (var p = 0; p < parts.length && off < all.length; p++) {
+          var take = Math.min(parts[p].length, all.length - off);
+          all.set(parts[p].subarray(0, take), off);
+          off += take;
+        }
+        var html = '';
+        try {
+          html = new TextDecoder(encoding === 1252 ? 'windows-1252' : 'utf-8').decode(all);
+        } catch (e2) {
+          html = new TextDecoder('utf-8').decode(all);
+        }
+        html = html.replace(/\uFFFD/g, '');
+        var blocks = htmlToReaderBlocks(html);
+        if (!blocks.length) {
+          var plain = normalizeBlockText(html.replace(/<[^>]*>/g, '\n'));
+          var lines = plain.split('\n');
+          for (var li = 0; li < lines.length; li++) {
+            var ln = lines[li].replace(/^\s+|\s+$/g, '');
+            if (ln) blocks.push({ type: 'body', text: ln });
+          }
+        }
+        resolve(finalizeLinkedBlocks([{ path: '', blocks: blocks }]));
+      } catch (e) { reject(e); }
+    });
+  }
+
   function decodeTextBuffer(buf) {
     if (!buf || !buf.length) return '';
     if (typeof TextDecoder === 'undefined') {
@@ -1920,12 +3242,14 @@
   var LS_DOCS_KEY = 'reader-docs-fallback-v1';
   var DB_NAME = 'sentence-reader-db';
   var DB_STORE = 'docs';
+  var DB_LIB_STORE = 'library';
+  var DB_AI_CHAT_STORE = 'aiChats';
   var DEFAULT_BG = '#FAF6E6';
   var DEFAULT_ANN_COLOR = '#D23C3C';
-  var DEFAULT_KEYS = { prev: 'ArrowUp', next: 'ArrowDown', mark: ' ', en: '\u00b7', ann: 'a', home: 'h', toc: 't', focus: 'f' };
-  var KEY_ACTIONS = ['prev', 'next', 'mark', 'en', 'ann', 'toc', 'focus', 'home'];
-  var ACTION_LABEL = { prev: '上一句', next: '下一句', mark: '高亮当前句', en: '显示/隐藏原文', ann: '写/编辑批注', toc: '显示/隐藏目录', focus: '开关聚焦模式', home: '返回主页' };
-  var KEY_BTN = { prev: 'keyPrevBtn', next: 'keyNextBtn', mark: 'keyMarkBtn', en: 'keyEnBtn', ann: 'keyAnnBtn', toc: 'keyTocBtn', focus: 'keyFocusBtn', home: 'keyHomeBtn' };
+  var DEFAULT_KEYS = { prev: 'ArrowUp', next: 'ArrowDown', mark: 'm', ai: ' ', voice: 'v', en: '\u00b7', ann: 'a', home: 'h', toc: 't', focus: 'f' };
+  var KEY_ACTIONS = ['prev', 'next', 'mark', 'ai', 'voice', 'en', 'ann', 'toc', 'focus', 'home'];
+  var ACTION_LABEL = { prev: '上一句', next: '下一句', mark: '高亮当前句', ai: '呼出/收起 AI 助手', voice: '语音输入（AI 助手内）', en: '显示/隐藏原文', ann: '写/编辑批注', toc: '显示/隐藏目录', focus: '开关聚焦模式', home: '返回主页' };
+  var KEY_BTN = { prev: 'keyPrevBtn', next: 'keyNextBtn', mark: 'keyMarkBtn', ai: 'keyAiBtn', voice: 'keyVoiceBtn', en: 'keyEnBtn', ann: 'keyAnnBtn', toc: 'keyTocBtn', focus: 'keyFocusBtn', home: 'keyHomeBtn' };
   var FONT_KEYS = ['song', 'noto', 'kai', 'fangsong', 'hei', 'yuanti'];
   // 字体选项名称 + “真正有区分度”的字体名：用来检测这台设备上到底装了哪些字体
   var FONT_LABELS = { song: '宋体', noto: '思源宋体', kai: '楷体', fangsong: '仿宋', hei: '黑体', yuanti: '圆体' };
@@ -2039,7 +3363,7 @@
     srcBlocks: [], blocks: [], zhList: [], headings: [],
     cur: -1, showEn: true, fontSize: 19, lineHeight: 1.9, font: 'song', skin: DEFAULT_SKIN, bg: '',
     btnStyle: DEFAULT_BTN_STYLE, skinOverrides: {}, pageWidth: 1160,
-    keys: { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, focus: DEFAULT_KEYS.focus, home: DEFAULT_KEYS.home },
+    keys: { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, ai: DEFAULT_KEYS.ai, voice: DEFAULT_KEYS.voice, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, focus: DEFAULT_KEYS.focus, home: DEFAULT_KEYS.home },
     tocOpen: true, barCollapsed: false, floatNav: null, floatPos: { prev: { x: 2, y: 58 }, next: { x: 98, y: 58 } }, focus: false, rail: true,
     annotations: {}, marked: {}, zhSpans: [], appliedCur: -1
   };
@@ -2073,6 +3397,9 @@
   var skinDialogEl = $('skinDialog');
   var renameDialogEl = $('renameDialog');
   var backupDialogEl = $('backupDialog');
+  var aiPanelEl = $('aiPanel');
+  var aiDialogEl = $('aiDialog');
+  var noteDialogEl = $('noteDialog');
 
   /* ================= 小工具 ================= */
   var toastTimer = null;
@@ -2159,6 +3486,11 @@
   }
 
   // 统一应用皮肤（或自定义背景覆盖）到 CSS 变量
+  function setPanelAlpha(hex, a) {
+    var c = hexToRgb(hex);
+    document.documentElement.style.setProperty('--panel-a', c ? 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + a + ')' : 'rgba(255,253,244,' + a + ')');
+  }
+
   function applyTheme() {
     var skinId = SKINS[state.skin] ? state.skin : DEFAULT_SKIN;
     if (state.focus) { try { updateFocusDimColor(); } catch (e) {} }
@@ -2182,6 +3514,7 @@
       setCssVar('--border', sk.border);
       setCssVar('--hover', sk.hover);
       setCssVar('--frame-line', sk.frameLine || sk.border);
+      setPanelAlpha(sk.panel, 0.82);
       root.style.colorScheme = sk.dark ? 'dark' : 'light';
       return;
     }
@@ -2222,6 +3555,7 @@
       setCssVar('--frame-line', rgbHex(mixRgb(c, white, 0.18)));
       root.style.colorScheme = 'dark';
     }
+    setPanelAlpha(root.style.getPropertyValue('--panel'), 0.82);
   }
 
   // 自定义背景：覆盖当前皮肤底色，并记在当前皮肤名下（切到别的皮肤再切回来仍保留）
@@ -2418,6 +3752,9 @@
     if ($('annKbd')) $('annKbd').textContent = keyShort(k.ann);
     if ($('homeKbd')) $('homeKbd').textContent = keyShort(k.home);
     if ($('tocKbd')) $('tocKbd').textContent = keyShort(k.toc);
+    if ($('aiKbd')) $('aiKbd').textContent = keyShort(k.ai || ' ');
+    if ($('btnAi')) $('btnAi').title = '呼出 / 收起 AI 助手（' + keyLabel(k.ai || ' ') + '）';
+    if ($('aiMic')) $('aiMic').title = '语音输入（' + keyLabel(k.voice || 'v') + '；使用系统听写）';
     $('btnEdit').title = '返回主页（' + keyLabel(k.home) + '）';
     if ($('btnToc')) $('btnToc').title = '显示或隐藏目录（' + keyLabel(k.toc) + '）';
     $('btnPrev').title = '上一句（' + keyLabel(k.prev) + '）';
@@ -2434,11 +3771,13 @@
       if ($('keyTocBtn')) $('keyTocBtn').textContent = keyLabel(k.toc);
       if ($('keyFocusBtn')) $('keyFocusBtn').textContent = keyLabel(k.focus);
       if ($('keyHomeBtn')) $('keyHomeBtn').textContent = keyLabel(k.home);
+      if ($('keyAiBtn')) $('keyAiBtn').textContent = keyLabel(k.ai || ' ');
+      if ($('keyVoiceBtn')) $('keyVoiceBtn').textContent = keyLabel(k.voice || 'v');
     }
   }
 
   function resetKeys() {
-    state.keys = { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, focus: DEFAULT_KEYS.focus, home: DEFAULT_KEYS.home };
+    state.keys = { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, ai: DEFAULT_KEYS.ai, voice: DEFAULT_KEYS.voice, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, focus: DEFAULT_KEYS.focus, home: DEFAULT_KEYS.home };
     updateKeyUI();
     touchSettings();
   }
@@ -2517,6 +3856,12 @@
         var act = KEY_ACTIONS[i], k = s.keys[act];
         if (typeof k === 'string' && isPlausibleKey(k)) state.keys[act] = (k.length === 1 ? k.toLowerCase() : k);
       }
+      // 旧版设置迁移：空格改为呼出 AI 助手，高亮改为 M
+      if (typeof s.keys.ai !== 'string') {
+        if (state.keys.mark === ' ') state.keys.mark = DEFAULT_KEYS.mark;
+        state.keys.ai = DEFAULT_KEYS.ai;
+      }
+      if (typeof s.keys.voice !== 'string') state.keys.voice = DEFAULT_KEYS.voice;
     }
     if (typeof s.tocOpen === 'boolean') state.tocOpen = s.tocOpen;
     if (typeof s.barCollapsed === 'boolean') state.barCollapsed = s.barCollapsed;
@@ -2537,10 +3882,12 @@
     dbPromise = new Promise(function (resolve) {
       try {
         if (typeof indexedDB === 'undefined') { resolve(null); return; }
-        var req = indexedDB.open(DB_NAME, 1);
+        var req = indexedDB.open(DB_NAME, 3);
         req.onupgradeneeded = function () {
           var db = req.result;
           if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE, { keyPath: 'id' });
+          if (!db.objectStoreNames.contains(DB_LIB_STORE)) db.createObjectStore(DB_LIB_STORE, { keyPath: 'id' });
+          if (!db.objectStoreNames.contains(DB_AI_CHAT_STORE)) db.createObjectStore(DB_AI_CHAT_STORE, { keyPath: 'id' });
         };
         req.onsuccess = function () { resolve(req.result); };
         req.onerror = function () { resolve(null); };
@@ -2642,9 +3989,43 @@
       if (!b) continue;
       feed(b.type === 'heading' ? ('H' + (parseInt(b.level, 10) || 1) + '\u0001') : 'B\u0001');
       feed(b.text || '');
+      if (b.links && b.links.length) {
+        for (var li = 0; li < b.links.length; li++) {
+          var lk = b.links[li];
+          feed(lk ? ('L' + (lk.href || '') + '>' + (lk.targetKey || '')) : 'L');
+        }
+      }
+      if (b.anchorKeys && b.anchorKeys.length) feed('K' + b.anchorKeys.join('|'));
       feed('\u0002');
     }
     return 'h:' + len + ':' + (h1 >>> 0).toString(36) + ':' + (h2 >>> 0).toString(36);
+  }
+
+  function sanitizeLinkList(arr) {
+    if (!Array.isArray(arr) || !arr.length) return null;
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var l = arr[i];
+      if (!l || typeof l.href !== 'string' || !l.href) { out.push(null); continue; }
+      var item = { href: l.href.slice(0, 800), text: String(l.text == null ? '' : l.text).slice(0, 80) };
+      if (typeof l.targetKey === 'string') item.targetKey = l.targetKey.slice(0, 500);
+      out.push(item);
+    }
+    return out;
+  }
+
+  function sanitizeAnchorKeys(arr) {
+    if (!Array.isArray(arr) || !arr.length) return null;
+    var out = [];
+    var seen = {};
+    for (var i = 0; i < arr.length && out.length < 30; i++) {
+      var k = arr[i];
+      if (typeof k !== 'string' || !k) continue;
+      if (seen[k]) continue;
+      seen[k] = 1;
+      out.push(k.slice(0, 500));
+    }
+    return out.length ? out : null;
   }
 
   function sanitizeSrcBlocks(arr) {
@@ -2652,17 +4033,64 @@
     var out = [];
     for (var i = 0; i < arr.length; i++) {
       var b = arr[i];
-      if (!b || typeof b.text !== 'string') continue;
+      if (!b) continue;
+      if (b.type === 'hr') { out.push({ type: 'hr' }); continue; }
+      if (typeof b.text !== 'string') continue;
       if (b.type === 'heading') {
         var lv = parseInt(b.level, 10);
         if (!(lv >= 1 && lv <= 6)) lv = 1;
         var t = b.text.replace(/\s+/g, ' ').trim();
-        if (t) out.push({ type: 'heading', level: lv, text: t });
+        if (t) {
+          var hb = { type: 'heading', level: lv, text: t };
+          var hk = sanitizeAnchorKeys(b.anchorKeys);
+          if (hk) hb.anchorKeys = hk;
+          out.push(hb);
+        }
+      } else if (b.type === 'code') {
+        var ct = b.text.replace(/\r\n?/g, '\n');
+        if (ct.trim()) {
+          var cb = { type: 'code', text: ct };
+          if (typeof b.lang === 'string' && b.lang) cb.lang = b.lang.slice(0, 30);
+          out.push(cb);
+        }
+      } else if (b.type === 'table') {
+        if (b.text.trim()) {
+          var tb = { type: 'table', text: b.text };
+          if (Array.isArray(b.mdAlign)) {
+            var al = [];
+            for (var ai = 0; ai < b.mdAlign.length && ai < 30; ai++) {
+              var av = b.mdAlign[ai];
+              al.push(av === 'center' || av === 'right' || av === 'left' ? av : '');
+            }
+            if (al.length) tb.mdAlign = al;
+          }
+          out.push(tb);
+        }
       } else if (b.type === 'body') {
-        if (b.text.trim()) out.push({ type: 'body', text: b.text });
+        if (b.text.trim()) {
+          var ob = { type: 'body', text: b.text };
+          var ls = sanitizeLinkList(b.links);
+          if (ls) ob.links = ls;
+          var ak = sanitizeAnchorKeys(b.anchorKeys);
+          if (ak) ob.anchorKeys = ak;
+          if (b.mdStyle === 'quote' || b.mdStyle === 'li') {
+            ob.mdStyle = b.mdStyle;
+            if (b.mdStyle === 'li') {
+              ob.liOrdered = !!b.liOrdered;
+              var dp = parseInt(b.liDepth, 10);
+              ob.liDepth = (dp >= 0 && dp <= 5) ? dp : 0;
+              ob.liMarker = typeof b.liMarker === 'string' && b.liMarker ? b.liMarker.slice(0, 8) : '•';
+            }
+          }
+          out.push(ob);
+        }
       }
     }
     return out.length ? out : null;
+  }
+
+  function blocksToPlainText(blocks) {
+    return blocks.map(function (b) { return b && b.text ? b.text : (b && b.type === 'hr' ? '---' : ''); }).join('\n');
   }
 
   function blocksToPlainText(blocks) {
@@ -2734,11 +4162,11 @@
     for (var j = 0; j < blocks.length; j++) {
       var segs = buildSegments(blocks[j].text);
       for (var k = 0; k < segs.length; k++) {
-        if (segs[k].zh) return segs[k].core.slice(0, 26) + (segs[k].core.length > 26 ? '…' : '');
+        if (segs[k].zh) { var cn = cleanCoreText(segs[k].core).replace(/\s+/g, ' ').trim(); if (cn) return cn.slice(0, 26) + (cn.length > 26 ? '…' : ''); }
       }
     }
     for (var m = 0; m < blocks.length; m++) {
-      var s = blocks[m].text.replace(/\s+/g, ' ').trim();
+      var s = cleanCoreText(blocks[m].text).replace(/\s+/g, ' ').trim();
       if (s) return s.slice(0, 26) + (s.length > 26 ? '…' : '');
     }
     return '未命名文本';
@@ -2764,7 +4192,7 @@
     if (c && c.stamp === d.updatedAt && c.total === d.total) return c.text;
     var parts = [d.name || ''];
     var blocks = d.srcBlocks || [];
-    for (var i = 0; i < blocks.length; i++) if (blocks[i] && blocks[i].text) parts.push(blocks[i].text);
+    for (var i = 0; i < blocks.length; i++) if (blocks[i] && blocks[i].text) parts.push(String(blocks[i].text).replace(MD_MARK_RE, ''));
     var ann = d.annotations || {};
     for (var k in ann) if (ann[k] && ann[k].text) parts.push(ann[k].text);
     var text = parts.join('\n').toLowerCase();
@@ -2782,7 +4210,7 @@
       $('libCount').textContent = '';
       var e0 = document.createElement('div');
       e0.className = 'lib-empty';
-      e0.innerHTML = '<span class="empty-mark">卷</span><span>尚无保存的文件</span><span class="empty-sub">上传一份 Word（.docx）或文本文件，它会出现在这里，并记住你的阅读进度与批注</span>';
+      e0.innerHTML = '<span class="empty-mark">卷</span><span>尚无保存的文件</span><span class="empty-sub">上传一份文本、Word（.docx）、EPUB 或 MOBI 书籍，它会出现在这里，并记住你的阅读进度与批注</span>';
       list.appendChild(e0);
       return;
     }
@@ -2915,6 +4343,7 @@
   /* ================= 当前文档的打开 / 创建 / 保存 ================= */
   function openDocRecord(doc, opts) {
     opts = opts || {};
+    try { closeAiPanel(true); } catch (e) {}
     var clean = sanitizeSrcBlocks(doc.srcBlocks);
     if (!clean) { toast('文件内容为空'); return; }
     var model = buildDocument(clean);
@@ -2923,7 +4352,7 @@
 
     state.docId = doc.id;
     state.docName = doc.name;
-    document.title = (doc.name || '译文逐句阅读器') + ' · 译文逐句阅读器';
+    document.title = (doc.name || '逐句阅读器') + ' · 逐句阅读器';
     state.docCreatedAt = doc.createdAt || Date.now();
     state.docUpdatedAt = doc.updatedAt || Date.now();
     state.docDirty = false;
@@ -2939,6 +4368,7 @@
       state.activeId = doc.id;
       saveLocalSettings();
     }
+    try { aiOnDocOpened(); } catch (e) {}
 
     applyAppearance();
     renderContent();
@@ -2948,6 +4378,7 @@
     setBarCollapsed(state.barCollapsed, false);
     window.scrollTo(0, 0);
     setTocOpen(state.tocOpen, false);
+    clearLinkBack();
     updateNotesCount();
     goTo(typeof doc.cur === 'number' ? clamp(doc.cur, 0, model.zhList.length - 1) : 0, { scroll: opts.scroll !== false, initial: true });
     if (!opts.keepModals) closeModals();
@@ -2965,7 +4396,7 @@
       return;
     }
     var model = buildDocument(clean);
-    if (!model.zhList.length) { toast('没有识别到中文句子，请检查文本'); return; }
+    if (!model.zhList.length) { toast('没有识别到可阅读的句子，请检查文本'); return; }
     var now = Date.now();
     var doc = {
       id: uid(),
@@ -3022,6 +4453,131 @@
     return a;
   }
 
+  function cleanCoreText(core) {
+    return String(core == null ? '' : core).replace(/[\uE001-\uE008\uE200-\uEFFF]/g, '');
+  }
+
+  // 把带行内格式 / 链接占位符的句子渲染进 span：普通文字 + 加粗斜体等 + 可点击的 .ilink 小链接
+  function fillSegSpan(span, core, links) {
+    var txt = String(core == null ? '' : core);
+    if (!/[\uE001-\uE008\uE200-\uEFFF]/.test(txt)) {
+      span.textContent = txt;
+      return;
+    }
+    var stack = [{ el: span, code: 0 }];
+    var buf = '';
+    function topEl() { return stack[stack.length - 1].el; }
+    function flushText() {
+      if (buf) { topEl().appendChild(document.createTextNode(buf)); buf = ''; }
+    }
+    function openTag(code) {
+      var tag = code === 0xE001 ? 'strong' : code === 0xE003 ? 'em' : code === 0xE005 ? 's' : 'code';
+      var el = document.createElement(tag);
+      if (tag === 'code') el.className = 'md-code-inline';
+      topEl().appendChild(el);
+      stack.push({ el: el, code: code });
+    }
+    function closeTag(code) {
+      var openCode = code - 1;
+      for (var st = stack.length - 1; st >= 1; st--) {
+        if (stack[st].code === openCode) { stack.length = st; break; }
+      }
+    }
+    for (var i = 0; i < txt.length; i++) {
+      var code = txt.charCodeAt(i);
+      if (code >= 0xE200 && code <= 0xEFFF) {
+        var link = links ? links[code - 0xE200] : null;
+        if (link && link.href) {
+          flushText();
+          var a = document.createElement('span');
+          a.className = 'ilink';
+          a.setAttribute('role', 'link');
+          a.setAttribute('tabindex', '0');
+          a.setAttribute('data-href', link.href);
+          if (link.targetKey) a.setAttribute('data-target', link.targetKey);
+          a.textContent = link.text || '•';
+          topEl().appendChild(a);
+        }
+        continue;
+      }
+      if (code >= 0xE001 && code <= 0xE008) {
+        flushText();
+        if (code % 2 === 1) openTag(code);
+        else closeTag(code);
+        continue;
+      }
+      buf += txt.charAt(i);
+    }
+    flushText();
+  }
+
+  // 行内格式可能跨越句子分界：逐句补齐起止标记，保证每个句子 span 内部标签闭合
+  function balanceFmtCores(cores) {
+    var carry = [], out = [];
+    function applyMarker(code, stack) {
+      if (code >= 0xE001 && code <= 0xE007 && (code % 2 === 1)) { stack.push(code); return; }
+      if (code >= 0xE002 && code <= 0xE008 && (code % 2 === 0)) {
+        var op = code - 1;
+        for (var k = stack.length - 1; k >= 0; k--) {
+          if (stack[k] === op) { stack.splice(k, 1); break; }
+        }
+      }
+    }
+    for (var ci = 0; ci < cores.length; ci++) {
+      var raw = String(cores[ci] == null ? '' : cores[ci]);
+      var stack = carry.slice();
+      var n = raw.length, i = 0;
+      // 句子开头紧跟的闭合标记属于上一句的格式：静默应用，不在这里重新打开空标签
+      while (i < n) {
+        var code = raw.charCodeAt(i);
+        if (code >= 0xE001 && code <= 0xE008) { applyMarker(code, stack); i++; continue; }
+        break;
+      }
+      if (i >= n) { carry = stack; out.push(''); continue; }
+      var prefix = '';
+      for (var a = 0; a < stack.length; a++) prefix += String.fromCharCode(stack[a]);
+      var rest = raw.slice(i);
+      for (var j = i; j < n; j++) {
+        var c2 = raw.charCodeAt(j);
+        if (c2 >= 0xE001 && c2 <= 0xE008) applyMarker(c2, stack);
+      }
+      var suffix = '';
+      for (var q = stack.length - 1; q >= 0; q--) suffix += String.fromCharCode(stack[q] + 1);
+      carry = stack;
+      out.push(prefix + rest + suffix);
+    }
+    return out;
+  }
+
+  function renderMdTable(blk) {
+    var wrap = document.createElement('div');
+    wrap.className = 'blk md-table-wrap';
+    var tbl = document.createElement('table');
+    tbl.className = 'md-table';
+    var rows = String(blk.text || '').split('\n');
+    var aligns = blk.mdAlign || [];
+    var thead = document.createElement('thead');
+    var tbody = document.createElement('tbody');
+    for (var r = 0; r < rows.length; r++) {
+      if (!rows[r].trim()) continue;
+      var cells = mdSplitTableRow(rows[r]);
+      var tr = document.createElement('tr');
+      for (var ci = 0; ci < cells.length; ci++) {
+        var cell = document.createElement(r === 0 ? 'th' : 'td');
+        var al = aligns[ci];
+        if (al) cell.style.textAlign = al;
+        var inl = mdInline(cells[ci]);
+        fillSegSpan(cell, inl.text, inl.links);
+        tr.appendChild(cell);
+      }
+      if (r === 0) thead.appendChild(tr); else tbody.appendChild(tr);
+    }
+    if (thead.firstChild) tbl.appendChild(thead);
+    if (tbody.firstChild) tbl.appendChild(tbody);
+    wrap.appendChild(tbl);
+    return wrap;
+  }
+
   function renderContent() {
     contentEl.innerHTML = '';
     contentEl.classList.remove('seg-instant');
@@ -3037,14 +4593,56 @@
         frag.appendChild(hd);
         continue;
       }
+      if (blk.kind === 'code') {
+        var cw = document.createElement('div');
+        cw.className = 'blk md-code';
+        var pre = document.createElement('pre');
+        pre.textContent = blk.text;
+        cw.appendChild(pre);
+        frag.appendChild(cw);
+        continue;
+      }
+      if (blk.kind === 'hr') {
+        var hr = document.createElement('hr');
+        hr.className = 'blk md-hr';
+        frag.appendChild(hr);
+        continue;
+      }
+      if (blk.kind === 'table') {
+        frag.appendChild(renderMdTable(blk));
+        continue;
+      }
       var p = document.createElement('div');
-      p.className = 'blk body';
-      for (var s = 0; s < blk.segs.length; s++) {
-        var seg = blk.segs[s];
+      var pcls = 'blk body';
+      if (blk.mdStyle === 'quote') pcls += ' md-quote';
+      if (blk.mdStyle === 'li') pcls += ' md-li';
+      p.className = pcls;
+      if (blk.mdStyle === 'li') {
+        var dep = parseInt(blk.liDepth, 10) || 0;
+        p.style.paddingLeft = (1.6 + dep * 1.4) + 'em';
+        var mark = document.createElement('span');
+        mark.className = 'md-marker';
+        mark.setAttribute('aria-hidden', 'true');
+        mark.textContent = blk.liMarker || '•';
+        mark.style.left = (0.1 + dep * 1.4) + 'em';
+        p.appendChild(mark);
+      }
+      var segs = blk.segs || [];
+      var cores = null;
+      for (var ck = 0; ck < segs.length; ck++) {
+        if (MD_MARK_RE.test(String(segs[ck].core || ''))) {
+          var rawCores = [];
+          for (var cj = 0; cj < segs.length; cj++) rawCores.push(segs[cj].core);
+          cores = balanceFmtCores(rawCores);
+          break;
+        }
+      }
+      for (var s = 0; s < segs.length; s++) {
+        var seg = segs[s];
         if (seg.lead) p.appendChild(document.createTextNode(seg.lead));
         var span = document.createElement('span');
         span.className = 'seg ' + (seg.zh ? 'zh' : 'en');
-        span.textContent = seg.core;
+        fillSegSpan(span, cores ? cores[s] : seg.core, seg.links);
         if (seg.zh) {
           span.dataset.i = String(seg.zhPos);
           if (state.marked[seg.zhPos]) span.classList.add('marked');
@@ -3096,6 +4694,66 @@
     updateMarkButton();
   }
 
+  /* ================= 正文链接（注释跳转）+ 返回原处 ================= */
+  var linkBackStack = [];
+
+  function showLinkBackBtn() {
+    var b = $('linkBackBtn');
+    if (b) b.classList.toggle('hidden', linkBackStack.length === 0);
+  }
+
+  function clearLinkBack() {
+    linkBackStack = [];
+    showLinkBackBtn();
+  }
+
+  function resolveLinkTargetIndex(targetKey) {
+    if (!targetKey) return -1;
+    var blocks = state.blocks || [];
+    for (var bi = 0; bi < blocks.length; bi++) {
+      var b = blocks[bi];
+      if (b && b.anchorKeys && b.anchorKeys.indexOf(targetKey) >= 0) {
+        if (b.kind === 'heading') {
+          var hd = state.headings[b.hIndex];
+          if (hd && hd.zhStart >= 0) return hd.zhStart;
+          for (var zi = 0; zi < state.zhList.length; zi++) if (state.zhList[zi].block >= bi) return zi;
+          return -1;
+        }
+        for (var z = 0; z < state.zhList.length; z++) if (state.zhList[z].block === bi) return z;
+        for (var z2 = 0; z2 < state.zhList.length; z2++) if (state.zhList[z2].block > bi) return z2;
+        return state.zhList.length ? state.zhList.length - 1 : -1;
+      }
+    }
+    return -1;
+  }
+
+  function handleReaderLink(href, targetKey) {
+    href = String(href || '');
+    if (/^https?:/i.test(href)) {
+      try { window.open(href, '_blank'); } catch (e) {}
+      toast('外部链接：' + href);
+      return;
+    }
+    var idx = resolveLinkTargetIndex(targetKey);
+    if (idx < 0) { toast('没有找到这条链接的跳转目标'); return; }
+    linkBackStack.push({ cur: state.cur, scrollY: window.scrollY });
+    showLinkBackBtn();
+    goTo(idx, { scroll: true });
+    toast('已跳转到注释 / 链接位置');
+  }
+
+  function goBackFromLink() {
+    if (!linkBackStack.length) return;
+    var prev = linkBackStack.pop();
+    showLinkBackBtn();
+    if (prev && typeof prev.cur === 'number' && prev.cur >= 0) {
+      goTo(prev.cur, { scroll: false });
+      window.scrollTo(0, Math.max(0, prev.scrollY || 0));
+      updateFocusOverlay();
+    }
+    toast('已返回之前的位置');
+  }
+
   function updateMarkButton() {
     var on = state.cur >= 0 && !!state.marked[state.cur];
     var b = $('btnMark');
@@ -3113,7 +4771,7 @@
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
-  function ensureVisible(el) {
+  function ensureVisible(el, instant) {
     var topBound = toolbarEl.getBoundingClientRect().bottom + 16;
     var vh = window.innerHeight;
     var bottomBound = vh - 20;
@@ -3122,8 +4780,8 @@
     var usable = vh - topBound;
     var desiredTop = topBound + Math.min(usable * 0.3, 240);
     var y = Math.max(0, window.scrollY + r.top - desiredTop);
-    // 长距离一律瞬移：在 iPhone 上平滑滚动跨越很长的页面容易内存暴涨而崩溃
-    if (reduceMotion() || Math.abs(y - window.scrollY) > vh * 1.5) window.scrollTo(0, y);
+    // 键盘逐句切换要求即时跟手：直接瞬移，不做平滑滚动动画（长距离同样瞬移）
+    if (instant || reduceMotion() || Math.abs(y - window.scrollY) > vh * 1.5) window.scrollTo(0, y);
     else window.scrollTo({ top: y, behavior: 'smooth' });
   }
 
@@ -3136,8 +4794,8 @@
     applySegClasses();
     var el = contentEl.querySelector('.seg.zh[data-i="' + pos + '"]');
     if (el && opts.scroll !== false) {
-      if (state.focus) centerFocusSentence(el);
-      else ensureVisible(el);
+      if (state.focus) centerFocusSentence(el, opts.instant);
+      else ensureVisible(el, opts.instant);
     }
     if (state.focus) updateFocusOverlay();
     updateProgress();
@@ -3148,13 +4806,13 @@
   function next() {
     if (!state.zhList.length) return;
     if (state.cur >= state.zhList.length - 1) { toast('已经是最后一句了'); return; }
-    goTo(state.cur + 1);
+    goTo(state.cur + 1, { instant: true });
   }
 
   function prev() {
     if (!state.zhList.length) return;
     if (state.cur <= 0) { toast('已经是第一句了'); return; }
-    goTo(state.cur - 1);
+    goTo(state.cur - 1, { instant: true });
   }
 
   function toggleMark() {
@@ -3183,7 +4841,7 @@
     closeModals();
     editingZh = zhPos;
     var ann = state.annotations[zhPos];
-    $('annTarget').textContent = state.zhList[zhPos].core;
+    $('annTarget').textContent = cleanCoreText(state.zhList[zhPos].core);
     $('annText').value = ann ? ann.text : '';
     annColor = ann && /^#[0-9a-fA-F]{6}$/.test(ann.color) ? ann.color.toUpperCase() : DEFAULT_ANN_COLOR;
     $('annSize').value = String(ann ? ann.delta : 3);
@@ -3246,7 +4904,7 @@
         item.title = '跳到这一句';
         var st = document.createElement('span');
         st.className = 'note-sentence';
-        st.textContent = state.zhList[zh].core;
+        st.textContent = cleanCoreText(state.zhList[zh].core);
         var nt = document.createElement('span');
         nt.className = 'note-text';
         nt.style.color = ann.color;
@@ -3704,12 +5362,12 @@
   }
 
   // 把某一句滚到屏幕正中间
-  function centerFocusSentence(el) {
+  function centerFocusSentence(el, instant) {
     if (!el) return;
     var vh = window.innerHeight || 700;
     var r = el.getBoundingClientRect();
     var y = Math.max(0, Math.round(window.scrollY + r.top + r.height / 2 - vh / 2));
-    if (reduceMotion() || Math.abs(y - window.scrollY) > vh * 1.5) window.scrollTo(0, y);
+    if (instant || reduceMotion() || Math.abs(y - window.scrollY) > vh * 1.5) window.scrollTo(0, y);
     else window.scrollTo({ top: y, behavior: 'smooth' });
   }
 
@@ -3820,9 +5478,1534 @@
     }
   }
 
+  /* ================= AI 助手（DeepSeek）、文献库与笔记 ================= */
+  var AI_KEY_LS = 'reader-ai-key-v1';
+  var LS_LIB_KEY = 'reader-library-fallback-v1';
+  var LS_CHAT_KEY = 'reader-aichats-fallback-v1';
+  var AI_API_URL = 'https://api.deepseek.com/chat/completions';
+  var libRecords = [];
+  var aiChats = [];
+  var noteEditingId = '';
+  var noteDeleteTimer = null;
+  var aiBookCache = { docId: '', chunks: [] };
+  var ai = {
+    open: false, mode: 'explain', depth: 'standard', draft: null,
+    activeThreadId: '', currentThread: null,
+    controller: null, streaming: false, canceled: false, activeReqThreadId: '',
+    reqSeq: 0, renderPending: false, micTimer: null
+  };
+
+  function getAiKey() {
+    try { return String(localStorage.getItem(AI_KEY_LS) || '').trim(); } catch (e) { return ''; }
+  }
+  function setAiKey(k) {
+    try {
+      if (k) localStorage.setItem(AI_KEY_LS, String(k));
+      else localStorage.removeItem(AI_KEY_LS);
+    } catch (e) {}
+  }
+
+  /* ---------- 文献库 / 笔记本地存储（IndexedDB，失败退回 localStorage） ---------- */
+  function lsLibLoad() {
+    try {
+      var raw = localStorage.getItem(LS_LIB_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function lsLibSaveAll(arr) { try { localStorage.setItem(LS_LIB_KEY, JSON.stringify(arr)); } catch (e) {} }
+  function lsLibPut(rec) {
+    var arr = lsLibLoad(), idx = -1;
+    for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === rec.id) { idx = i; break; }
+    if (idx >= 0) arr[idx] = rec; else arr.push(rec);
+    lsLibSaveAll(arr);
+  }
+  function lsLibDelete(id) { lsLibSaveAll(lsLibLoad().filter(function (r) { return r && r.id !== id; })); }
+  function idbLibGetAll() {
+    return openDb().then(function (db) {
+      if (!db) return lsLibLoad();
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(DB_LIB_STORE, 'readonly');
+          var req = tx.objectStore(DB_LIB_STORE).getAll();
+          req.onsuccess = function () { resolve(req.result || []); };
+          req.onerror = function () { resolve([]); };
+        } catch (e) { resolve([]); }
+      });
+    });
+  }
+  function idbLibPut(rec) {
+    return openDb().then(function (db) {
+      if (!db) { lsLibPut(rec); return; }
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(DB_LIB_STORE, 'readwrite');
+          tx.objectStore(DB_LIB_STORE).put(rec);
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { resolve(); };
+          tx.onabort = function () { resolve(); };
+        } catch (e) { resolve(); }
+      });
+    });
+  }
+  function idbLibDelete(id) {
+    return openDb().then(function (db) {
+      if (!db) { lsLibDelete(id); return; }
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(DB_LIB_STORE, 'readwrite');
+          tx.objectStore(DB_LIB_STORE).delete(id);
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { resolve(); };
+        } catch (e) { resolve(); }
+      });
+    });
+  }
+
+  /* ---------- AI 对话记录本地存储 ---------- */
+  function lsChatLoad() {
+    try {
+      var raw = localStorage.getItem(LS_CHAT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function lsChatSaveAll(arr) { try { localStorage.setItem(LS_CHAT_KEY, JSON.stringify(arr)); } catch (e) {} }
+  function lsChatPut(th) {
+    var arr = lsChatLoad(), idx = -1;
+    for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === th.id) { idx = i; break; }
+    if (idx >= 0) arr[idx] = th; else arr.push(th);
+    lsChatSaveAll(arr);
+  }
+  function lsChatDelete(id) { lsChatSaveAll(lsChatLoad().filter(function (x) { return x && x.id !== id; })); }
+  function idbAiChatGetAll() {
+    return openDb().then(function (db) {
+      if (!db) return lsChatLoad();
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(DB_AI_CHAT_STORE, 'readonly');
+          var req = tx.objectStore(DB_AI_CHAT_STORE).getAll();
+          req.onsuccess = function () { resolve(req.result || []); };
+          req.onerror = function () { resolve([]); };
+        } catch (e) { resolve([]); }
+      });
+    });
+  }
+  function idbAiPut(th) {
+    return openDb().then(function (db) {
+      if (!db) { lsChatPut(th); return; }
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(DB_AI_CHAT_STORE, 'readwrite');
+          tx.objectStore(DB_AI_CHAT_STORE).put(th);
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { resolve(); };
+          tx.onabort = function () { resolve(); };
+        } catch (e) { resolve(); }
+      });
+    });
+  }
+  function idbAiChatDelete(id) {
+    return openDb().then(function (db) {
+      if (!db) { lsChatDelete(id); return; }
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(DB_AI_CHAT_STORE, 'readwrite');
+          tx.objectStore(DB_AI_CHAT_STORE).delete(id);
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { resolve(); };
+        } catch (e) { resolve(); }
+      });
+    });
+  }
+  function aiNewId(prefix) { return (prefix || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  /* ---------- 分词与分块检索（纯本地、零额外费用） ---------- */
+  function aiNormText(s) {
+    s = String(s == null ? '' : s).toLowerCase();
+    try {
+      if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f\u1fbd-\u1fff]/g, '');
+    } catch (e) {}
+    return s;
+  }
+  function aiTokenize(text) {
+    var s = aiNormText(text);
+    var seen = {}, out = [];
+    function add(t) { if (t && !seen[t]) { seen[t] = 1; out.push(t); } }
+    var cjk = s.match(/[\u3400-\u9fff]+/g) || [];
+    for (var i = 0; i < cjk.length; i++) {
+      var run = cjk[i];
+      if (run.length === 1) add(run);
+      for (var j = 0; j < run.length - 1; j++) add(run.substr(j, 2));
+    }
+    var words = s.match(/[a-z0-9\u0370-\u03ff\u0400-\u04ff]+/g) || [];
+    for (var w = 0; w < words.length; w++) {
+      var wd = words[w];
+      if (wd.length >= 2 || /[0-9]/.test(wd)) add(wd);
+    }
+    return out;
+  }
+  function aiTokStr(text) {
+    var arr = aiTokenize(text);
+    return arr.length ? (' ' + arr.join(' ') + ' ') : '';
+  }
+  function aiBuildChunks(mdText, title) {
+    var blocks;
+    try { blocks = parseMarkdownBlocks(String(mdText || '')); }
+    catch (e) { try { blocks = parsePlainBlocks(String(mdText || '')); } catch (e2) { blocks = [{ type: 'body', text: String(mdText || '') }]; } }
+    var chunks = [], cur = '', curH = title || '';
+    function flush() {
+      var t = cur.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      if (t) {
+        var full = (curH ? curH + '\n' : '') + t;
+        if (full.length > 900) full = full.slice(0, 900);
+        chunks.push({ h: curH, t: full, tok: aiTokStr(curH + ' ' + t) });
+      }
+      cur = '';
+    }
+    function pushText(t) {
+      t = String(t || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      if (!t) return;
+      if (cur && (cur.length + t.length > 520)) flush();
+      cur += (cur ? '\n' : '') + t;
+      if (cur.length > 640) flush();
+    }
+    for (var b = 0; b < blocks.length; b++) {
+      var blk = blocks[b];
+      if (!blk) continue;
+      if (blk.type === 'heading') {
+        flush();
+        curH = blk.text || curH;
+      } else if (blk.type === 'body') {
+        pushText(mdPlain(blk.text, blk.links));
+      } else if (blk.type === 'code') {
+        pushText(blk.text);
+      } else if (blk.type === 'table') {
+        var rows = String(blk.text || '').split('\n');
+        for (var r = 0; r < rows.length; r++) pushText(rows[r].replace(/\|/g, ' | '));
+      }
+    }
+    flush();
+    return chunks;
+  }
+
+  function aiBlockPlain(blk) {
+    if (!blk) return '';
+    if (blk.kind === 'heading' || blk.kind === 'code' || blk.kind === 'table') return String(blk.text || '');
+    if (blk.segs) {
+      var parts = [];
+      for (var i = 0; i < blk.segs.length; i++) {
+        var sg = blk.segs[i];
+        var t = cleanCoreText(sg.core);
+        if (t) parts.push((sg.lead || '') + t + (sg.trail || ''));
+      }
+      return parts.join('').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    }
+    return '';
+  }
+  function aiGetBookChunks() {
+    if (aiBookCache.docId === state.docId) return aiBookCache.chunks;
+    var chunks = [], cur = '', curH = '';
+    function flush() {
+      var t = cur.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      if (t) {
+        var full = (curH ? curH + '\n' : '') + t;
+        if (full.length > 900) full = full.slice(0, 900);
+        chunks.push({ h: curH, t: full, tok: aiTokStr(curH + ' ' + t) });
+      }
+      cur = '';
+    }
+    function pushText(t) {
+      t = String(t || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      if (!t) return;
+      if (cur && (cur.length + t.length > 520)) flush();
+      cur += (cur ? '\n' : '') + t;
+      if (cur.length > 640) flush();
+    }
+    var blocks = state.blocks || [];
+    for (var i = 0; i < blocks.length; i++) {
+      var blk = blocks[i];
+      if (!blk) continue;
+      if (blk.kind === 'heading') { flush(); curH = blk.text || curH; }
+      else if (blk.kind === 'code' || blk.kind === 'table') pushText(blk.text);
+      else if (blk.kind === 'body') pushText(aiBlockPlain(blk));
+    }
+    flush();
+    aiBookCache = { docId: state.docId, chunks: chunks };
+    return chunks;
+  }
+  function aiScoreTokens(tokStr, qt) {
+    var sc = 0;
+    for (var q = 0; q < qt.length; q++) {
+      if (tokStr.indexOf(' ' + qt[q] + ' ') >= 0) sc += (qt[q].length >= 4 ? 2 : 1);
+    }
+    return sc;
+  }
+  function aiSearchChunks(chunks, query, limit, excludeText) {
+    var qt = aiTokenize(query);
+    if (!qt.length || !chunks || !chunks.length) return [];
+    var scored = [];
+    for (var i = 0; i < chunks.length; i++) {
+      var ch = chunks[i];
+      if (!ch || !ch.tok) continue;
+      if (excludeText && ch.t && ch.t.indexOf(excludeText) >= 0) continue;
+      var sc = aiScoreTokens(ch.tok, qt);
+      if (sc > 0) scored.push({ ch: ch, score: sc - i * 0.00001 });
+    }
+    scored.sort(function (a, b) { return b.score - a.score; });
+    var out = [];
+    for (var s = 0; s < scored.length && out.length < limit; s++) out.push(scored[s].ch);
+    return out;
+  }
+  function aiRetrieveLibrary(query, limit) {
+    var qt = aiTokenize(query);
+    if (!qt.length || !libRecords.length) return [];
+    var hits = [];
+    for (var r = 0; r < libRecords.length; r++) {
+      var rec = libRecords[r];
+      if (!rec || !rec.chunks || !rec.chunks.length) continue;
+      var recHits = [];
+      for (var c = 0; c < rec.chunks.length; c++) {
+        var ch = rec.chunks[c];
+        if (!ch || !ch.tok) continue;
+        var sc = aiScoreTokens(ch.tok, qt);
+        if (sc > 0) recHits.push({ rec: rec, ch: ch, score: sc });
+      }
+      recHits.sort(function (a, b) { return b.score - a.score; });
+      for (var k = 0; k < recHits.length && k < 2; k++) hits.push(recHits[k]);
+    }
+    hits.sort(function (a, b) { return b.score - a.score; });
+    return hits.slice(0, limit);
+  }
+
+  /* ---------- 上下文收集 ---------- */
+  function aiCollectSelection() {
+    var selText = '';
+    try {
+      var s = window.getSelection ? window.getSelection() : null;
+      if (s && !s.isCollapsed) selText = String(s).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    } catch (e) {}
+    var curBlock = (state.cur >= 0 && state.zhList[state.cur]) ? state.zhList[state.cur].block : -1;
+    var hp = curBlock >= 0 ? aiHeadingPathFor(curBlock) : '';
+    var pos = state.cur >= 0 ? ('第 ' + (state.cur + 1) + ' / ' + state.zhList.length + ' 句') : '';
+    if (selText) return { text: selText.slice(0, 4000), from: 'drag', blockIdx: curBlock, headingPath: hp, posText: pos };
+    if (state.cur >= 0 && state.zhList[state.cur]) {
+      var core = cleanCoreText(state.zhList[state.cur].core).replace(/\s+/g, ' ').trim();
+      if (core) return { text: core, from: 'cur', blockIdx: curBlock, headingPath: hp, posText: pos };
+    }
+    return null;
+  }
+  function aiHeadingPathFor(blockIdx) {
+    var hs = state.headings || [];
+    var stack = [];
+    for (var i = 0; i < hs.length; i++) {
+      var h = hs[i];
+      if (h.blockIdx > blockIdx) break;
+      var lvl = h.level || 1;
+      while (stack.length && (stack[stack.length - 1].level || 1) >= lvl) stack.pop();
+      stack.push(h);
+    }
+    var parts = [];
+    for (var k = 0; k < stack.length; k++) parts.push(stack[k].text || '');
+    return parts.join(' > ');
+  }
+  function aiBuildTocText(limit) {
+    var hs = state.headings || [];
+    var lines = [], total = 0;
+    for (var i = 0; i < hs.length; i++) {
+      var h = hs[i];
+      var ind = '';
+      for (var j = 1; j < (h.level || 1); j++) ind += '  ';
+      var ln = ind + (h.text || '');
+      if (total + ln.length > limit) { lines.push('…（其余目录省略）'); break; }
+      lines.push(ln); total += ln.length + 1;
+    }
+    return lines.join('\n');
+  }
+  function aiBuildContextForQuote(quote, mode, depth, extraQuery) {
+    var selText = quote && quote.text ? String(quote.text) : '';
+    var curBlock = (quote && typeof quote.blockIdx === 'number') ? quote.blockIdx
+      : ((state.cur >= 0 && state.zhList[state.cur]) ? state.zhList[state.cur].block : -1);
+    var blocks = state.blocks || [];
+    var paragraph = (curBlock >= 0 && blocks[curBlock]) ? aiBlockPlain(blocks[curBlock]) : selText;
+    var prevText = '', nextText = '';
+    if (curBlock >= 0) {
+      for (var p = curBlock - 1; p >= 0; p--) {
+        if (blocks[p] && blocks[p].kind === 'body') { prevText = aiBlockPlain(blocks[p]).slice(0, 500); break; }
+      }
+      for (var n = curBlock + 1; n < blocks.length; n++) {
+        if (blocks[n] && blocks[n].kind === 'body') { nextText = aiBlockPlain(blocks[n]).slice(0, 500); break; }
+      }
+    }
+    var headingPath = (quote && quote.headingPath) || (curBlock >= 0 ? aiHeadingPathFor(curBlock) : '');
+    var posText = (quote && quote.posText) || (state.cur >= 0 ? ('第 ' + (state.cur + 1) + ' / ' + state.zhList.length + ' 句') : '');
+    var query = selText + ' ' + headingPath + (extraQuery ? ' ' + extraQuery : '');
+    var libHits = [], bookHits = [];
+    var refsCount = 0, notesCount = 0;
+    if (depth !== 'quick') {
+      var raw = aiRetrieveLibrary(query, depth === 'deep' ? 8 : 5);
+      var rn = 0, nn = 0;
+      for (var i = 0; i < raw.length; i++) {
+        var hit = raw[i];
+        if (hit.rec.kind === 'note') { nn++; hit.tag = '笔记' + nn; notesCount++; }
+        else { rn++; hit.tag = '库' + rn; refsCount++; }
+        libHits.push(hit);
+      }
+      bookHits = aiSearchChunks(aiGetBookChunks(), query, 2, selText.slice(0, 24));
+    }
+    return {
+      sel: { text: selText, from: (quote && quote.from) || 'cur', blockIdx: curBlock, headingPath: headingPath, posText: posText },
+      blockIdx: curBlock, paragraph: paragraph, prevText: prevText, nextText: nextText,
+      headingPath: headingPath,
+      toc: depth === 'quick' ? '' : aiBuildTocText(depth === 'deep' ? 4200 : 2400),
+      libHits: libHits, bookHits: bookHits,
+      counts: { refs: refsCount, notes: notesCount, book: bookHits.length },
+      mode: mode, depth: depth, bookName: state.docName || '当前文档',
+      posText: posText
+    };
+  }
+
+  /* ---------- 提示词 ---------- */
+  function aiExplainSystemPrompt() {
+    return [
+      '你是内嵌在个人阅读器中的 AI 阅读助手，专门帮助用户深度阅读人文学科外文书籍（古希腊语、拉丁语、德语、法语等）。你的回答必须极其清晰、说人话，不废话、不注水、不油滑；宁可短而准，不要长而空。',
+      '',
+      '【回答结构】每次回答都按“由表及里”组织，使用 Markdown 二级标题（##）：',
+      '## 字面意思',
+      '先用最直白的现代汉语说清楚所选内容在字面上是什么意思（含必要的直译；外文可保留原词并加中文）。',
+      '## 深入讲解',
+      '再展开深层解释：关键词、典故、历史/哲学背景、语法难点、上下文中起的作用；结合提供的文献库、笔记、本书片段、目录结构和你的知识。若来源之间有冲突，像集注一样并列列出“说法一 / 说法二”，不要强行裁决。',
+      '## 来源',
+      '逐条列出本次依据：库内引用标【库1】【库2】并写文件名/笔记名；本书片段标【本书】；模型自身知识标【模型推断】。正文引用处也要用对应角标。没有用到文献库时如实说明“本次未使用文献库材料”。',
+      '',
+      '【硬性要求】',
+      '- 不要编造书目、引文或不存在的文献库内容；不确定就明确说明。',
+      '- 只回答用户所问及必要的讲解，不写与问题无关的总结、提纲或学习计划。',
+      '- 用户追问时直接回答问题；简单追问可精简为“直接回答 + 来源”，但仍要标明依据。',
+      '- 不要复述指令全文，不要提及“上下文由系统提供”之类的元话。'
+    ].join('\n');
+  }
+  function aiLangSystemPrompt() {
+    return [
+      '你是内嵌在个人阅读器中的语言学习助手，定位是“究极词典 + 语法书”，主要服务古希腊语、拉丁语、德语、法语文本的精确理解。回答务必准确、清晰、说人话，不废话。',
+      '',
+      '【如果选中内容是词语】依次给出：',
+      '① 意思（结合当前语境的首选义项，再列常见义项）',
+      '② 用法（搭配、句法/修辞要点、语体）',
+      '③ 词根 / 词源（也说明构词成分；无可靠词源就说明有争议）',
+      '④ 当前形式（词性、性、数、格、时态、语态、人称、变位/变格等；指出词典形是什么，以及从原文形式到词典形的变化）',
+      '用 Markdown 小标题或编号列表，并可用表格展示变格/变位（如适用）。',
+      '',
+      '【如果选中内容是句子或短语】依次给出：',
+      '## 严格直译',
+      '先给严格按原文语法和字面意义的直译（不是意译；必要时加括号补出省略成分）。',
+      '## 逐词说明',
+      '用 Markdown 表格，列为“原词 | 中文意思 | 英文意思 | 当前形式”，按原文顺序逐词或逐短语列出；功能词、冠词、助词也要列，形式标注（性数格、时态语态人称、变位形等）要完整。',
+      '可另加 ## 语法与难点 简述句法结构、特殊用法。',
+      '',
+      '【要求】',
+      '- 若用户追问，针对追问直接回答。',
+      '- 不要臆造词形或词源；不确定就明确说明，并给出最可能的解释。',
+      '- 不写与词语/句子无关的总结或建议。'
+    ].join('\n');
+  }
+  function aiContextPrompt(ctx) {
+    var p = [];
+    p.push('【本次阅读上下文】');
+    p.push('书籍：' + ctx.bookName + (ctx.posText ? '（' + ctx.posText + '）' : ''));
+    p.push('章节：' + (ctx.headingPath || '（未识别到章节标题）'));
+    if (ctx.toc) p.push('全书目录结构（仅结构，不含总结）：\n' + ctx.toc);
+    p.push('当前选中的文字：\n"""\n' + ctx.sel.text + '\n"""');
+    if (ctx.paragraph) p.push('所在段落：\n"""\n' + ctx.paragraph.slice(0, 1500) + '\n"""');
+    if (ctx.prevText) p.push('上一段（节选）：\n' + ctx.prevText);
+    if (ctx.nextText) p.push('下一段（节选）：\n' + ctx.nextText);
+    if (ctx.libHits.length) {
+      var lines = ['文献库 / 笔记检索结果（可引用，引用时标注对应角标）：'];
+      for (var i = 0; i < ctx.libHits.length; i++) {
+        var h = ctx.libHits[i];
+        lines.push('【' + h.tag + '】《' + (h.rec.name || '未命名') + '》' + (h.ch.h ? ' · ' + h.ch.h : '') + '\n' + String(h.ch.t || '').slice(0, 900));
+      }
+      p.push(lines.join('\n\n'));
+    } else if (ctx.depth !== 'quick') {
+      p.push('文献库检索结果：（本次没有命中相关文献；讲解主要依据模型知识与上下文，请在“来源”中如实说明未使用文献库）');
+    }
+    if (ctx.bookHits.length) {
+      var bl = ['本书其他相关片段（标【本书】引用）：'];
+      for (var b = 0; b < ctx.bookHits.length; b++) bl.push('【本书' + (b + 1) + '】\n' + String(ctx.bookHits[b].t || '').slice(0, 800));
+      p.push(bl.join('\n\n'));
+    }
+    p.push('联网搜索：本次未启用。');
+    return p.join('\n\n');
+  }
+  function aiModelFor(depth) { return depth === 'deep' ? 'deepseek-reasoner' : 'deepseek-chat'; }
+  function aiUpdateModelHint() {
+    var el = $('aiModelHint'); if (!el) return;
+    var m = aiModelFor(ai.depth);
+    el.textContent = m === 'deepseek-reasoner' ? 'deepseek-reasoner（深度思考）' : 'deepseek-chat';
+  }
+
+  /* ---------- 聊天对话：渲染、草稿、新对话、历史记录 ---------- */
+  function aiModeLabel(mode) { return mode === 'lang' ? '语言助手' : '讲解'; }
+  function aiDepthLabel(d) { return ({ quick: '快速', standard: '标准', deep: '深度' })[d] || '标准'; }
+  function aiCloneQuote(q) {
+    if (!q) return null;
+    return { text: q.text || '', from: q.from || '', blockIdx: q.blockIdx, headingPath: q.headingPath || '', posText: q.posText || '' };
+  }
+  function aiThreadLastQuote(th, upto) {
+    if (!th || !th.messages) return null;
+    var end = typeof upto === 'number' ? upto : th.messages.length;
+    for (var i = end - 1; i >= 0; i--) {
+      var m = th.messages[i];
+      if (m && m.role === 'user' && m.quote) return m.quote;
+    }
+    return null;
+  }
+  function aiThreadsForDoc(docId) {
+    var out = [];
+    for (var i = 0; i < aiChats.length; i++) if (aiChats[i] && aiChats[i].docId === docId) out.push(aiChats[i]);
+    out.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+    return out;
+  }
+  function aiFindThread(id) {
+    if (!id) return null;
+    for (var i = 0; i < aiChats.length; i++) if (aiChats[i] && aiChats[i].id === id) return aiChats[i];
+    return null;
+  }
+  function aiUpdateHistoryCount() {
+    var el = $('aiHistoryCount'); if (!el) return;
+    var n = aiThreadsForDoc(state.docId).length;
+    el.textContent = n ? ('(' + n + ')') : '';
+  }
+  function aiOnDocOpened() {
+    aiAbortCurrent(false);
+    var list = aiThreadsForDoc(state.docId);
+    ai.currentThread = list.length ? list[0] : null;
+    ai.activeThreadId = ai.currentThread ? ai.currentThread.id : '';
+    ai.draft = null;
+    ai.open = false;
+    if (aiPanelEl) { aiPanelEl.classList.remove('show'); aiPanelEl.classList.add('hidden'); }
+    try { aiHideThreadList(); } catch (e) {}
+    aiUpdateHistoryCount();
+  }
+
+  /* ---------- 消息渲染 ---------- */
+  function aiRenderMarkdownInto(parent, text, opts) {
+    var blocks;
+    try { blocks = parseMarkdownBlocks(String(text || '')); } catch (e) { blocks = [{ type: 'body', text: String(text || '') }]; }
+    var curBody = null;
+    function target() { return curBody || parent; }
+    for (var i = 0; i < blocks.length; i++) {
+      var blk = blocks[i];
+      if (!blk) continue;
+      if (blk.type === 'heading' && (blk.level || 1) <= 2) {
+        var det = document.createElement('details');
+        det.className = 'ai-sec';
+        var sum = document.createElement('summary');
+        sum.textContent = blk.text || '';
+        var body = document.createElement('div');
+        body.className = 'ai-sec-body';
+        det.appendChild(sum); det.appendChild(body);
+        det.open = !(opts && opts.collapseSource && /来源/.test(blk.text || ''));
+        parent.appendChild(det);
+        curBody = body;
+      } else if (blk.type === 'heading') {
+        var h = document.createElement('div');
+        h.className = 'ai-md-h';
+        h.textContent = blk.text || '';
+        target().appendChild(h);
+      } else if (blk.type === 'hr') {
+        var hr = document.createElement('hr'); hr.className = 'blk md-hr'; target().appendChild(hr);
+      } else if (blk.type === 'code') {
+        var cw = document.createElement('div'); cw.className = 'blk md-code';
+        var pre = document.createElement('pre'); pre.textContent = blk.text || ''; cw.appendChild(pre);
+        target().appendChild(cw);
+      } else if (blk.type === 'table') {
+        target().appendChild(renderMdTable(blk));
+      } else if (blk.type === 'body') {
+        var p = document.createElement('div');
+        var cls = 'blk body';
+        if (blk.mdStyle === 'quote') cls += ' md-quote';
+        if (blk.mdStyle === 'li') cls += ' md-li';
+        p.className = cls;
+        if (blk.mdStyle === 'li') {
+          var dep = parseInt(blk.liDepth, 10) || 0;
+          p.style.paddingLeft = (1.6 + dep * 1.4) + 'em';
+          var mk = document.createElement('span');
+          mk.className = 'md-marker'; mk.setAttribute('aria-hidden', 'true');
+          mk.textContent = blk.liMarker || '•';
+          mk.style.left = (0.1 + dep * 1.4) + 'em';
+          p.appendChild(mk);
+        }
+        fillSegSpan(p, blk.text, blk.links);
+        target().appendChild(p);
+      }
+    }
+  }
+  function aiRenderEmptyHint(box) {
+    var d = document.createElement('div');
+    d.className = 'ai-chat-empty';
+    var title = document.createElement('div');
+    title.className = 'ai-empty-title';
+    var th = ai.currentThread;
+    title.textContent = th ? (th.title || '对话') : '新对话';
+    var p1 = document.createElement('div');
+    if (ai.draft) {
+      p1.innerHTML = '已选中左侧的一句。你可以在下方输入补充要求，然后按 <b>Enter</b> 或点「' + (ai.mode === 'lang' ? '解析这句' : '讲解这句') + '」开始；也可以直接留空按 Enter。';
+    } else {
+      p1.innerHTML = '在下方输入你想问的问题；或点击左侧选中句子、按 ' + keyShort(state.keys.ai || ' ') + ' 把句子带进来讲解。';
+    }
+    d.appendChild(title); d.appendChild(p1);
+    box.appendChild(d);
+  }
+  function aiRenderMessage(box, th, msg, idx, final) {
+    var row = document.createElement('div');
+    if (msg.role === 'user') {
+      row.className = 'ai-msg-row user';
+      var b = document.createElement('div');
+      b.className = 'ai-bubble ai-bubble-user';
+      if (msg.quote) {
+        var q = document.createElement('div');
+        q.className = 'ai-bubble-quote';
+        var ql = document.createElement('div'); ql.className = 'ai-quote-label';
+        ql.textContent = '引用' + (msg.quote.headingPath ? ' · ' + msg.quote.headingPath : '') + (msg.quote.posText ? ' · ' + msg.quote.posText : '');
+        var qt = document.createElement('div'); qt.className = 'ai-quote-text'; qt.textContent = msg.quote.text || '';
+        q.appendChild(ql); q.appendChild(qt); b.appendChild(q);
+      }
+      if (msg.text) {
+        var tx = document.createElement('div'); tx.className = 'ai-user-text'; tx.textContent = msg.text; b.appendChild(tx);
+      }
+      var meta = document.createElement('div'); meta.className = 'ai-bubble-meta';
+      var mb = aiModeLabel(msg.mode) + ' · ' + aiDepthLabel(msg.depth);
+      if (msg.ctx && (msg.ctx.refs || msg.ctx.notes || msg.ctx.book)) {
+        mb += ' · 库 ' + (msg.ctx.refs || 0) + ' 笔记 ' + (msg.ctx.notes || 0) + (msg.ctx.book ? ' 本书 ' + msg.ctx.book : '');
+      }
+      mb += ' · ' + timeHM(msg.ts || Date.now());
+      meta.textContent = mb;
+      b.appendChild(meta);
+      row.appendChild(b);
+    } else {
+      row.className = 'ai-msg-row assistant';
+      var b2 = document.createElement('div');
+      b2.className = 'ai-bubble ai-bubble-ai';
+      b2.setAttribute('data-mi', String(idx));
+      if (msg.content && msg.content.trim()) {
+        aiRenderMarkdownInto(b2, msg.content, { collapseSource: !msg.streaming });
+      }
+      if (msg.error) {
+        var er = document.createElement('div');
+        er.className = 'ai-error';
+        er.appendChild(document.createTextNode(msg.error));
+        er.appendChild(document.createElement('br'));
+        var rb = document.createElement('button');
+        rb.type = 'button'; rb.textContent = '重试';
+        rb.setAttribute('data-ai-act', 'retry'); rb.setAttribute('data-mi', String(idx));
+        er.appendChild(rb);
+        b2.appendChild(er);
+      } else if (!msg.content && msg.streaming) {
+        var ty = document.createElement('div'); ty.className = 'ai-typing'; ty.textContent = '正在思考…';
+        b2.appendChild(ty);
+      }
+      if (msg.stopped) {
+        var st = document.createElement('div'); st.className = 'ai-stopped'; st.textContent = '（已停止生成）';
+        b2.appendChild(st);
+      }
+      if (!msg.streaming && msg.content && msg.content.trim()) {
+        var acts = document.createElement('div');
+        acts.className = 'ai-bubble-actions';
+        var cp = document.createElement('button'); cp.type = 'button'; cp.textContent = '复制';
+        cp.setAttribute('data-ai-act', 'copy'); cp.setAttribute('data-mi', String(idx));
+        var sn = document.createElement('button'); sn.type = 'button'; sn.textContent = '保存为笔记';
+        sn.setAttribute('data-ai-act', 'note'); sn.setAttribute('data-mi', String(idx));
+        var rg = document.createElement('button'); rg.type = 'button'; rg.textContent = '重新生成';
+        rg.className = 'ai-act-right';
+        rg.title = '用当前选择的模式与深度重新回答这条消息（之后的对话会被替换）';
+        rg.setAttribute('data-ai-act', 'regen'); rg.setAttribute('data-mi', String(idx));
+        acts.appendChild(cp); acts.appendChild(sn); acts.appendChild(rg);
+        b2.appendChild(acts);
+      }
+      row.appendChild(b2);
+    }
+    box.appendChild(row);
+  }
+  function aiRenderChat(final) {
+    if (!ai.open) return;
+    var box = $('aiAnswer'); if (!box) return;
+    var stick = box.scrollHeight - box.scrollTop - box.clientHeight < 100;
+    var th = ai.currentThread;
+    box.innerHTML = '';
+    if (!th || !th.messages || !th.messages.length) {
+      aiRenderEmptyHint(box);
+    } else {
+      for (var i = 0; i < th.messages.length; i++) {
+        var msg = th.messages[i];
+        if (!msg) continue;
+        aiRenderMessage(box, th, msg, i, final);
+      }
+    }
+    if (stick || ai.streaming) box.scrollTop = box.scrollHeight;
+  }
+  function aiScheduleRender(th) {
+    if (ai.renderPending) return;
+    ai.renderPending = true;
+    var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 40); };
+    raf(function () {
+      ai.renderPending = false;
+      if (ai.open && ai.streaming && ai.currentThread === th) aiRenderChat(false);
+    });
+  }
+
+  /* ---------- 草稿 / 输入区 / 历史列表 ---------- */
+  function aiUpdateInputMode() {
+    var inp = $('aiInput'); if (!inp) return;
+    var btn = $('aiSend');
+    if (ai.draft) {
+      inp.placeholder = ai.mode === 'lang'
+        ? '可选：补充要求（如「只看这个词的格变化」）；留空按 Enter 直接解析这句…'
+        : '可选：补充要求（如「重点讲语法」「结合上下文解释」）；留空按 Enter 直接讲解这句…';
+      if (btn) btn.textContent = ai.mode === 'lang' ? '解析这句' : '讲解这句';
+    } else {
+      inp.placeholder = '输入你想问的问题…（Enter 发送，Shift+Enter 换行）';
+      if (btn) btn.textContent = '发送';
+    }
+  }
+  function aiRenderDraft() {
+    var d = $('aiDraft');
+    if (!d) return;
+    if (!ai.draft) {
+      d.classList.add('hidden');
+    } else {
+      d.classList.remove('hidden');
+      var lab = d.querySelector('.ai-draft-label');
+      if (lab) lab.textContent = ai.mode === 'lang' ? '当前选中（待解析）' : '当前选中（待讲解）';
+      $('aiQuote').textContent = ai.draft.text || '';
+      var bits = [];
+      if (ai.draft.headingPath) bits.push('章节：' + ai.draft.headingPath);
+      if (ai.draft.posText) bits.push(ai.draft.posText);
+      bits.push(aiModeLabel(ai.mode) + ' · ' + aiDepthLabel(ai.depth));
+      $('aiCtxMeta').textContent = bits.join(' · ');
+    }
+    aiUpdateInputMode();
+    if (ai.open) aiRenderChat(false);
+  }
+  function aiHideThreadList() {
+    var box = $('aiThreadList');
+    if (box) box.classList.add('hidden');
+  }
+  function aiRenderThreadList() {
+    var box = $('aiThreadList');
+    if (!box) return;
+    var list = aiThreadsForDoc(state.docId);
+    box.innerHTML = '';
+    if (!list.length) {
+      var e = document.createElement('div'); e.className = 'ai-th-empty';
+      e.textContent = '这本书还没有历史对话。';
+      box.appendChild(e);
+      return;
+    }
+    for (var i = 0; i < list.length; i++) (function (th) {
+      var item = document.createElement('div');
+      item.className = 'ai-th-item' + (th.id === ai.activeThreadId ? ' active' : '');
+      item.setAttribute('role', 'listitem');
+      var main = document.createElement('span'); main.className = 'ai-th-main';
+      var nm = document.createElement('span'); nm.className = 'ai-th-name'; nm.textContent = th.title || '未命名对话';
+      var meta = document.createElement('span'); meta.className = 'ai-th-meta';
+      var cnt = th.messages ? th.messages.length : 0;
+      meta.textContent = (cnt ? cnt + ' 条消息 · ' : '') + (th.updatedAt ? new Date(th.updatedAt).toLocaleString() : '');
+      main.appendChild(nm); main.appendChild(meta);
+      main.addEventListener('click', function () { aiSelectThread(th.id); });
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'ai-th-del'; del.textContent = '删除';
+      del.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!del.classList.contains('armed')) {
+          del.classList.add('armed'); del.textContent = '再点确认';
+          setTimeout(function () { if (del.isConnected && del.classList.contains('armed')) { del.classList.remove('armed'); del.textContent = '删除'; } }, 3000);
+          return;
+        }
+        aiDeleteThread(th.id);
+      });
+      item.appendChild(main); item.appendChild(del);
+      box.appendChild(item);
+    })(list[i]);
+  }
+  function aiToggleHistory() {
+    if (!ai.open) return;
+    var box = $('aiThreadList');
+    if (!box) return;
+    if (box.classList.contains('hidden')) { aiRenderThreadList(); box.classList.remove('hidden'); }
+    else box.classList.add('hidden');
+  }
+  function aiSelectThread(id) {
+    var th = aiFindThread(id);
+    if (!th || th.docId !== state.docId) return;
+    aiAbortCurrent(true);
+    ai.activeThreadId = th.id;
+    ai.currentThread = th;
+    aiHideThreadList();
+    aiUpdateHistoryCount();
+    aiRenderChat(false);
+    aiUpdateStreamingUI();
+  }
+  function aiDeleteThread(id) {
+    var th = aiFindThread(id);
+    if (!th) return;
+    if (th.id === ai.activeThreadId) {
+      aiAbortCurrent(false);
+      ai.activeThreadId = '';
+      ai.currentThread = null;
+    }
+    aiChats = aiChats.filter(function (t) { return t && t.id !== id; });
+    idbAiChatDelete(id);
+    aiUpdateHistoryCount();
+    aiRenderThreadList();
+    if (ai.open) aiRenderChat(false);
+    toast('已删除这段对话');
+  }
+  function aiStartNewThread() {
+    if (!ai.open) return;
+    aiAbortCurrent(true);
+    ai.activeThreadId = '';
+    ai.currentThread = null;
+    aiHideThreadList();
+    aiUpdateHistoryCount();
+    aiRenderChat(false);
+    aiRenderDraft();
+    aiUpdateStreamingUI();
+    toast('已开始新对话');
+  }
+
+  /* ---------- 流式请求与生成 ---------- */
+  function aiUpdateStreamingUI() {
+    var busy = !!ai.streaming;
+    if ($('aiStop')) $('aiStop').classList.toggle('hidden', !busy);
+    if ($('aiSend')) $('aiSend').disabled = busy;
+    if ($('aiStatus')) {
+      if (busy) $('aiStatus').classList.remove('hidden');
+      else $('aiStatus').classList.add('hidden');
+    }
+  }
+  function aiHttpErrorText(status, msg) {
+    if (status === 401) return 'API Key 无效或已失效，请到「AI 设置」检查 DeepSeek API Key。';
+    if (status === 402) return 'DeepSeek 账户余额不足，请充值后再试。';
+    if (status === 429) return '请求太频繁或额度受限，请稍后再试。';
+    if (status === 400) return '请求被拒绝（400）' + (msg ? '：' + msg : '');
+    if (status >= 500) return 'DeepSeek 服务暂时不可用（' + status + '），请稍后再试。';
+    return 'DeepSeek 返回错误（' + status + '）' + (msg ? '：' + msg : '');
+  }
+  function aiErrorText(err) {
+    var m = err && err.message ? String(err.message) : String(err || '');
+    if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return '网络连接失败：无法连接 DeepSeek，请检查网络后重试。';
+    return m || '请求失败，请稍后重试。';
+  }
+  function aiCallAPI(messages, model, onDelta, onReason, onDone, onError) {
+    var ctrl = null;
+    try { if (typeof AbortController !== 'undefined') ctrl = new AbortController(); } catch (e) { ctrl = null; }
+    ai.controller = ctrl;
+    var body = { model: model, messages: messages, stream: true };
+    if (model !== 'deepseek-reasoner') body.temperature = 0.3;
+    var opts = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getAiKey() },
+      body: JSON.stringify(body)
+    };
+    if (ctrl) opts.signal = ctrl.signal;
+    fetch(AI_API_URL, opts).then(function (res) {
+      if (!res.ok) {
+        return res.text().then(function (t) {
+          var emsg = '';
+          try { var j = JSON.parse(t); emsg = (j && j.error && j.error.message) || ''; } catch (e2) {}
+          throw new Error(aiHttpErrorText(res.status, emsg));
+        });
+      }
+      if (!res.body || typeof res.body.getReader !== 'function') {
+        return res.text().then(function (t) {
+          var lines = String(t || '').split('\n');
+          var got = false;
+          for (var i = 0; i < lines.length; i++) {
+            var ln = lines[i].replace(/^\s+|\s+$/g, '');
+            if (ln.indexOf('data:') !== 0) continue;
+            var data = ln.slice(5).replace(/^\s+/, '');
+            if (data === '[DONE]') break;
+            try {
+              var j = JSON.parse(data);
+              var ch = j.choices && j.choices[0];
+              var d = ch && (ch.delta || ch.message) || {};
+              if (d.reasoning_content) onReason(d.reasoning_content);
+              if (d.content) { got = true; onDelta(d.content); }
+            } catch (e3) {}
+          }
+          if (!got) {
+            try {
+              var jj = JSON.parse(t);
+              var cc = jj.choices && jj.choices[0] && jj.choices[0].message && jj.choices[0].message.content;
+              if (cc) onDelta(cc);
+            } catch (e4) {}
+          }
+        });
+      }
+      var reader = res.body.getReader();
+      var dec = new TextDecoder('utf-8');
+      var buf = '';
+      function pump() {
+        return reader.read().then(function (r) {
+          if (r.done) return;
+          buf += dec.decode(r.value, { stream: true });
+          var parts = buf.split('\n');
+          buf = parts.pop();
+          for (var i = 0; i < parts.length; i++) {
+            var line = parts[i].replace(/^\s+|\s+$/g, '');
+            if (line.indexOf('data:') !== 0) continue;
+            var data = line.slice(5).replace(/^\s+/, '');
+            if (data === '[DONE]') return;
+            try {
+              var j = JSON.parse(data);
+              var ch = j.choices && j.choices[0];
+              if (!ch) continue;
+              var d = ch.delta || {};
+              if (d.reasoning_content) onReason(d.reasoning_content);
+              if (d.content) onDelta(d.content);
+            } catch (e5) {}
+          }
+          return pump();
+        });
+      }
+      return pump();
+    }).then(function () { onDone(); }, function (err) { onError(err); });
+  }
+  function aiModePrompt(mode) { return mode === 'lang' ? aiLangSystemPrompt() : aiExplainSystemPrompt(); }
+  function aiBaseQuestion(mode) {
+    return mode === 'lang' ? '请按语言助手规范解析上面选中的内容。' : '请讲解上面选中的内容。';
+  }
+  function aiBuildRequest(th, userMsg, quoteForContext, priorEnd) {
+    var mode = userMsg.mode || 'explain';
+    var depth = userMsg.depth || 'standard';
+    var extra = userMsg.text || '';
+    var ctx = aiBuildContextForQuote(quoteForContext, mode, depth, extra);
+    var sys = aiModePrompt(mode) + '\n\n' + aiContextPrompt(ctx);
+    var q = userMsg.quote;
+    var currentContent;
+    if (q) {
+      currentContent = aiBaseQuestion(mode) + (extra ? '\n\n用户的具体要求 / 问题：' + extra : '');
+    } else {
+      currentContent = extra || aiBaseQuestion(mode);
+    }
+    var msgs = th.messages || [];
+    var end = typeof priorEnd === 'number' ? priorEnd : msgs.length;
+    var prior = [];
+    for (var i = 0; i < end && i < msgs.length; i++) {
+      var m = msgs[i];
+      if (!m) continue;
+      if (m.role === 'user') {
+        if (m.quote) {
+          var u = '【选中句】\n' + (m.quote.text || '') + '\n';
+          u += m.text ? ('用户要求：' + m.text) : aiBaseQuestion(m.mode);
+          prior.push({ role: 'user', content: u });
+        } else if (m.text) prior.push({ role: 'user', content: m.text });
+      } else if (m.role === 'assistant') {
+        if (m.error && !(m.content && m.content.trim())) continue;
+        if (m.content && m.content.trim()) prior.push({ role: 'assistant', content: m.content });
+      }
+    }
+    if (prior.length > 10) prior = prior.slice(prior.length - 10);
+    return { apiMessages: [{ role: 'system', content: sys }].concat(prior, [{ role: 'user', content: currentContent }]), ctx: ctx };
+  }
+  function aiGenerateReply(th, req, userMsg, userIndex) {
+    var seq = ++ai.reqSeq;
+    ai.canceled = false;
+    ai.streaming = true;
+    ai.activeReqThreadId = th.id;
+    var assistant = {
+      id: aiNewId('m'), role: 'assistant', ts: Date.now(), content: '', streaming: true,
+      mode: userMsg.mode, depth: userMsg.depth
+    };
+    th.messages.push(assistant);
+    th.updatedAt = Date.now();
+    aiUpdateStreamingUI();
+    var statusEl = $('aiStatus');
+    if (statusEl) { statusEl.textContent = '正在思考…'; statusEl.classList.remove('hidden'); }
+    if (ai.open && ai.currentThread === th) aiRenderChat(false);
+    idbAiPut(th);
+
+    function finalizeAborted() {
+      assistant.streaming = false;
+      if (assistant.content && assistant.content.trim()) assistant.stopped = true;
+      else {
+        var ix = th.messages.indexOf(assistant);
+        if (ix >= 0) th.messages.splice(ix, 1);
+      }
+      th.updatedAt = Date.now();
+      idbAiPut(th);
+      ai.streaming = false; ai.controller = null; ai.activeReqThreadId = '';
+      aiUpdateStreamingUI();
+      if (ai.open && ai.currentThread === th) aiRenderChat(true);
+      aiUpdateHistoryCount();
+      toast('已停止生成');
+    }
+    aiCallAPI(req.apiMessages, aiModelFor(userMsg.depth || 'standard'),
+      function (delta) {
+        if (seq !== ai.reqSeq) return;
+        assistant.content += delta;
+        if (statusEl) statusEl.textContent = '正在生成…';
+        aiScheduleRender(th);
+      },
+      function () {
+        if (seq !== ai.reqSeq) return;
+        if (statusEl) statusEl.textContent = '深度思考中…';
+      },
+      function () {
+        if (seq !== ai.reqSeq) return;
+        if (ai.canceled) { finalizeAborted(); return; }
+        ai.streaming = false; ai.controller = null; ai.activeReqThreadId = '';
+        assistant.streaming = false;
+        if (!assistant.content || !assistant.content.trim()) assistant.error = 'DeepSeek 没有返回内容，请重试。';
+        th.updatedAt = Date.now();
+        idbAiPut(th);
+        aiUpdateStreamingUI();
+        if (ai.open && ai.currentThread === th) aiRenderChat(true);
+        aiUpdateHistoryCount();
+      },
+      function (err) {
+        if (seq !== ai.reqSeq) return;
+        if (ai.canceled || (err && (err.name === 'AbortError' || /aborted|abort/i.test(String(err.message || ''))))) {
+          finalizeAborted();
+          return;
+        }
+        ai.streaming = false; ai.controller = null; ai.activeReqThreadId = '';
+        assistant.streaming = false;
+        assistant.error = aiErrorText(err);
+        th.updatedAt = Date.now();
+        idbAiPut(th);
+        aiUpdateStreamingUI();
+        if (ai.open && ai.currentThread === th) aiRenderChat(true);
+        aiUpdateHistoryCount();
+      });
+  }
+  function aiAbortCurrent(markStopped) {
+    if (!ai.streaming && !ai.controller) return;
+    ai.reqSeq++;
+    ai.canceled = true;
+    try { if (ai.controller) ai.controller.abort(); } catch (e) {}
+    var th = aiFindThread(ai.activeReqThreadId) || ai.currentThread;
+    ai.controller = null;
+    ai.streaming = false;
+    ai.activeReqThreadId = '';
+    if (th && th.messages && th.messages.length) {
+      var last = th.messages[th.messages.length - 1];
+      if (last && last.role === 'assistant' && last.streaming) {
+        last.streaming = false;
+        if (last.content && last.content.trim()) { if (markStopped) last.stopped = true; }
+        else th.messages.pop();
+        th.updatedAt = Date.now();
+        idbAiPut(th);
+      }
+    }
+    aiUpdateStreamingUI();
+    if (markStopped) toast('已停止生成');
+  }
+
+  /* ---------- 发送 / 重试 / 操作 ---------- */
+  function aiSend() {
+    if (!ai.open) return;
+    if (ai.streaming) { toast('正在生成中，请稍候…'); return; }
+    if (!getAiKey()) { openAiDialog('使用 AI 助手前，请先填写 DeepSeek API Key。'); return; }
+    var inp = $('aiInput');
+    var text = (inp.value || '').trim();
+    var draft = ai.draft;
+    var th = ai.currentThread;
+    if (!draft && !text) {
+      if (th) toast('请输入追问内容');
+      else toast('请在下方输入问题，或选中句子后按空格把句子带进来');
+      return;
+    }
+    if (!th) {
+      var now = Date.now();
+      th = {
+        id: aiNewId('t'), docId: state.docId, docName: state.docName || '',
+        title: '新对话', createdAt: now, updatedAt: now, messages: []
+      };
+      aiChats.push(th);
+      ai.activeThreadId = th.id;
+      ai.currentThread = th;
+    }
+    var userMsg = {
+      id: aiNewId('m'), role: 'user', ts: Date.now(), text: text,
+      quote: draft ? aiCloneQuote(draft) : null, mode: ai.mode, depth: ai.depth
+    };
+    var ctxQuote = userMsg.quote || aiThreadLastQuote(th) || aiCollectSelection();
+    var req = aiBuildRequest(th, userMsg, ctxQuote);
+    userMsg.ctx = { refs: req.ctx.counts.refs, notes: req.ctx.counts.notes, book: req.ctx.counts.book };
+    if (!th.title || th.title === '新对话') {
+      var baseT = draft ? draft.text : (text || '新对话');
+      baseT = baseT.replace(/\s+/g, ' ').replace(/^["'“”‘’\s]+|["'“”‘’\s]+$/g, '').slice(0, 30);
+      if (baseT) th.title = baseT;
+    }
+    th.messages.push(userMsg);
+    th.updatedAt = Date.now();
+    inp.value = '';
+    ai.draft = null;
+    idbAiPut(th);
+    aiRenderDraft();
+    aiRenderChat(false);
+    aiGenerateReply(th, req, userMsg, th.messages.length - 1);
+    aiUpdateHistoryCount();
+  }
+  function aiRetryMessage(th, idx) {
+    var msg = th.messages[idx];
+    if (!msg || msg.role !== 'assistant') return;
+    if (ai.streaming) { toast('正在生成中，请稍候…'); return; }
+    var ui = -1;
+    for (var i = idx - 1; i >= 0; i--) if (th.messages[i] && th.messages[i].role === 'user') { ui = i; break; }
+    if (ui < 0) return;
+    var userMsg = th.messages[ui];
+    th.messages.splice(idx, 1);
+    // 若错误消息之后还有其他消息，去掉它们避免顺序错乱（正常只有最后一条会出错）
+    if (th.messages.length > ui + 1) th.messages.length = ui + 1;
+    var ctxQuote = userMsg.quote || aiThreadLastQuote(th, ui) || aiCollectSelection();
+    var req = aiBuildRequest(th, userMsg, ctxQuote, ui);
+    th.updatedAt = Date.now();
+    idbAiPut(th);
+    aiRenderChat(false);
+    aiGenerateReply(th, req, userMsg, ui);
+  }
+  function aiRegenerateMessage(th, idx) {
+    var msg = th.messages[idx];
+    if (!msg || msg.role !== 'assistant') return;
+    if (ai.streaming) { toast('正在生成中，请稍候…'); return; }
+    if (!getAiKey()) { openAiDialog('使用 AI 助手前，请先填写 DeepSeek API Key。'); return; }
+    var ui = -1;
+    for (var i = idx - 1; i >= 0; i--) {
+      if (th.messages[i] && th.messages[i].role === 'user') { ui = i; break; }
+    }
+    if (ui < 0) return;
+    var userMsg = th.messages[ui];
+    // 使用顶部当前选择的方式与深度重新回答
+    userMsg.mode = ai.mode;
+    userMsg.depth = ai.depth;
+    // 删除这条回答及其之后的消息，然后重新生成
+    th.messages.length = ui + 1;
+    var ctxQuote = userMsg.quote || aiThreadLastQuote(th, ui) || aiCollectSelection();
+    var req = aiBuildRequest(th, userMsg, ctxQuote, ui);
+    userMsg.ctx = { refs: req.ctx.counts.refs, notes: req.ctx.counts.notes, book: req.ctx.counts.book };
+    th.updatedAt = Date.now();
+    idbAiPut(th);
+    if (ai.open) aiRenderChat(false);
+    aiGenerateReply(th, req, userMsg, ui);
+  }
+  function aiSaveMessageNote(th, idx) {
+    var msg = th.messages[idx];
+    if (!msg || msg.role !== 'assistant' || !msg.content || !msg.content.trim()) { toast('还没有可保存的回答'); return; }
+    var um = null;
+    for (var i = idx - 1; i >= 0; i--) if (th.messages[i] && th.messages[i].role === 'user') { um = th.messages[i]; break; }
+    var quote = um && um.quote ? um.quote : null;
+    var baseTitle = quote ? quote.text : (um && um.text ? um.text : '阅读笔记');
+    baseTitle = String(baseTitle).replace(/\s+/g, ' ').replace(/^["'“”‘’\s]+|["'“”‘’\s]+$/g, '').slice(0, 26) || ('阅读笔记 ' + timeHM(Date.now()));
+    var name = baseTitle + ' · 笔记', n = 2;
+    while (libRecords.some(function (r) { return r && r.name === name; })) name = baseTitle + ' · 笔记 ' + (n++);
+    var md = '# ' + name + '\n\n';
+    md += '> 来源：《' + (th.docName || state.docName || '当前文档') + '》' + (quote && quote.posText ? ' · ' + quote.posText : '') + '\n';
+    if (quote && quote.headingPath) md += '> 章节：' + quote.headingPath + '\n';
+    md += '> 模式：' + aiModeLabel(msg.mode) + ' · 深度：' + aiDepthLabel(msg.depth) + '\n';
+    if (quote) md += '>\n> 选中原文：' + String(quote.text || '').replace(/\n+/g, ' ') + '\n';
+    if (um && um.text) md += '>\n> 用户要求：' + String(um.text).replace(/\n+/g, ' ') + '\n';
+    md += '\n---\n\n' + msg.content.trim() + '\n';
+    var now = Date.now();
+    var rec = {
+      id: 'n' + now.toString(36) + Math.random().toString(36).slice(2, 7),
+      kind: 'note', name: name, text: md, createdAt: now, updatedAt: now,
+      chunks: aiBuildChunks(md, name)
+    };
+    libRecords.push(rec);
+    idbLibPut(rec);
+    renderAiHomeLists();
+    toast('已保存为笔记，可在主页「笔记」中修改');
+  }
+  function aiCopyText(text) {
+    var done = function (ok) {
+      if (ok) { toast('已复制'); return; }
+      toast('复制失败，请手动选择文字复制');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallbackCopy(text, done); });
+    } else fallbackCopy(text, done);
+  }
+  function aiStop() { if (ai.streaming) aiAbortCurrent(true); }
+  function aiMicClick() {
+    if (!ai.open) { toast('请先按 ' + keyShort(state.keys.ai || ' ') + ' 呼出 AI 助手'); return; }
+    var hint = $('aiMicHint');
+    var isAndroid = /Android/i.test(navigator.userAgent || '');
+    if (hint) {
+      hint.textContent = isAndroid
+        ? '已聚焦输入框：请点输入法键盘上的麦克风用语音输入（中文），说完后按 Enter 发送。快捷键：' + keyShort(state.keys.voice || 'v')
+        : '请按两下 Fn 开始系统听写（需先在 系统设置 → 键盘 → 听写 里开启）；说完后按 Enter 发送。快捷键：' + keyShort(state.keys.voice || 'v');
+      hint.classList.remove('hidden');
+    }
+    try { $('aiInput').focus(); } catch (e) {}
+    toast(isAndroid ? '已聚焦输入框，请用输入法麦克风语音输入' : '请按两下 Fn 开始系统听写');
+    clearTimeout(ai.micTimer);
+    ai.micTimer = setTimeout(function () { if ($('aiMicHint')) $('aiMicHint').classList.add('hidden'); }, 15000);
+  }
+
+  /* ---------- 打开 / 关闭面板 ---------- */
+  function closeAiPanel(silent) {
+    if (!ai.open) { if (aiPanelEl) aiPanelEl.classList.add('hidden'); return; }
+    ai.open = false;
+    aiHideThreadList();
+    if (aiPanelEl) { aiPanelEl.classList.remove('show'); aiPanelEl.classList.add('hidden'); }
+    if ($('aiMicHint')) $('aiMicHint').classList.add('hidden');
+  }
+  function toggleAiPanel() {
+    if (ai.open) { closeAiPanel(); return; }
+    openAiPanel();
+  }
+  function openAiPanel() {
+    if (readerEl.classList.contains('hidden')) return;
+    if (!getAiKey()) { openAiDialog('使用 AI 助手前，请先填写 DeepSeek API Key。'); return; }
+    var sel = aiCollectSelection();
+    var th = aiFindThread(ai.activeThreadId);
+    if (th && th.docId !== state.docId) th = null;
+    ai.currentThread = th;
+    ai.activeThreadId = th ? th.id : '';
+    if (!sel && !th) {
+      toast('请先点击选中一句（或拖选文字），再按 ' + keyShort(state.keys.ai || ' ') + ' 呼出 AI 助手');
+      return;
+    }
+    ai.open = true;
+    ai.draft = sel ? aiCloneQuote(sel) : null;
+    aiHideThreadList();
+    aiModeSyncButtons();
+    aiUpdateModelHint();
+    aiUpdateHistoryCount();
+    aiPanelEl.classList.remove('hidden');
+    var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
+    raf(function () { if (ai.open) aiPanelEl.classList.add('show'); });
+    aiRenderDraft();
+    aiRenderChat(false);
+    aiUpdateStreamingUI();
+    if (ai.streaming) {
+      var st = $('aiStatus');
+      if (st) { st.textContent = '正在生成…'; st.classList.remove('hidden'); }
+    }
+  }
+  function aiModeSyncButtons() {
+    var e = $('aiModeExplain'), l = $('aiModeLang');
+    if (e) e.classList.toggle('active', ai.mode === 'explain');
+    if (l) l.classList.toggle('active', ai.mode === 'lang');
+  }
+  function aiSetMode(mode) {
+    ai.mode = (mode === 'lang') ? 'lang' : 'explain';
+    aiModeSyncButtons();
+    if (ai.open) {
+      aiRenderDraft();
+      aiUpdateInputMode();
+    }
+  }
+
+  /* ---------- 对话记录存储工具 ---------- */
+  function aiExportChatsData() {
+    return aiChats.map(function (th) {
+      if (!th) return null;
+      return {
+        id: th.id, docId: th.docId, docName: th.docName, title: th.title,
+        createdAt: th.createdAt, updatedAt: th.updatedAt,
+        messages: (th.messages || []).map(function (m) {
+          return {
+            id: m.id, role: m.role, ts: m.ts, text: m.text || '', content: m.content || '',
+            quote: m.quote || null, mode: m.mode, depth: m.depth, ctx: m.ctx || null, stopped: !!m.stopped
+          };
+        })
+      };
+    }).filter(function (x) { return !!x; });
+  }
+  function aiImportChatsData(arr) {
+    if (!Array.isArray(arr)) return 0;
+    var changed = 0;
+    for (var i = 0; i < arr.length; i++) {
+      var t = arr[i];
+      if (!t || typeof t.id !== 'string' || typeof t.docId !== 'string') continue;
+      var th = {
+        id: t.id, docId: t.docId, docName: String(t.docName || ''), title: String(t.title || '对话'),
+        createdAt: Number(t.createdAt) || Date.now(), updatedAt: Number(t.updatedAt) || Date.now(),
+        messages: Array.isArray(t.messages) ? t.messages.map(function (m) {
+          if (!m || (m.role !== 'user' && m.role !== 'assistant')) return null;
+          var out = {
+            id: m.id || aiNewId('m'), role: m.role, ts: Number(m.ts) || Date.now(),
+            text: typeof m.text === 'string' ? m.text : '', content: typeof m.content === 'string' ? m.content : '',
+            mode: m.mode === 'lang' ? 'lang' : 'explain', depth: (m.depth === 'quick' || m.depth === 'deep') ? m.depth : 'standard',
+            ctx: m.ctx && typeof m.ctx === 'object' ? { refs: Number(m.ctx.refs) || 0, notes: Number(m.ctx.notes) || 0, book: Number(m.ctx.book) || 0 } : null,
+            stopped: !!m.stopped
+          };
+          if (m.quote && typeof m.quote === 'object' && typeof m.quote.text === 'string') {
+            out.quote = { text: m.quote.text, from: m.quote.from || '', blockIdx: m.quote.blockIdx, headingPath: m.quote.headingPath || '', posText: m.quote.posText || '' };
+          }
+          return out;
+        }).filter(function (x) { return !!x; }) : []
+      };
+      var existing = aiFindThread(th.id);
+      if (!existing) { aiChats.push(th); idbAiChatPut(th); changed++; }
+      else if (th.updatedAt > (existing.updatedAt || 0)) {
+        aiChats[aiChats.indexOf(existing)] = th;
+        idbAiChatPut(th);
+        changed++;
+      }
+    }
+    if (changed && state.docId) {
+      var list = aiThreadsForDoc(state.docId);
+      ai.currentThread = list.length ? list[0] : null;
+      ai.activeThreadId = ai.currentThread ? ai.currentThread.id : '';
+      aiUpdateHistoryCount();
+    }
+    return changed;
+  }
+
+  /* ---------- AI 设置弹窗 ---------- */
+  function setAiKeyMsg(t) {
+    var el = $('aiKeyMsg'); if (!el) return;
+    if (!t) { el.classList.add('hidden'); el.textContent = ''; }
+    else { el.textContent = t; el.classList.remove('hidden'); }
+  }
+  function openAiDialog(msg) {
+    closeModals();
+    var inp = $('aiKeyInput');
+    inp.value = getAiKey();
+    inp.type = 'password';
+    $('btnAiKeyShow').textContent = '显示';
+    setAiKeyMsg(msg || '');
+    aiDialogEl.classList.remove('hidden');
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 30);
+  }
+  function saveAiKeyFromDialog() {
+    var v = ($('aiKeyInput').value || '').trim();
+    if (!v) { setAiKeyMsg('请填写 DeepSeek API Key。'); return; }
+    if (/\s/.test(v)) { setAiKeyMsg('API Key 里不应该有空格，请检查后再保存。'); return; }
+    setAiKey(v);
+    closeModals();
+    toast('已保存 DeepSeek API Key');
+  }
+  function clearAiKeyFromDialog() {
+    setAiKey('');
+    $('aiKeyInput').value = '';
+    if (ai.open) closeAiPanel(true);
+    setAiKeyMsg('已清除 API Key。没有 Key 时无法使用 AI 助手。');
+    toast('已清除 API Key');
+  }
+
+  /* ---------- 笔记编辑弹窗 ---------- */
+  function findLibRecord(id) {
+    for (var i = 0; i < libRecords.length; i++) if (libRecords[i] && libRecords[i].id === id) return libRecords[i];
+    return null;
+  }
+  function openNoteDialog(id) {
+    var rec = findLibRecord(id);
+    if (!rec) return;
+    closeModals();
+    noteEditingId = id;
+    $('noteNameInput').value = rec.name || '';
+    $('noteTextInput').value = rec.text || '';
+    $('noteDelete').textContent = '删除笔记';
+    noteDialogEl.classList.remove('hidden');
+    setTimeout(function () { try { $('noteTextInput').focus(); } catch (e) {} }, 30);
+  }
+  function saveNoteEdit() {
+    var rec = findLibRecord(noteEditingId);
+    if (!rec) { closeModals(); return; }
+    var name = ($('noteNameInput').value || '').trim();
+    var text = $('noteTextInput').value || '';
+    if (!name) { toast('请填写笔记标题'); return; }
+    if (!text.trim()) { toast('笔记内容不能为空'); return; }
+    rec.name = name.slice(0, 120);
+    rec.text = text;
+    rec.updatedAt = Date.now();
+    rec.chunks = aiBuildChunks(text, rec.name);
+    idbLibPut(rec);
+    renderAiHomeLists();
+    closeModals();
+    toast('笔记已保存并更新索引');
+  }
+  function deleteEditingNote() {
+    var rec = findLibRecord(noteEditingId);
+    if (!rec) { closeModals(); return; }
+    var btn = $('noteDelete');
+    if (btn.getAttribute('data-armed') !== '1') {
+      btn.setAttribute('data-armed', '1');
+      btn.textContent = '再点确认删除';
+      clearTimeout(noteDeleteTimer);
+      noteDeleteTimer = setTimeout(function () {
+        if (btn) { btn.removeAttribute('data-armed'); btn.textContent = '删除笔记'; }
+      }, 3000);
+      return;
+    }
+    btn.removeAttribute('data-armed');
+    libRecords = libRecords.filter(function (r) { return r && r.id !== rec.id; });
+    idbLibDelete(rec.id);
+    noteEditingId = '';
+    renderAiHomeLists();
+    closeModals();
+    toast('笔记已删除');
+  }
+
+  /* ---------- 主页：文献库与笔记列表 ---------- */
+  function aiSetLibMsg(t) {
+    var el = $('aiLibMsg'); if (!el) return;
+    if (!t) { el.classList.add('hidden'); el.textContent = ''; }
+    else { el.textContent = t; el.classList.remove('hidden'); }
+  }
+  function handleLibFiles(files) {
+    var arr = [];
+    for (var i = 0; i < files.length; i++) arr.push(files[i]);
+    if (!arr.length) return;
+    var total = arr.length, done = 0, ok = 0;
+    aiSetLibMsg('正在导入与建立索引：0 / ' + total);
+    function step() {
+      if (done >= total) {
+        var nRefs = libRecords.filter(function (r) { return r && r.kind !== 'note'; }).length;
+        aiSetLibMsg('已导入 ' + ok + ' 篇文献（文献库共 ' + nRefs + ' 篇）');
+        if (ok) toast('文献库已导入 ' + ok + ' 篇');
+        renderAiHomeLists();
+        return;
+      }
+      var f = arr[done++];
+      var nm = f.name || '未命名文献';
+      readBlobText(f).then(function (text) {
+        var src = String(text || '').replace(/\r\n?/g, '\n');
+        if (src.trim()) {
+          var now = Date.now();
+          var rec = {
+            id: 'l' + now.toString(36) + Math.random().toString(36).slice(2, 7),
+            kind: 'ref', name: nm, text: src, createdAt: now, updatedAt: now,
+            chunks: aiBuildChunks(src, nm)
+          };
+          libRecords.push(rec);
+          idbLibPut(rec);
+          ok++;
+        }
+        aiSetLibMsg('正在导入与建立索引：' + done + ' / ' + total);
+        setTimeout(step, 0);
+      })['catch'](function () {
+        aiSetLibMsg('有一个文件读取失败，已跳过：' + nm + '（' + (done) + ' / ' + total + '）');
+        setTimeout(step, 0);
+      });
+    }
+    step();
+  }
+  function aiExportLibraryData() {
+    return libRecords.map(function (r) {
+      return { id: r.id, kind: r.kind, name: r.name, text: r.text, createdAt: r.createdAt, updatedAt: r.updatedAt };
+    });
+  }
+  function aiImportLibraryData(arr) {
+    if (!Array.isArray(arr)) return 0;
+    var changed = 0;
+    for (var i = 0; i < arr.length; i++) {
+      var r = arr[i];
+      if (!r || typeof r.id !== 'string' || typeof r.name !== 'string' || typeof r.text !== 'string') continue;
+      var rec = {
+        id: r.id, kind: r.kind === 'note' ? 'note' : 'ref', name: r.name.slice(0, 200), text: r.text,
+        createdAt: Number(r.createdAt) || Date.now(), updatedAt: Number(r.updatedAt) || Date.now(),
+        chunks: aiBuildChunks(r.text, r.name)
+      };
+      var existing = findLibRecord(rec.id);
+      if (!existing) { libRecords.push(rec); idbLibPut(rec); changed++; }
+      else if (rec.updatedAt > (existing.updatedAt || 0)) {
+        libRecords[libRecords.indexOf(existing)] = rec;
+        idbLibPut(rec);
+        changed++;
+      }
+    }
+    if (changed) renderAiHomeLists();
+    return changed;
+  }
+  function renderAiHomeLists() {
+    var libBox = $('aiLibList'), notesBox = $('aiNotesList');
+    if (!libBox || !notesBox) return;
+    var refs = [], notes = [];
+    for (var i = 0; i < libRecords.length; i++) {
+      var r = libRecords[i];
+      if (!r) continue;
+      if (r.kind === 'note') notes.push(r); else refs.push(r);
+    }
+    refs.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+    notes.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+    $('aiLibCount').textContent = refs.length ? ('共 ' + refs.length + ' 篇 · 已索引') : '';
+    $('aiNotesCount').textContent = notes.length ? ('共 ' + notes.length + ' 条 · 已加入文献库') : '';
+    libBox.innerHTML = '';
+    notesBox.innerHTML = '';
+    if (!refs.length) {
+      var le = document.createElement('div');
+      le.className = 'ai-lib-empty';
+      le.textContent = '还没有文献。可以导入 Markdown 论文、笔记、词典条目，AI 讲解时会优先检索引用它们。';
+      libBox.appendChild(le);
+    } else {
+      var lim = Math.min(refs.length, 80);
+      for (var li = 0; li < lim; li++) (function (rec) {
+        var item = document.createElement('div'); item.className = 'ai-lib-item';
+        var main = document.createElement('span'); main.className = 'ai-item-main';
+        var nm = document.createElement('span'); nm.className = 'ai-item-name'; nm.textContent = rec.name || '未命名';
+        var sub = document.createElement('span'); sub.className = 'ai-item-sub';
+        var chars = String(rec.text || '').length;
+        sub.textContent = chars + ' 字 · ' + ((rec.chunks && rec.chunks.length) ? rec.chunks.length + ' 个片段' : '未索引');
+        main.appendChild(nm); main.appendChild(sub);
+        var del = document.createElement('button'); del.type = 'button'; del.textContent = '删除'; del.title = '从文献库删除（不影响原文件）';
+        del.addEventListener('click', function () {
+          if (!del.classList.contains('armed')) {
+            del.classList.add('armed'); del.textContent = '再点确认';
+            setTimeout(function () { if (del.isConnected && del.classList.contains('armed')) { del.classList.remove('armed'); del.textContent = '删除'; } }, 3000);
+            return;
+          }
+          libRecords = libRecords.filter(function (x) { return x && x.id !== rec.id; });
+          idbLibDelete(rec.id);
+          renderAiHomeLists();
+          toast('已从文献库删除');
+        });
+        item.appendChild(main); item.appendChild(del);
+        libBox.appendChild(item);
+      })(refs[li]);
+      if (refs.length > lim) {
+        var more = document.createElement('div'); more.className = 'ai-lib-empty';
+        more.textContent = '仅显示最近 ' + lim + ' 篇；其余 ' + (refs.length - lim) + ' 篇仍在文献库中参与检索。';
+        libBox.appendChild(more);
+      }
+    }
+    if (!notes.length) {
+      var ne = document.createElement('div');
+      ne.className = 'ai-lib-empty';
+      ne.textContent = '还没有笔记。阅读时选中句子按空格呼出 AI 助手，回答下方点「保存为笔记」；笔记可在这里编辑，并自动加入文献库参与后续检索。';
+      notesBox.appendChild(ne);
+    } else {
+      for (var ni = 0; ni < notes.length; ni++) (function (rec) {
+        var item = document.createElement('div'); item.className = 'ai-lib-item ai-note-item';
+        item.setAttribute('role', 'button');
+        item.title = '点击编辑笔记';
+        var main = document.createElement('span'); main.className = 'ai-item-main';
+        var nm = document.createElement('span'); nm.className = 'ai-item-name'; nm.textContent = rec.name || '未命名笔记';
+        var sub = document.createElement('span'); sub.className = 'ai-item-sub';
+        var snippet = String(rec.text || '').replace(/[#>*`\-\[\]]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+        sub.textContent = snippet || (rec.updatedAt ? new Date(rec.updatedAt).toLocaleDateString() : '');
+        main.appendChild(nm); main.appendChild(sub);
+        main.addEventListener('click', function () { openNoteDialog(rec.id); });
+        var edit = document.createElement('button'); edit.type = 'button'; edit.textContent = '编辑';
+        edit.addEventListener('click', function (e) { e.stopPropagation(); openNoteDialog(rec.id); });
+        var del = document.createElement('button'); del.type = 'button'; del.textContent = '删除';
+        del.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (!del.classList.contains('armed')) {
+            del.classList.add('armed'); del.textContent = '再点确认';
+            setTimeout(function () { if (del.isConnected && del.classList.contains('armed')) { del.classList.remove('armed'); del.textContent = '删除'; } }, 3000);
+            return;
+          }
+          libRecords = libRecords.filter(function (x) { return x && x.id !== rec.id; });
+          idbLibDelete(rec.id);
+          renderAiHomeLists();
+          toast('笔记已删除');
+        });
+        item.appendChild(main); item.appendChild(edit); item.appendChild(del);
+        notesBox.appendChild(item);
+      })(notes[ni]);
+    }
+  }
+
   /* ================= 视图切换 ================= */
   function showHome() {
-    document.title = '主页 · 译文逐句阅读器';
+    try { closeAiPanel(true); } catch (e) {}
+    document.title = '主页 · 逐句阅读器';
     readerEl.classList.add('hidden');
     toolbarEl.classList.add('hidden');
     tocEl.classList.add('hidden');
@@ -3837,6 +7020,7 @@
     if (bub0) bub0.classList.remove('show');
     var pill0 = $('tocScrubPill');
     if (pill0) pill0.classList.remove('show');
+    clearLinkBack();
     updateFocusOverlay();
   }
 
@@ -3871,36 +7055,45 @@
         return;
       }
       var isZip = buf.length > 4 && buf[0] === 0x50 && buf[1] === 0x4B && buf[2] === 0x03 && buf[3] === 0x04;
+
+      function finishBlocks(blocks) {
+        if (!blocks || !blocks.length) {
+          setInputMsg('这个文件里没有读到文字，请检查文件内容。');
+          return;
+        }
+        var clean = sanitizeSrcBlocks(blocks);
+        if (!clean) { setInputMsg('这个文件里没有读到可用文字。'); return; }
+        var probe = buildDocument(clean);
+        if (!probe.zhList.length) {
+          setInputMsg('这个文件里没有识别到可阅读的句子，请检查内容。');
+          return;
+        }
+        createDoc(file.name || snippetName(clean), clean, 0);
+      }
+
+      var isEpub = name.slice(-5) === '.epub' || (isZip && !!findZipEntry(buf, 'META-INF/container.xml'));
+      if (isEpub) {
+        return extractEpubBlocks(buf).then(finishBlocks);
+      }
+      if (name.slice(-5) === '.mobi' || name.slice(-4) === '.prc' || (name.slice(-4) === '.azw' && !isZip)) {
+        return extractMobiBlocks(buf).then(finishBlocks);
+      }
       if (name.slice(-5) === '.docx' || (isZip && name.indexOf('.doc') >= 0)) {
-        return extractDocxBlocks(buf).then(function (blocks) {
-          if (!blocks || !blocks.length) {
-            setInputMsg('这个 Word 文件里没有读到文字，请检查文件内容。');
-            return;
-          }
-          var clean = sanitizeSrcBlocks(blocks);
-          if (!clean) { setInputMsg('这个 Word 文件里没有读到可用文字。'); return; }
-          var probe = buildDocument(clean);
-          if (!probe.zhList.length) {
-            setInputMsg('这个 Word 文件里没有识别到中文句子，请检查内容。');
-            return;
-          }
-          createDoc(file.name || snippetName(clean), clean, 0);
-        });
+        return extractDocxBlocks(buf).then(finishBlocks);
       }
       if (name.slice(-4) === '.doc') {
         setInputMsg('不支持旧版 .doc 格式。请在 Word 中“另存为” .docx 后再上传。');
         return;
       }
       var txt = decodeTextBuffer(buf);
-      var pblocks = parsePlainBlocks(txt);
-      var pclean = sanitizeSrcBlocks(pblocks);
-      if (!pclean) { setInputMsg('文件里没有读到可用文字。'); return; }
-      var pprobe = buildDocument(pclean);
-      if (!pprobe.zhList.length) { setInputMsg('文件里没有识别到中文句子，请检查内容。'); return; }
-      createDoc(file.name || snippetName(pclean), pclean, 0);
+      var isMd = /\.(md|markdown|mdown|mkd)$/.test(name);
+      var pblocks = isMd ? parseMarkdownBlocks(txt) : parsePlainBlocks(txt);
+      finishBlocks(pblocks);
     }).catch(function (e) {
       var reason = e && e.message ? e.message : String(e);
       if (name.slice(-5) === '.docx') setInputMsg('解析 Word 文件失败：' + reason);
+      else if (name.slice(-5) === '.epub') setInputMsg('解析 EPUB 失败：' + reason);
+      else if (name.slice(-5) === '.mobi' || name.slice(-4) === '.prc' || name.slice(-4) === '.azw') setInputMsg('解析 MOBI 失败：' + reason);
       else setInputMsg('读取文件失败：' + reason);
     });
   }
@@ -3908,7 +7101,7 @@
   /* ================= 复制当前句 ================= */
   function copyCurrent() {
     if (state.cur < 0 || !state.zhList.length) return;
-    var text = state.zhList[state.cur].core;
+    var text = cleanCoreText(state.zhList[state.cur].core);
     var done = function (ok) {
       if (ok) { toast('已复制当前句'); return; }
       selectCurrentSentence();
@@ -3990,12 +7183,14 @@
             sig: d.sig, srcBlocks: d.srcBlocks, cur: d.cur,
             annotations: d.annotations, marked: d.marked, total: d.total
           };
-        })
+        }),
+        library: aiExportLibraryData(),
+        aiChats: aiExportChatsData()
       };
       var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       var dt = new Date();
       function p(n) { return n < 10 ? '0' + n : '' + n; }
-      var fname = '译文阅读器备份-' + dt.getFullYear() + p(dt.getMonth() + 1) + p(dt.getDate()) + '-' + p(dt.getHours()) + p(dt.getMinutes()) + '.json';
+      var fname = '逐句阅读器备份-' + dt.getFullYear() + p(dt.getMonth() + 1) + p(dt.getDate()) + '-' + p(dt.getHours()) + p(dt.getMinutes()) + '.json';
       if (window.ReaderAndroid && typeof window.ReaderAndroid.saveFile === 'function') {
         // 安卓 App 内：通过原生接口保存到「下载」目录
         var fr = new FileReader();
@@ -4043,6 +7238,8 @@
           updated++;
         }
       }
+      var libChanged = aiImportLibraryData(raw.library);
+      var chatChanged = aiImportChatsData(raw.aiChats);
       var s = raw.settings;
       if (s && typeof s === 'object') {
         if (typeof s.skin === 'string' && SKINS[s.skin]) state.skin = s.skin;
@@ -4135,7 +7332,7 @@
       idbPut(doc);
       if (state.docId === id) {
         state.docName = newName;
-        document.title = newName + ' · 译文逐句阅读器';
+        document.title = newName + ' · 逐句阅读器';
       }
       refreshLibraryIfVisible();
       toast('已重命名为「' + newName + '」');
@@ -4148,7 +7345,8 @@
     return !bgDialogEl.classList.contains('hidden') || !keysDialogEl.classList.contains('hidden') ||
       !annDialogEl.classList.contains('hidden') || !notesDialogEl.classList.contains('hidden') ||
       !skinDialogEl.classList.contains('hidden') || !renameDialogEl.classList.contains('hidden') ||
-      !backupDialogEl.classList.contains('hidden');
+      !backupDialogEl.classList.contains('hidden') || !aiDialogEl.classList.contains('hidden') ||
+      !noteDialogEl.classList.contains('hidden');
   }
 
   function endCapture() {
@@ -4174,7 +7372,12 @@
     skinDialogEl.classList.add('hidden');
     renameDialogEl.classList.add('hidden');
     backupDialogEl.classList.add('hidden');
+    aiDialogEl.classList.add('hidden');
+    noteDialogEl.classList.add('hidden');
     editingZh = -1;
+    noteEditingId = '';
+    var ndBtn = $('noteDelete');
+    if (ndBtn) { ndBtn.removeAttribute('data-armed'); ndBtn.textContent = '删除笔记'; }
     renamingId = '';
     endCapture();
     try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
@@ -4249,8 +7452,98 @@
     openAnnDialog(state.cur);
   });
   bindButton($('btnNotes'), openNotesDialog);
+  bindButton($('btnAiSettingsHome'), function () { openAiDialog(''); });
+  bindButton($('aiClose'), closeModals);
+  bindButton($('aiCancel'), closeModals);
+  bindButton($('aiSave'), saveAiKeyFromDialog);
+  bindButton($('btnAiKeyClear'), clearAiKeyFromDialog);
+  bindButton($('btnAiKeyShow'), function () {
+    var inp = $('aiKeyInput');
+    var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    $('btnAiKeyShow').textContent = show ? '隐藏' : '显示';
+  });
+  aiDialogEl.addEventListener('click', function (e) { if (e.target === aiDialogEl) closeModals(); });
+  $('aiKeyInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); saveAiKeyFromDialog(); }
+  });
+  bindButton($('noteClose'), closeModals);
+  bindButton($('noteCancel'), closeModals);
+  bindButton($('noteSave'), saveNoteEdit);
+  bindButton($('noteDelete'), deleteEditingNote);
+  noteDialogEl.addEventListener('click', function (e) { if (e.target === noteDialogEl) closeModals(); });
+  bindButton($('aiPanelClose'), function () { closeAiPanel(); });
+  bindButton($('aiModeExplain'), function () { aiSetMode('explain'); });
+  bindButton($('aiModeLang'), function () { aiSetMode('lang'); });
+  bindButton($('aiNewThread'), function () { aiStartNewThread(); });
+  bindButton($('aiHistoryBtn'), function () { aiToggleHistory(); });
+  bindButton($('aiDraftClear'), function () {
+    ai.draft = null;
+    aiRenderDraft();
+  });
+  $('aiDepth').addEventListener('change', function () {
+    ai.depth = this.value;
+    aiUpdateModelHint();
+    if (ai.open) aiRenderDraft();
+  });
+  bindButton($('aiSend'), aiSend);
+  bindButton($('aiStop'), aiStop);
+  bindButton($('aiMic'), aiMicClick);
+  $('aiInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeAiPanel(); return; }
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      aiSend();
+    }
+  });
+  $('aiAnswer').addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t) return;
+    var actEl = t.closest ? t.closest('[data-ai-act]') : null;
+    if (actEl) {
+      var th = ai.currentThread;
+      var mi = parseInt(actEl.getAttribute('data-mi'), 10);
+      var act = actEl.getAttribute('data-ai-act');
+      if (!th || th.messages[mi] == null) return;
+      if (act === 'copy') aiCopyText(th.messages[mi].content || '');
+      else if (act === 'note') aiSaveMessageNote(th, mi);
+      else if (act === 'retry') aiRetryMessage(th, mi);
+      else if (act === 'regen') aiRegenerateMessage(th, mi);
+      return;
+    }
+    var a = t.closest ? t.closest('.ilink') : null;
+    if (!a) return;
+    var href = a.getAttribute('data-href') || '';
+    if (/^(https?:|mailto:)/i.test(href)) {
+      try { window.open(href, '_blank'); } catch (err) {}
+      toast('已打开外部链接');
+    } else toast('链接：' + href);
+  });
+  // 点击 AI 窗口以外的区域自动隐藏窗口（隐藏不清空对话，后台生成继续）
+  (function () {
+    var evName = ('PointerEvent' in window) ? 'pointerdown' : 'mousedown';
+    document.addEventListener(evName, function (e) {
+      if (!ai.open) return;
+      var t = e.target;
+      if (t && t.closest && (t.closest('#aiPanel') || t.closest('#btnAi'))) return;
+      if (aiDialogEl && !aiDialogEl.classList.contains('hidden')) return;
+      if (noteDialogEl && !noteDialogEl.classList.contains('hidden')) return;
+      if (t && t.closest && t.closest('.modal')) return;
+      closeAiPanel();
+    }, true);
+  })();
+  bindButton($('btnImportLib'), function () {
+    var inp = $('libFileInput');
+    inp.value = '';
+    inp.click();
+  });
+  $('libFileInput').addEventListener('change', function () {
+    if (this.files && this.files.length) handleLibFiles(this.files);
+  });
+  bindButton($('btnAi'), function () { toggleAiPanel(); });
   bindButton($('btnBarToggle'), function () { setBarCollapsed(!state.barCollapsed); });
   bindButton($('btnFloatNav'), function () { setFloatNav(!floatNavEnabled()); });
+  bindButton($('linkBackBtn'), goBackFromLink);
   bindButton($('btnRail'), function () { setRail(!(state.rail !== false)); });
   bindFloatNav($('floatPrev'), prev);
   bindFloatNav($('floatNext'), next);
@@ -4319,7 +7612,7 @@
   });
   bindButton($('keysReset'), function () {
     resetKeys();
-    toast('已恢复默认快捷键：↑ / ↓ / 空格 / · / A / H / T / F');
+    toast('已恢复默认快捷键：↑ / ↓ / M / 空格(AI) / V(语音) / · / A / H / T / F');
   });
   for (var ka in KEY_BTN) {
     (function (act, id) {
@@ -4441,6 +7734,14 @@
 
   contentEl.addEventListener('click', function (e) {
     var target = e.target;
+    // 点击正文里的超链接（如 EPUB 注释链接）：跳到目标位置
+    var linkEl = target && target.closest ? target.closest('.ilink') : null;
+    if (linkEl) {
+      var selL = window.getSelection ? window.getSelection() : null;
+      if (selL && !selL.isCollapsed && String(selL).trim().length > 1) return;
+      handleReaderLink(linkEl.getAttribute('data-href'), linkEl.getAttribute('data-target'));
+      return;
+    }
     // 点击批注：在未拖选文字时打开编辑框
     var annEl = target && target.closest ? target.closest('.ann') : null;
     if (annEl) {
@@ -4466,14 +7767,38 @@
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
 
     var key = normalizeKey(e);
+    if (key === 'Escape' && ai.open) {
+      closeAiPanel();
+      return;
+    }
+    if (key === 'Enter' && ai.open) {
+      // 焦点不在文本框时，直接按 Enter 就开始讲解 / 发送（无需先点一下输入框）
+      if (t && t.closest && t.closest('#aiPanel')) return; // 面板内按钮等交给它们自己处理
+      e.preventDefault();
+      if (!e.repeat) aiSend();
+      return;
+    }
+    if (key === state.keys.ai) {
+      e.preventDefault();
+      if (!e.repeat) toggleAiPanel();
+      return;
+    }
+    if (key === state.keys.voice) {
+      e.preventDefault();
+      if (!e.repeat) {
+        if (ai.open) aiMicClick();
+        else toast('请先按 ' + keyShort(state.keys.ai || ' ') + ' 呼出 AI 助手，再按 ' + keyShort(state.keys.voice || 'v') + ' 语音输入');
+      }
+      return;
+    }
     if (key === state.keys.prev) {
       e.preventDefault();
-      if (!e.repeat) prev();
+      prev();
       return;
     }
     if (key === state.keys.next) {
       e.preventDefault();
-      if (!e.repeat) next();
+      next();
       return;
     }
     if (key === state.keys.mark) {
@@ -4546,6 +7871,11 @@
           var act = KEY_ACTIONS[i], k = saved.keys[act];
           if (typeof k === 'string' && isPlausibleKey(k)) state.keys[act] = (k.length === 1 ? k.toLowerCase() : k);
         }
+        if (typeof saved.keys.ai !== 'string') {
+          if (state.keys.mark === ' ') state.keys.mark = DEFAULT_KEYS.mark;
+          state.keys.ai = DEFAULT_KEYS.ai;
+        }
+        if (typeof saved.keys.voice !== 'string') state.keys.voice = DEFAULT_KEYS.voice;
       } else {
         if (typeof saved.prevKey === 'string' && isPlausibleKey(saved.prevKey)) state.keys.prev = saved.prevKey;
         if (typeof saved.nextKey === 'string' && isPlausibleKey(saved.nextKey)) {
@@ -4610,7 +7940,34 @@
       applyFocus(false);
       applyRail();
       updateKeyUI();
+      aiUpdateModelHint();
       renderLibrary();
+      renderAiHomeLists();
+      idbLibGetAll().then(function (recs) {
+        libRecords = [];
+        (recs || []).forEach(function (r) {
+          if (!r || typeof r !== 'object' || typeof r.id !== 'string' || typeof r.text !== 'string') return;
+          if (typeof r.name !== 'string') r.name = '未命名';
+          if (!Array.isArray(r.chunks) || !r.chunks.length) {
+            try { r.chunks = aiBuildChunks(r.text, r.name); } catch (e) { r.chunks = []; }
+          }
+          libRecords.push(r);
+        });
+        renderAiHomeLists();
+      })['catch'](function () { renderAiHomeLists(); });
+      idbAiChatGetAll().then(function (chs) {
+        aiChats = [];
+        (chs || []).forEach(function (th) {
+          if (!th || typeof th !== 'object' || typeof th.id !== 'string' || typeof th.docId !== 'string') return;
+          if (!Array.isArray(th.messages)) th.messages = [];
+          aiChats.push(th);
+        });
+        if (state.docId) {
+          var list = aiThreadsForDoc(state.docId);
+          if (list.length) { ai.currentThread = list[0]; ai.activeThreadId = list[0].id; }
+          aiUpdateHistoryCount();
+        }
+      })['catch'](function () {});
 
       // 每次打开都先进主页（上次读到的进度仍保存在文件库里，点开文件继续）
       showHome();
