@@ -63,7 +63,7 @@
   /* ---------- 输入页 / 文件库 ---------- */
   #inputView{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:6vh 20px 48px}
   .card{
-    width:min(840px,100%);background:var(--panel);border:1px solid var(--border);
+    width:840px;max-width:100%;width:min(840px,100%);background:var(--panel);border:1px solid var(--border);
     border-radius:16px;padding:28px 30px 24px;box-shadow:0 10px 40px rgba(80,60,20,.07);
   }
   .card h1{font-size:22px;margin:0 0 8px;font-weight:650;letter-spacing:.5px}
@@ -246,18 +246,18 @@
   .toc-item.active{background:var(--accent-weak);border-left-color:var(--accent);color:var(--text)}
   @media (min-width:1000px){
     body.toc-open #reader{
-      max-width:min(880px, calc(100vw - 300px));
+      max-width:880px;max-width:calc(100vw - 300px);max-width:min(880px, calc(100vw - 300px));
       margin-left:auto;margin-right:300px;
     }
   }
 
   /* ---------- 对话框 ---------- */
   .modal{
-    position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
+    position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;display:flex;align-items:center;justify-content:center;
     padding:20px;background:rgba(0,0,0,.30);
   }
   .sheet{
-    width:min(460px,100%);max-height:90vh;overflow:auto;
+    width:460px;max-width:100%;width:min(460px,100%);max-height:90vh;overflow:auto;
     background:var(--panel);color:var(--text);border:1px solid var(--border);
     border-radius:14px;padding:18px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.24);
   }
@@ -396,7 +396,7 @@
     #progress{font-size:15px}
     .opt-label,.val{font-size:14px}
     #reader{padding:22px 18px 46vh}
-    #toc{width:min(320px,88vw)}
+    #toc{width:320px;max-width:88vw;width:min(320px,88vw)}
     .toc-item{padding:11px 14px;font-size:15px;min-height:44px}
     #libSearch{font-size:16px;padding:10px 0}
     .doc-open{min-height:52px}
@@ -723,7 +723,7 @@
   /* 正文版宽（左右留白可调） */
   #reader{max-width:var(--pw,1160px);padding-left:28px;padding-right:28px}
   @media (min-width:1000px){
-    body.toc-open #reader{max-width:min(var(--pw,1160px), calc(100vw - 300px));margin-left:auto;margin-right:300px}
+    body.toc-open #reader{max-width:var(--pw,1160px);max-width:calc(100vw - 300px);max-width:min(var(--pw,1160px), calc(100vw - 300px));margin-left:auto;margin-right:300px}
   }
   @media (max-width:760px), (pointer:coarse){
     #reader{padding:22px 16px 46vh}
@@ -1027,7 +1027,7 @@
      改成一个 position:fixed 的合成层来画同样的背景，滚动交给 GPU */
   html,body{background-image:none !important}
   body{background-color:var(--bg)}
-  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-repeat:no-repeat;background-color:var(--bg)}
+  body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;background-repeat:no-repeat;background-color:var(--bg)}
   html[data-skin="guji"] body::before{background-image:radial-gradient(circle at 12% 8%, rgba(190,160,110,.07), transparent 38%), radial-gradient(circle at 88% 96%, rgba(190,160,110,.07), transparent 40%)}
   html[data-skin="moye"] body::before{
     background-image:
@@ -1074,7 +1074,7 @@
   /* ================= 渲染性能 END ================= */
   /* ================= 聚焦模式（当前句居中、其余变暗） ================= */
   /* 遮罩层盖在工具栏/悬浮按钮等之上（只遮不挡，pointer-events:none 仍可点击）；对话框(70)和提示(100)在它之上 */
-  #focusDim{position:fixed;inset:0;z-index:60;pointer-events:none}
+  #focusDim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;pointer-events:none}
   #focusDim .fd{position:fixed;background:var(--focus-dim, rgba(16,14,10,.42));pointer-events:none}
   #fdRing{position:fixed;left:0;width:100%;border-top:1px solid var(--accent);border-bottom:1px solid var(--accent);opacity:.4;pointer-events:none}
 </style>
@@ -1123,7 +1123,7 @@
     <div id="inputMsg" class="msg hidden" role="alert"></div>
     <div id="installHint" class="install-hint hidden"></div>
     <div class="home-foot">
-      <kbd>↑</kbd>/<kbd>↓</kbd> 选句 · <kbd>空格</kbd> 高亮 · <kbd>A</kbd> 批注 · <kbd>H</kbd> 返回主页 · <kbd>T</kbd> 目录 · <kbd>·</kbd> 显隐原文 · <kbd>C</kbd> 复制当前句（可在「快捷键」自定义）<br>
+      <kbd>↑</kbd>/<kbd>↓</kbd> 选句 · <kbd>空格</kbd> 高亮 · <kbd>A</kbd> 批注 · <kbd>H</kbd> 返回主页 · <kbd>T</kbd> 目录 · <kbd>F</kbd> 聚焦 · <kbd>·</kbd> 显隐原文 · <kbd>C</kbd> 复制当前句（可在「快捷键」自定义）<br>
       纯本地运行、不联网：各设备的「我的文件」各自独立保存。
     </div>
   </div>
@@ -1274,6 +1274,10 @@
       <button id="keyTocBtn" class="keybtn" type="button">T</button>
     </div>
     <div class="keyrow">
+      <span>开关聚焦模式</span>
+      <button id="keyFocusBtn" class="keybtn" type="button">F</button>
+    </div>
+    <div class="keyrow">
       <span>返回主页</span>
       <button id="keyHomeBtn" class="keybtn" type="button">H</button>
     </div>
@@ -1415,6 +1419,66 @@
 <script>
 (function () {
   'use strict';
+
+  // 极简 Promise 兜底：给很旧的安卓自带浏览器/内置 WebView（无 Promise）用
+  if (typeof window.Promise !== 'function') {
+    (function () {
+      function P(executor) {
+        var self = this;
+        self._state = 0; self._val = undefined; self._cbs = [];
+        function done(state, val) {
+          if (self._state !== 0) return;
+          self._state = state; self._val = val;
+          setTimeout(function () { for (var i = 0; i < self._cbs.length; i++) self._cbs[i](); }, 0);
+        }
+        function resolve(v) {
+          if (v && typeof v.then === 'function') { try { v.then(resolve, reject); } catch (e) { reject(e); } return; }
+          done(1, v);
+        }
+        function reject(e) { done(2, e); }
+        try { executor(resolve, reject); } catch (e) { reject(e); }
+      }
+      P.prototype.then = function (onF, onR) {
+        var self = this;
+        return new P(function (resolve, reject) {
+          function run() {
+            var cb = self._state === 1 ? onF : onR;
+            if (typeof cb !== 'function') { (self._state === 1 ? resolve : reject)(self._val); return; }
+            try { resolve(cb(self._val)); } catch (e) { reject(e); }
+          }
+          if (self._state === 0) self._cbs.push(run); else setTimeout(run, 0);
+        });
+      };
+      P.prototype['catch'] = function (onR) { return this.then(null, onR); };
+      P.resolve = function (v) { return new P(function (res) { res(v); }); };
+      P.reject = function (e) { return new P(function (res, rej) { rej(e); }); };
+      window.Promise = P;
+    })();
+  }
+
+  // 读文件：新版用 Blob.arrayBuffer()/text()，旧浏览器退回 FileReader
+  function readBlobBuffer(blob) {
+    return new Promise(function (resolve, reject) {
+      try {
+        if (blob && typeof blob.arrayBuffer === 'function') { blob.arrayBuffer().then(resolve, reject); return; }
+        var fr = new FileReader();
+        fr.onload = function () { resolve(fr.result); };
+        fr.onerror = function () { reject(fr.error || new Error('读取文件失败')); };
+        fr.readAsArrayBuffer(blob);
+      } catch (e) { reject(e); }
+    });
+  }
+  function readBlobText(blob) {
+    return new Promise(function (resolve, reject) {
+      try {
+        if (blob && typeof blob.text === 'function') { blob.text().then(resolve, reject); return; }
+        var fr = new FileReader();
+        fr.onload = function () { resolve(String(fr.result || '')); };
+        fr.onerror = function () { reject(fr.error || new Error('读取文件失败')); };
+        fr.readAsText(blob, 'utf-8');
+      } catch (e) { reject(e); }
+    });
+  }
 
   /* ================= 句子解析与文档结构（不依赖 DOM） ================= */
   /*<parser>*/
@@ -1756,41 +1820,62 @@
     return null;
   }
 
-  async function inflateZipEntry(entry) {
-    if (entry.method === 0) return entry.data;
-    if (entry.method !== 8) throw new Error('不支持的压缩方式');
-    if (typeof DecompressionStream === 'undefined') {
-      throw new Error('当前浏览器不支持解压 .docx，请换用新版 Chrome / Edge / Safari');
-    }
-    var stream = new Blob([entry.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-    var ab = await new Response(stream).arrayBuffer();
-    return new Uint8Array(ab);
-  }
-
-  async function extractDocxBlocks(u8) {
-    if (!u8 || u8.length < 22) throw new Error('文件为空或已损坏');
-    var entry = findZipEntry(u8, 'word/document.xml');
-    if (!entry) throw new Error('不是有效的 .docx 文件（缺少 word/document.xml）');
-    var styleLevels = {};
-    var stylesEntry = findZipEntry(u8, 'word/styles.xml');
-    if (stylesEntry) {
+  function inflateZipEntry(entry) {
+    return new Promise(function (resolve, reject) {
       try {
-        styleLevels = parseDocxStyles(new TextDecoder('utf-8').decode(await inflateZipEntry(stylesEntry)));
-      } catch (e) { /* styles.xml 解析失败不影响正文提取 */ }
-    }
-    var xml = new TextDecoder('utf-8').decode(await inflateZipEntry(entry));
-    return parseDocxXml(xml, styleLevels);
+        if (entry.method === 0) { resolve(entry.data); return; }
+        if (entry.method !== 8) { reject(new Error('不支持的压缩方式')); return; }
+        if (typeof DecompressionStream === 'undefined') {
+          reject(new Error('当前浏览器不支持直接解压 .docx，请换用新版浏览器，或把 Word 另存为 .txt 再上传'));
+          return;
+        }
+        var stream = new Blob([entry.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        new Response(stream).arrayBuffer().then(function (ab) { resolve(new Uint8Array(ab)); }, reject);
+      } catch (e) { reject(e); }
+    });
   }
 
-  async function extractDocxText(u8) {
-    var blocks = await extractDocxBlocks(u8);
-    var parts = [];
-    for (var i = 0; i < blocks.length; i++) parts.push(blocks[i].text);
-    return parts.join('\n');
+  function extractDocxBlocks(u8) {
+    return new Promise(function (resolve, reject) {
+      try {
+        if (!u8 || u8.length < 22) { reject(new Error('文件为空或已损坏')); return; }
+        var entry = findZipEntry(u8, 'word/document.xml');
+        if (!entry) { reject(new Error('不是有效的 .docx 文件（缺少 word/document.xml）')); return; }
+        var styleLevels = {};
+        var stylesEntry = findZipEntry(u8, 'word/styles.xml');
+        var pStyles;
+        if (stylesEntry) {
+          pStyles = inflateZipEntry(stylesEntry).then(function (data) {
+            try { styleLevels = parseDocxStyles(new TextDecoder('utf-8').decode(data)); } catch (e) {}
+          }, function () {});
+        } else {
+          pStyles = Promise.resolve();
+        }
+        pStyles.then(function () {
+          return inflateZipEntry(entry);
+        }).then(function (data) {
+          var xml = new TextDecoder('utf-8').decode(data);
+          resolve(parseDocxXml(xml, styleLevels));
+        }, reject);
+      } catch (e) { reject(e); }
+    });
+  }
+
+  function extractDocxText(u8) {
+    return extractDocxBlocks(u8).then(function (blocks) {
+      var parts = [];
+      for (var i = 0; i < blocks.length; i++) parts.push(blocks[i].text);
+      return parts.join('\n');
+    });
   }
 
   function decodeTextBuffer(buf) {
     if (!buf || !buf.length) return '';
+    if (typeof TextDecoder === 'undefined') {
+      var s = '';
+      for (var di = 0; di < buf.length; di++) s += String.fromCharCode(buf[di]);
+      try { return decodeURIComponent(escape(s)); } catch (e) { return s; }
+    }
     if (buf[0] === 0xFF && buf[1] === 0xFE) return new TextDecoder('utf-16le').decode(buf.subarray(2));
     if (buf[0] === 0xFE && buf[1] === 0xFF) return new TextDecoder('utf-16be').decode(buf.subarray(2));
     try {
@@ -1809,10 +1894,10 @@
   var DB_STORE = 'docs';
   var DEFAULT_BG = '#FAF6E6';
   var DEFAULT_ANN_COLOR = '#D23C3C';
-  var DEFAULT_KEYS = { prev: 'ArrowUp', next: 'ArrowDown', mark: ' ', en: '\u00b7', ann: 'a', home: 'h', toc: 't' };
-  var KEY_ACTIONS = ['prev', 'next', 'mark', 'en', 'ann', 'toc', 'home'];
-  var ACTION_LABEL = { prev: '上一句', next: '下一句', mark: '高亮当前句', en: '显示/隐藏原文', ann: '写/编辑批注', toc: '显示/隐藏目录', home: '返回主页' };
-  var KEY_BTN = { prev: 'keyPrevBtn', next: 'keyNextBtn', mark: 'keyMarkBtn', en: 'keyEnBtn', ann: 'keyAnnBtn', toc: 'keyTocBtn', home: 'keyHomeBtn' };
+  var DEFAULT_KEYS = { prev: 'ArrowUp', next: 'ArrowDown', mark: ' ', en: '\u00b7', ann: 'a', home: 'h', toc: 't', focus: 'f' };
+  var KEY_ACTIONS = ['prev', 'next', 'mark', 'en', 'ann', 'toc', 'focus', 'home'];
+  var ACTION_LABEL = { prev: '上一句', next: '下一句', mark: '高亮当前句', en: '显示/隐藏原文', ann: '写/编辑批注', toc: '显示/隐藏目录', focus: '开关聚焦模式', home: '返回主页' };
+  var KEY_BTN = { prev: 'keyPrevBtn', next: 'keyNextBtn', mark: 'keyMarkBtn', en: 'keyEnBtn', ann: 'keyAnnBtn', toc: 'keyTocBtn', focus: 'keyFocusBtn', home: 'keyHomeBtn' };
   var FONT_KEYS = ['song', 'noto', 'kai', 'fangsong', 'hei', 'yuanti'];
   // 字体选项名称 + “真正有区分度”的字体名：用来检测这台设备上到底装了哪些字体
   var FONT_LABELS = { song: '宋体', noto: '思源宋体', kai: '楷体', fangsong: '仿宋', hei: '黑体', yuanti: '圆体' };
@@ -1926,7 +2011,7 @@
     srcBlocks: [], blocks: [], zhList: [], headings: [],
     cur: -1, showEn: true, fontSize: 19, lineHeight: 1.9, font: 'song', skin: DEFAULT_SKIN, bg: '',
     btnStyle: DEFAULT_BTN_STYLE, skinOverrides: {}, pageWidth: 1160,
-    keys: { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, home: DEFAULT_KEYS.home },
+    keys: { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, focus: DEFAULT_KEYS.focus, home: DEFAULT_KEYS.home },
     tocOpen: true, barCollapsed: false, floatNav: null, floatPos: { prev: { x: 2, y: 58 }, next: { x: 98, y: 58 } }, focus: false,
     annotations: {}, marked: {}, zhSpans: [], appliedCur: -1
   };
@@ -2011,7 +2096,8 @@
 
   function rgbToHex(r, g, b) {
     return '#' + [r, g, b].map(function (v) {
-      return clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0');
+      var h = clamp(Math.round(v), 0, 255).toString(16);
+      return h.length < 2 ? '0' + h : h;
     }).join('').toUpperCase();
   }
 
@@ -2318,12 +2404,13 @@
       $('keyEnBtn').textContent = keyLabel(k.en);
       if ($('keyAnnBtn')) $('keyAnnBtn').textContent = keyLabel(k.ann);
       if ($('keyTocBtn')) $('keyTocBtn').textContent = keyLabel(k.toc);
+      if ($('keyFocusBtn')) $('keyFocusBtn').textContent = keyLabel(k.focus);
       if ($('keyHomeBtn')) $('keyHomeBtn').textContent = keyLabel(k.home);
     }
   }
 
   function resetKeys() {
-    state.keys = { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, home: DEFAULT_KEYS.home };
+    state.keys = { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, focus: DEFAULT_KEYS.focus, home: DEFAULT_KEYS.home };
     updateKeyUI();
     touchSettings();
   }
@@ -2870,12 +2957,12 @@
     docSaveTimer = setTimeout(function () { docSaveTimer = null; persistCurrentDocNow(); }, 350);
   }
 
-  async function persistCurrentDocNow() {
+  function persistCurrentDocNow() {
     if (docSaveTimer) { clearTimeout(docSaveTimer); docSaveTimer = null; }
-    if (!state.docId || !state.docDirty) return;
+    if (!state.docId || !state.docDirty) return Promise.resolve();
     var doc = findDoc(state.docId);
     state.docDirty = false;
-    if (!doc) return;
+    if (!doc) return Promise.resolve();
     var sig = docSig(state.srcBlocks);
     doc.srcBlocks = state.srcBlocks;
     doc.sig = sig;
@@ -2885,8 +2972,7 @@
     doc.total = state.zhList.length;
     doc.updatedAt = Date.now();
     state.docUpdatedAt = doc.updatedAt;
-    await idbPut(doc);
-    refreshLibraryIfVisible();
+    return idbPut(doc).then(function () { refreshLibraryIfVisible(); });
   }
 
   function markCurrentDocDirty(kind) {
@@ -3553,32 +3639,32 @@
     return buf.length > 8 && buf[0] === 0xD0 && buf[1] === 0xCF && buf[2] === 0x11 && buf[3] === 0xE0;
   }
 
-  async function handleFile(file) {
+  function handleFile(file) {
     if (!file) return;
     setInputMsg('');
     var name = (file.name || '').toLowerCase();
-    try {
-      var buf = new Uint8Array(await file.arrayBuffer());
+    readBlobBuffer(file).then(function (ab) {
+      var buf = new Uint8Array(ab);
       if (isOleCompound(buf)) {
         setInputMsg('无法解析这个文件：它可能是旧版 .doc 或已加密的 Word 文档。请在 Word 中“另存为”未加密的 .docx 后再打开。');
         return;
       }
       var isZip = buf.length > 4 && buf[0] === 0x50 && buf[1] === 0x4B && buf[2] === 0x03 && buf[3] === 0x04;
       if (name.slice(-5) === '.docx' || (isZip && name.indexOf('.doc') >= 0)) {
-        var blocks = await extractDocxBlocks(buf);
-        if (!blocks || !blocks.length) {
-          setInputMsg('这个 Word 文件里没有读到文字，请检查文件内容。');
-          return;
-        }
-        var clean = sanitizeSrcBlocks(blocks);
-        if (!clean) { setInputMsg('这个 Word 文件里没有读到可用文字。'); return; }
-        var probe = buildDocument(clean);
-        if (!probe.zhList.length) {
-          setInputMsg('这个 Word 文件里没有识别到中文句子，请检查内容。');
-          return;
-        }
-        createDoc(file.name || snippetName(clean), clean, 0);
-        return;
+        return extractDocxBlocks(buf).then(function (blocks) {
+          if (!blocks || !blocks.length) {
+            setInputMsg('这个 Word 文件里没有读到文字，请检查文件内容。');
+            return;
+          }
+          var clean = sanitizeSrcBlocks(blocks);
+          if (!clean) { setInputMsg('这个 Word 文件里没有读到可用文字。'); return; }
+          var probe = buildDocument(clean);
+          if (!probe.zhList.length) {
+            setInputMsg('这个 Word 文件里没有识别到中文句子，请检查内容。');
+            return;
+          }
+          createDoc(file.name || snippetName(clean), clean, 0);
+        });
       }
       if (name.slice(-4) === '.doc') {
         setInputMsg('不支持旧版 .doc 格式。请在 Word 中“另存为” .docx 后再上传。');
@@ -3591,11 +3677,11 @@
       var pprobe = buildDocument(pclean);
       if (!pprobe.zhList.length) { setInputMsg('文件里没有识别到中文句子，请检查内容。'); return; }
       createDoc(file.name || snippetName(pclean), pclean, 0);
-    } catch (e) {
+    }).catch(function (e) {
       var reason = e && e.message ? e.message : String(e);
       if (name.slice(-5) === '.docx') setInputMsg('解析 Word 文件失败：' + reason);
       else setInputMsg('读取文件失败：' + reason);
-    }
+    });
   }
 
   /* ================= 复制当前句 ================= */
@@ -3661,7 +3747,7 @@
       btnStyle: state.btnStyle, pageWidth: state.pageWidth,
       font: state.font, fontSize: state.fontSize, lineHeight: state.lineHeight,
       showEn: state.showEn,
-      keys: { prev: state.keys.prev, next: state.keys.next, mark: state.keys.mark, en: state.keys.en, ann: state.keys.ann, toc: state.keys.toc, home: state.keys.home },
+      keys: { prev: state.keys.prev, next: state.keys.next, mark: state.keys.mark, en: state.keys.en, ann: state.keys.ann, toc: state.keys.toc, focus: state.keys.focus, home: state.keys.home },
       tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatPos: state.floatPos, focus: state.focus
     };
   }
@@ -3672,9 +3758,8 @@
     backupDialogEl.classList.remove('hidden');
   }
 
-  async function exportLiteBackup() {
-    try {
-      await persistCurrentDocNow();
+  function exportLiteBackup() {
+    return Promise.resolve(persistCurrentDocNow()).then(function () {
       var data = {
         app: 'sentence-reader-lite', v: 1, exportedAt: new Date().toISOString(),
         settings: collectLiteSettings(),
@@ -3695,19 +3780,18 @@
       a.download = fname;
       document.body.appendChild(a);
       a.click();
-      setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 1500);
+      setTimeout(function () { try { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {} }, 1500);
       setBackupMsg('已导出备份：' + fname + '（共 ' + state.allDocs.length + ' 个文件）');
       toast('已导出备份文件');
-    } catch (e) {
+    })['catch'](function (e) {
       setBackupMsg('导出失败：' + (e && e.message ? e.message : String(e)));
-    }
+    });
   }
 
-  async function importLiteBackup(file) {
+  function importLiteBackup(file) {
     if (!file) return;
     setBackupMsg('');
-    try {
-      var text = await file.text();
+    readBlobText(file).then(function (text) {
       var raw = JSON.parse(text);
       if (!raw || typeof raw !== 'object' || !Array.isArray(raw.docs)) throw new Error('文件内容不是本阅读器的备份');
       var added = 0, updated = 0;
@@ -3783,9 +3867,9 @@
       refreshLibraryIfVisible();
       setBackupMsg('导入完成：新增 ' + added + ' 个文件' + (updated ? '，更新 ' + updated + ' 个文件' : '') + '，设置已恢复。');
       toast('已导入备份');
-    } catch (e) {
+    })['catch'](function (e) {
       setBackupMsg('导入失败：' + (e && e.message ? e.message : String(e)));
-    }
+    });
   }
 
   /* ================= 重命名文件 ================= */
@@ -3997,7 +4081,7 @@
   });
   bindButton($('keysReset'), function () {
     resetKeys();
-    toast('已恢复默认快捷键：↑ / ↓ / 空格 / · / A / H / T');
+    toast('已恢复默认快捷键：↑ / ↓ / 空格 / · / A / H / T / F');
   });
   for (var ka in KEY_BTN) {
     (function (act, id) {
@@ -4185,6 +4269,11 @@
       }
       return;
     }
+    if (key === state.keys.focus) {
+      e.preventDefault();
+      if (!e.repeat) setFocus(!state.focus);
+      return;
+    }
     if (key === 'c') {
       if (!e.repeat) copyCurrent();
     }
@@ -4201,7 +4290,7 @@
   });
 
   /* ================= 旧版单文档存档迁移 ================= */
-  async function migrateLegacy(hasNewSettings) {
+  function migrateLegacy(hasNewSettings) {
     var raw = null;
     try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
     if (!raw) return;
@@ -4251,8 +4340,8 @@
           marked: mk, total: model.zhList.length
         };
         state.allDocs.push(doc);
-        await idbPut(doc);
         state.activeId = doc.id;
+        idbPut(doc);
       }
     }
     saveLocalSettings();
@@ -4260,36 +4349,33 @@
   }
 
   /* ================= 启动 ================= */
-  async function boot() {
+  function boot() {
     var hasLocalSettings = loadLocalSettings();
+    return idbGetAll()['catch'](function () { return []; }).then(function (rawDocs) {
+      state.allDocs = [];
+      (rawDocs || []).forEach(function (r) {
+        var d = sanitizeDocRecord(r);
+        if (d) state.allDocs.push(d);
+      });
+      migrateLegacy(hasLocalSettings);
 
-    var rawDocs = [];
-    try { rawDocs = await idbGetAll(); } catch (e) { rawDocs = []; }
-    state.allDocs = [];
-    (rawDocs || []).forEach(function (r) {
-      var d = sanitizeDocRecord(r);
-      if (d) state.allDocs.push(d);
+      detectFonts();
+      updateFontOptionsUI();
+      state.font = resolveFont(state.font);
+
+      applyTheme();
+      renderSkinDialog();
+      syncBgUI(true);
+      $('btnEn').setAttribute('aria-pressed', String(state.showEn));
+      applyAppearance();
+      applyFloatNav();
+      applyFocus(false);
+      updateKeyUI();
+      renderLibrary();
+
+      // 每次打开都先进主页（上次读到的进度仍保存在文件库里，点开文件继续）
+      showHome();
     });
-
-    await migrateLegacy(hasLocalSettings);
-
-    detectFonts();
-    updateFontOptionsUI();
-    state.font = resolveFont(state.font);
-
-    applyTheme();
-    renderSkinDialog();
-    syncBgUI(true);
-    $('btnEn').setAttribute('aria-pressed', String(state.showEn));
-    applyAppearance();
-    applyFloatNav();
-    applyFocus(false);
-    updateKeyUI();
-    renderLibrary();
-
-    // 每次打开都先进主页（上次读到的进度仍保存在文件库里，点开文件继续）
-    showHome();
-
   }
 
   // iPhone / iPad：Safari 里提示“添加到主屏幕”（像 App 一样全屏运行，数据更稳定）
