@@ -1077,6 +1077,25 @@
   #focusDim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;pointer-events:none}
   #focusDim .fd{position:fixed;background:var(--focus-dim, rgba(16,14,10,.42));pointer-events:none}
   #fdRing{position:fixed;left:0;width:100%;border-top:1px solid var(--accent);border-bottom:1px solid var(--accent);opacity:.4;pointer-events:none}
+  /* ================= 阅读页「快速定位」滑轨（屏幕右边缘，无需打开目录） ================= */
+  #tocRail{display:none;position:fixed;right:0;top:var(--barH, 0px);bottom:0;width:28px;z-index:13;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+  #tocRail::before{content:"";position:absolute;right:13px;top:8px;bottom:8px;width:1px;background:var(--border)}
+  #tocRailTicks{position:absolute;top:8px;right:0;bottom:8px;left:0}
+  .tr-tick{position:absolute;right:9px;height:2px;border-radius:1px;background:var(--en);opacity:.32;transform:translateY(-50%)}
+  .tr-tick.lv1{background:var(--accent);opacity:.55}
+  #tocRailThumb{position:absolute;right:5px;width:18px;height:26px;border-radius:9px;background:var(--panel);border:1px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.16);transform:translateY(-50%);z-index:2}
+  #tocRailThumb::before{content:"";position:absolute;left:4px;right:4px;top:10px;height:1px;background:var(--accent);box-shadow:0 3px 0 var(--accent);opacity:.8}
+  #tocRail.dragging #tocRailThumb{box-shadow:0 2px 8px rgba(0,0,0,.28)}
+  #tocScrubBubble{position:fixed;right:36px;top:50%;width:196px;max-width:calc(100vw - 90px);background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px 4px;z-index:30;opacity:0;pointer-events:none;transition:opacity .15s ease}
+  #tocScrubBubble.show{opacity:1}
+  #tocScrubBubble .sb-item{display:block;padding:6px 10px;border-radius:6px;font-size:12.5px;line-height:1.4;color:var(--en);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tocScrubBubble .sb-item.cur{color:var(--text);font-weight:700;background:var(--accent-weak)}
+  #tocScrubPill{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:6px 14px;box-shadow:0 4px 14px rgba(0,0,0,.14);font-size:12px;color:var(--text);letter-spacing:.04em;white-space:nowrap;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s ease;font-variant-numeric:tabular-nums}
+  #tocScrubPill.show{opacity:1}
+  #tocScrubPill .tsp-label{color:var(--accent);font-weight:600}
+  @media (max-width:760px), (pointer:coarse){
+    #tocScrubBubble{width:170px}
+  }
 </style>
 </head>
 <body>
@@ -1186,6 +1205,7 @@
         <button id="btnBg" class="mini" title="自由调整背景颜色（输入 RGB）">背景</button>
         <button id="btnKeys" class="mini" title="自定义快捷键">快捷键</button>
         <button id="btnFloatNav" class="mini" aria-pressed="false" title="开启/关闭悬浮翻页按钮（开启后可直接拖动圆钮调整位置）">悬浮翻页</button>
+        <button id="btnRail" class="mini" aria-pressed="true" title="开启/关闭右侧快速定位条">定位条</button>
       </div>
     </div>
   </div>
@@ -1206,6 +1226,14 @@
   </div>
   <nav id="tocList"></nav>
 </aside>
+
+<!-- 快速定位滑轨：固定在屏幕右边缘，阅读时始终可用（无需打开目录），上下拖动直接定位 -->
+<div id="tocRail" title="上下拖动快速定位">
+  <div id="tocRailTicks"></div>
+  <div id="tocRailThumb"></div>
+</div>
+<div id="tocScrubBubble" aria-hidden="true"></div>
+<div id="tocScrubPill" aria-hidden="true"><span id="tocScrubPillNum">0 / 0</span><span class="tsp-label">目录</span></div>
 
 <!-- 背景颜色对话框 -->
 <div id="bgDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bgTitle">
@@ -2012,7 +2040,7 @@
     cur: -1, showEn: true, fontSize: 19, lineHeight: 1.9, font: 'song', skin: DEFAULT_SKIN, bg: '',
     btnStyle: DEFAULT_BTN_STYLE, skinOverrides: {}, pageWidth: 1160,
     keys: { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, focus: DEFAULT_KEYS.focus, home: DEFAULT_KEYS.home },
-    tocOpen: true, barCollapsed: false, floatNav: null, floatPos: { prev: { x: 2, y: 58 }, next: { x: 98, y: 58 } }, focus: false,
+    tocOpen: true, barCollapsed: false, floatNav: null, floatPos: { prev: { x: 2, y: 58 }, next: { x: 98, y: 58 } }, focus: false, rail: true,
     annotations: {}, marked: {}, zhSpans: [], appliedCur: -1
   };
   var capturing = null;
@@ -2446,7 +2474,7 @@
         skin: state.skin, bg: state.bg, skinOverrides: state.skinOverrides,
         btnStyle: state.btnStyle, pageWidth: state.pageWidth,
         font: state.font, fontSize: state.fontSize, lineHeight: state.lineHeight,
-        showEn: state.showEn, keys: state.keys, tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatPos: state.floatPos, focus: state.focus,
+        showEn: state.showEn, keys: state.keys, tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatPos: state.floatPos, focus: state.focus, rail: state.rail,
         activeId: state.activeId, updatedAt: state.settingsUpdatedAt
       }));
     } catch (e) {}
@@ -2495,6 +2523,7 @@
     if (typeof s.floatNav === 'boolean') state.floatNav = s.floatNav;
     state.floatPos = sanitizeFloatPos(s.floatPos);
     if (typeof s.focus === 'boolean') state.focus = s.focus;
+    if (typeof s.rail === 'boolean') state.rail = s.rail;
     if (typeof s.activeId === 'string') state.activeId = s.activeId;
     if (typeof s.updatedAt === 'number') state.settingsUpdatedAt = s.updatedAt;
     dedupeKeys();
@@ -3263,6 +3292,7 @@
       })(i);
     }
     updateTocActive();
+    renderTocRail();
   }
 
   function jumpToHeading(idx) {
@@ -3298,6 +3328,158 @@
     }
   }
 
+  /* ================= 目录快速定位滑轨 ================= */
+  var scrubDragging = false;
+  var scrubHideTimer = null;
+
+  function renderTocRail() {
+    var ticks = $('tocRailTicks');
+    if (!ticks) return;
+    ticks.innerHTML = '';
+    var hs = state.headings || [];
+    var total = state.zhList.length || 1;
+    for (var i = 0; i < hs.length; i++) {
+      var h = hs[i];
+      if (typeof h.zhStart !== 'number' || h.zhStart < 0) continue;
+      var frac = (h.zhStart + 0.5) / total;
+      if (frac < 0) frac = 0;
+      if (frac > 1) frac = 1;
+      var d = document.createElement('i');
+      var lv = Math.min(h.level || 1, 6);
+      d.className = 'tr-tick' + (lv <= 1 ? ' lv1' : '');
+      d.style.top = (frac * 100).toFixed(2) + '%';
+      d.style.width = (lv <= 1 ? 13 : (lv <= 2 ? 9 : 5)) + 'px';
+      ticks.appendChild(d);
+    }
+    updateTocScrubUI();
+  }
+
+  function tocHeadingIdxAt(pos) {
+    var zl = state.zhList;
+    if (!zl.length) return -1;
+    var i = clamp(pos, 0, zl.length - 1);
+    var hi = zl[i].headingIdx;
+    if (typeof hi === 'number' && hi >= 0) return hi;
+    return (state.headings && state.headings.length) ? 0 : -1;
+  }
+
+  function updateTocScrubUI() {
+    var thumb = $('tocRailThumb');
+    if (!thumb) return;
+    var total = state.zhList.length || 1;
+    var cur = state.cur >= 0 ? state.cur : 0;
+    var frac = total ? (cur + 0.5) / total : 0;
+    if (frac < 0) frac = 0;
+    if (frac > 1) frac = 1;
+    thumb.style.top = (frac * 100).toFixed(2) + '%';
+    var pillNum = $('tocScrubPillNum');
+    if (pillNum) pillNum.textContent = (state.cur >= 0 ? state.cur + 1 : 0) + ' / ' + total;
+    if (scrubDragging) renderScrubBubble();
+  }
+
+  function renderScrubBubble() {
+    var bub = $('tocScrubBubble');
+    var rail = $('tocRail');
+    if (!bub || !rail) return;
+    var hs = state.headings || [];
+    var total = state.zhList.length || 1;
+    if (!hs.length) {
+      var curS = state.cur >= 0 ? state.cur + 1 : 0;
+      bub.innerHTML = '<span class="sb-item cur">第 ' + curS + ' / ' + total + ' 句</span>';
+    } else {
+      var hIdx = tocHeadingIdxAt(state.cur);
+      var start = Math.max(0, hIdx - 2);
+      var end = Math.min(hs.length - 1, hIdx + 2);
+      if (end - start < 4) {
+        if (start === 0) end = Math.min(hs.length - 1, start + 4);
+        else start = Math.max(0, end - 4);
+      }
+      var html = '';
+      for (var j = start; j <= end; j++) {
+        var t = String(hs[j].text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        html += '<span class="sb-item' + (j === hIdx ? ' cur' : '') + '">' + t + '</span>';
+      }
+      bub.innerHTML = html;
+    }
+    // 气泡跟随滑块在屏幕上的垂直位置，限制在视口内
+    var railRect = rail.getBoundingClientRect();
+    var frac = (clamp(state.cur < 0 ? 0 : state.cur, 0, total - 1) + 0.5) / total;
+    var y = railRect.top + 8 + frac * Math.max(1, railRect.height - 16);
+    var bh = bub.offsetHeight || 150;
+    var vh = window.innerHeight || 700;
+    var minY = 70 + bh / 2;
+    var maxY = Math.max(minY, vh - 80 - bh / 2);
+    var cy = Math.max(minY, Math.min(maxY, y));
+    bub.style.top = cy + 'px';
+    bub.style.transform = 'translateY(-50%)';
+    bub.classList.add('show');
+  }
+
+  function scrubSetFromY(clientY) {
+    var rail = $('tocRail');
+    if (!rail) return;
+    var r = rail.getBoundingClientRect();
+    var pad = 10;
+    var top = r.top + pad;
+    var h = Math.max(1, r.height - pad * 2);
+    var frac = (clientY - top) / h;
+    if (frac < 0) frac = 0;
+    if (frac > 1) frac = 1;
+    var total = state.zhList.length;
+    if (!total) return;
+    var idx = Math.round(frac * (total - 1));
+    if (idx === state.cur) { updateTocScrubUI(); return; }
+    goTo(idx, { scroll: true });
+  }
+
+  function setupTocScrub() {
+    var rail = $('tocRail');
+    if (!rail) return;
+    var activeId = null;
+    function showUI() {
+      if (scrubHideTimer) { clearTimeout(scrubHideTimer); scrubHideTimer = null; }
+      var pill = $('tocScrubPill');
+      if (pill) pill.classList.add('show');
+      renderScrubBubble();
+    }
+    function hideBubbleKeepPill() {
+      var bub = $('tocScrubBubble');
+      if (bub) bub.classList.remove('show');
+      if (scrubHideTimer) clearTimeout(scrubHideTimer);
+      scrubHideTimer = setTimeout(function () {
+        scrubHideTimer = null;
+        var pill = $('tocScrubPill');
+        if (pill) pill.classList.remove('show');
+      }, 900);
+    }
+    rail.addEventListener('pointerdown', function (e) {
+      if (e.button && e.button !== 0) return;
+      e.preventDefault();
+      activeId = e.pointerId;
+      scrubDragging = true;
+      try { rail.setPointerCapture(e.pointerId); } catch (err) {}
+      rail.classList.add('dragging');
+      showUI();
+      scrubSetFromY(e.clientY);
+      showUI();
+    });
+    rail.addEventListener('pointermove', function (e) {
+      if (!scrubDragging || e.pointerId !== activeId) return;
+      e.preventDefault();
+      scrubSetFromY(e.clientY);
+    });
+    function end(e) {
+      if (!scrubDragging || (e && e.pointerId !== activeId)) return;
+      scrubDragging = false;
+      activeId = null;
+      rail.classList.remove('dragging');
+      hideBubbleKeepPill();
+    }
+    rail.addEventListener('pointerup', end);
+    rail.addEventListener('pointercancel', end);
+    rail.addEventListener('lostpointercapture', function (e) { if (scrubDragging) end(e); });
+  }
+
   function updateTocActive() {
     var cur = state.cur;
     var hIdx = cur >= 0 && state.zhList[cur] ? state.zhList[cur].headingIdx : -1;
@@ -3316,6 +3498,7 @@
     if (activeEl && state.tocOpen && !tocEl.classList.contains('hidden')) {
       try { activeEl.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     }
+    updateTocScrubUI();
   }
 
   function setTocOpen(open, persist, opts) {
@@ -3553,6 +3736,36 @@
     toast(state.focus ? '已开启聚焦模式：当前句居中，其余变暗' : '已关闭聚焦模式');
   }
 
+  /* ================= 右侧快速定位条：开关 ================= */
+  function applyRail() {
+    state.rail = state.rail !== false;
+    var b = $('btnRail');
+    if (b) {
+      b.setAttribute('aria-pressed', String(state.rail));
+      b.title = (state.rail ? '关闭' : '开启') + '右侧快速定位条';
+    }
+    var rail = $('tocRail');
+    var bub = $('tocScrubBubble');
+    var pill = $('tocScrubPill');
+    if (!state.rail) {
+      if (rail) rail.style.display = 'none';
+      if (bub) bub.classList.remove('show');
+      if (pill) pill.classList.remove('show');
+      return;
+    }
+    if (rail && !readerEl.classList.contains('hidden')) {
+      rail.style.display = 'block';
+      updateTocScrubUI();
+    }
+  }
+
+  function setRail(on) {
+    state.rail = !!on;
+    applyRail();
+    touchSettings();
+    toast(state.rail ? '已开启右侧定位条' : '已关闭右侧定位条');
+  }
+
   var focusScrollRaf = null;
   window.addEventListener('scroll', function () {
     if (!state.focus) return;
@@ -3618,6 +3831,12 @@
     renderLibrary();
     updateBarHeight();
     window.scrollTo(0, 0);
+    var rail0 = $('tocRail');
+    if (rail0) rail0.style.display = 'none';
+    var bub0 = $('tocScrubBubble');
+    if (bub0) bub0.classList.remove('show');
+    var pill0 = $('tocScrubPill');
+    if (pill0) pill0.classList.remove('show');
     updateFocusOverlay();
   }
 
@@ -3632,6 +3851,8 @@
     toolbarEl.classList.remove('hidden');
     readerEl.classList.remove('hidden');
     updateBarHeight();
+    applyRail();
+    updateTocScrubUI();
   }
 
   /* ================= 文件读取（docx / txt / md） ================= */
@@ -3748,7 +3969,7 @@
       font: state.font, fontSize: state.fontSize, lineHeight: state.lineHeight,
       showEn: state.showEn,
       keys: { prev: state.keys.prev, next: state.keys.next, mark: state.keys.mark, en: state.keys.en, ann: state.keys.ann, toc: state.keys.toc, focus: state.keys.focus, home: state.keys.home },
-      tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatPos: state.floatPos, focus: state.focus
+      tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatPos: state.floatPos, focus: state.focus, rail: state.rail
     };
   }
 
@@ -3862,6 +4083,7 @@
         if (typeof s.floatNav === 'boolean') state.floatNav = s.floatNav;
         if (s.floatPos && typeof s.floatPos === 'object') state.floatPos = sanitizeFloatPos(s.floatPos);
         if (typeof s.focus === 'boolean') state.focus = s.focus;
+        if (typeof s.rail === 'boolean') state.rail = s.rail;
       }
       state.font = resolveFont(state.font);
       applyTheme();
@@ -3870,6 +4092,7 @@
       setShowEn(state.showEn, false);
       applyFloatNav();
       applyFocus(false);
+      applyRail();
       renderSkinDialog();
       syncBgUI(true);
       saveLocalSettings();
@@ -4028,6 +4251,7 @@
   bindButton($('btnNotes'), openNotesDialog);
   bindButton($('btnBarToggle'), function () { setBarCollapsed(!state.barCollapsed); });
   bindButton($('btnFloatNav'), function () { setFloatNav(!floatNavEnabled()); });
+  bindButton($('btnRail'), function () { setRail(!(state.rail !== false)); });
   bindFloatNav($('floatPrev'), prev);
   bindFloatNav($('floatNext'), next);
   bindButton($('btnFontDown'), function () { setFontSize(state.fontSize - 1); });
@@ -4035,6 +4259,7 @@
   bindButton($('btnLhDown'), function () { setLineHeight(state.lineHeight - 0.1); });
   bindButton($('btnLhUp'), function () { setLineHeight(state.lineHeight + 0.1); });
   bindButton($('btnToc'), function () { setTocOpen(!state.tocOpen); });
+  setupTocScrub();
   bindButton($('btnTocClose'), function () { setTocOpen(false); });
   bindButton($('btnEdit'), goHome);
   bindButton($('btnPwDown'), function () { setPageWidth(state.pageWidth - 60); });
@@ -4383,6 +4608,7 @@
       applyAppearance();
       applyFloatNav();
       applyFocus(false);
+      applyRail();
       updateKeyUI();
       renderLibrary();
 
