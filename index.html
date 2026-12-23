@@ -1371,6 +1371,42 @@
     .sheet-head .mini{width:40px !important;height:40px !important;min-height:40px !important;font-size:20px !important}
     #aiPanel .ai-close{width:38px !important;height:38px !important;font-size:20px !important;padding:0 !important}
   }
+
+  /* ================= 导航面板（目录 / 书签 / 搜索） ================= */
+  #toc .nav-head{justify-content:flex-start;gap:8px;position:relative;letter-spacing:0;padding:8px 8px 8px 12px}
+  #toc .nav-head .nav-title{font-size:12.5px;letter-spacing:.2em;color:var(--en);flex:0 0 auto}
+  #toc .nav-head .mini{position:static;transform:none;font-size:15px;line-height:1;margin-left:auto;flex:0 0 auto}
+  .nav-tabs{display:flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--border);border-radius:8px;background:var(--bg);margin:0 auto;flex:0 1 auto}
+  .nav-tab{border:0 !important;background:transparent !important;box-shadow:none !important;padding:3px 12px !important;min-height:0 !important;font-size:12.5px !important;line-height:1.5 !important;letter-spacing:.06em;color:var(--en) !important;border-radius:6px !important;transform:none !important}
+  .nav-tab:hover{color:var(--text) !important;background:transparent !important}
+  .nav-tab.active{background:var(--panel) !important;color:var(--text) !important;box-shadow:0 1px 3px rgba(0,0,0,.12) !important}
+  .nav-pane{flex:1 1 auto;overflow-y:auto;display:flex;flex-direction:column;min-height:0}
+  .nav-pane.hidden{display:none !important}
+  #tocList.hidden{display:none !important}
+  .nav-list{flex:1 1 auto;overflow-y:auto;padding:0 0 24px}
+  .nav-empty{padding:20px 16px;font-size:12.5px;line-height:1.85;color:var(--en);text-align:center;letter-spacing:.02em}
+  .bm-row{display:flex;align-items:stretch;border-bottom:1px dashed var(--border)}
+  .bm-row.active{background:var(--accent-weak);box-shadow:inset 2px 0 0 var(--accent)}
+  .bm-open{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;border:0 !important;background:transparent !important;box-shadow:none !important;padding:8px 6px 8px 14px !important;min-height:0 !important;border-radius:0 !important;transform:none !important}
+  .bm-open:hover{background:var(--hover) !important}
+  .bm-text{font-size:13px;line-height:1.55;color:var(--text);letter-spacing:.02em;word-break:break-word;white-space:normal}
+  .bm-meta{font-size:10.5px;color:var(--en);letter-spacing:.03em}
+  .bm-del{flex:0 0 auto;border:0 !important;background:transparent !important;box-shadow:none !important;padding:0 10px !important;min-height:0 !important;font-size:12px !important;color:var(--en) !important;border-radius:0 !important;transform:none !important}
+  .bm-del:hover{color:var(--accent) !important;background:transparent !important}
+  .nav-search-bar{display:flex;align-items:center;gap:6px;padding:10px 10px 6px;flex:0 0 auto}
+  #searchInput{flex:1 1 auto;min-width:0;font-family:var(--ui-font);font-size:13.5px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text)}
+  #searchInput:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-weak)}
+  #searchClear{flex:0 0 auto;font-size:13px;min-height:0 !important;padding:4px 8px !important}
+  .nav-search-count{flex:0 0 auto;padding:2px 14px 6px;font-size:11.5px;color:var(--en);letter-spacing:.02em;line-height:1.6}
+  .search-hit mark{background:var(--hl);color:var(--hl-text);border-radius:2px;padding:0 1px}
+  .seg.zh.bookmarked::before{content:"▸";color:var(--accent);font-weight:700;margin-right:.15em;-webkit-user-select:none;user-select:none}
+  @media (max-width:760px){
+    #toc .nav-head{padding:8px 6px 8px 10px}
+    .nav-tab{padding:5px 12px !important;font-size:13.5px !important}
+    .bm-open{padding:10px 6px 10px 14px !important}
+    .bm-text{font-size:14px}
+    .bm-del{font-size:13px !important}
+  }
 </style>
 </head>
 <body>
@@ -1440,7 +1476,7 @@
             <li>在「我的文件」点「上传文件」选择一个或多个文件，或点「上传文件夹」递归导入整个文件夹。支持 <code>.txt / .md / .markdown / .docx / .epub / .mobi</code>（旧版 .doc 请在 Word 里另存为 .docx）。</li>
             <li>上传后的文件会出现在「我的文件」，点开即可逐句阅读；所有文件同时自动作为 AI 讲解的参考（只读原文正文，不包含你的批注和高亮）。</li>
             <li>阅读时点击某句选中它，或用 <kbd>↑</kbd>/<kbd>↓</kbd> 切句；按 <kbd>空格</kbd> 呼出 AI 助手，再按 <kbd>Enter</kbd> 讲解，或先在输入框写问题/要求再发送。</li>
-            <li>按 <kbd>M</kbd> 高亮、<kbd>A</kbd> 批注、<kbd>T</kbd> 目录、<kbd>F</kbd> 聚焦、<kbd>H</kbd> 返回主页、<kbd>B</kbd> 打开左侧文件列表、<kbd>Tab</kbd> 收起/展开顶栏、<kbd>F11</kbd> 全屏。</li>
+            <li>按 <kbd>M</kbd> 高亮、<kbd>K</kbd> 书签、<kbd>A</kbd> 批注、<kbd>T</kbd> 导航（目录 / 书签 / 搜索）、<kbd>F</kbd> 聚焦、<kbd>H</kbd> 返回主页、<kbd>B</kbd> 打开左侧文件列表、<kbd>Tab</kbd> 收起/展开顶栏、<kbd>F11</kbd> 全屏；<kbd>Ctrl</kbd>+<kbd>F</kbd>（macOS 为 <kbd>⌘</kbd>+<kbd>F</kbd>）搜索本书。</li>
           </ol>
           <h3>二、AI 助手与获取 API Key</h3>
           <ol>
@@ -1454,7 +1490,9 @@
           </ol>
           <h3>三、阅读、编辑与文件</h3>
           <ul>
-            <li>顶栏收起后仍有：文件 (B) · 展开 (Tab) · 目录 (T) · AI (空格) · 进度 · 聚焦 (F) · 全屏 (F11)；右下/左下悬浮按钮可开关并拖动。</li>
+            <li>顶栏收起后仍有：文件 (B) · 展开 (Tab) · 导航 (T) · AI (空格) · 进度 · 聚焦 (F) · 全屏 (F11)；右下/左下悬浮按钮可开关并拖动。</li>
+            <li>「导航」(原目录按钮，快捷键 T) 打开右侧导航面板，顶部可切换「目录 / 书签 / 搜索」。<b>书签</b>：选中一句后点「书签」、按 K 或右键「添加书签」，在导航的「书签」页可点击跳转或移除。<b>搜索</b>：按 Ctrl+F（macOS ⌘F）或打开导航切到「搜索」，输入关键词即可搜索本书每一句，点击结果跳转。</li>
+            <li>点「编辑」会自动滚动并定位到阅读时当前选中的那一句。</li>
             <li>标题和正文一样，可以点击选中、用 ↑/↓ 切换到、按 M 高亮、按 A 批注，也可以用 AI 讲解。</li>
             <li>「编辑」按钮可修改正文文字（删除、输入、复制粘贴、撤销等）；保存后自动重新分句并更新 AI 检索索引。Markdown 文件直接编辑 Markdown 源文并重新渲染。</li>
             <li>「导出」按钮可把当前文档导出为 Markdown（.md）或纯文本（.txt）：可选「含高亮与批注」（高亮写作 ==文字== 或【高亮】…【/高亮】，批注以〔批注：内容〕附在句后），也可选「不含高亮与批注」只导出干净原文。</li>
@@ -1471,7 +1509,7 @@
     <div id="inputMsg" class="msg hidden" role="alert"></div>
     <div id="installHint" class="install-hint hidden"></div>
     <div class="home-foot">
-      <kbd>↑</kbd>/<kbd>↓</kbd> 选句 · <kbd>空格</kbd> AI 助手 · <kbd>M</kbd> 高亮 · <kbd>A</kbd> 批注 · <kbd>H</kbd> 返回主页 · <kbd>T</kbd> 目录 · <kbd>F</kbd> 聚焦 · <kbd>·</kbd> 显隐原文 · <kbd>C</kbd> 复制当前句（可在「快捷键」自定义）<br>
+      <kbd>↑</kbd>/<kbd>↓</kbd> 选句 · <kbd>空格</kbd> AI 助手 · <kbd>M</kbd> 高亮 · <kbd>K</kbd> 书签 · <kbd>A</kbd> 批注 · <kbd>H</kbd> 返回主页 · <kbd>T</kbd> 导航 · <kbd>Ctrl</kbd>+<kbd>F</kbd> 搜索本书 · <kbd>F</kbd> 聚焦 · <kbd>·</kbd> 显隐原文 · <kbd>C</kbd> 复制当前句（可在「快捷键」自定义）<br>
       纯本地运行、不联网：各设备的「我的文件」各自独立保存。
     </div>
   </div>
@@ -1482,7 +1520,7 @@
   <div class="slimbar">
     <button id="btnFiles" class="slim-btn" type="button" title="打开文件列表并可切换到其他文件">文件 (<span id="filesKbd">B</span>)</button>
     <button id="btnBarToggle" class="slim-btn" aria-expanded="true" title="收起或展开顶部工具栏（Tab）"><span id="barToggleText">展开</span> (<span id="barToggleKbd">Tab</span>)</button>
-    <button id="btnTocSlim" class="slim-btn" type="button" title="显示或隐藏目录">目录 (<span id="tocSlimKbd">T</span>)</button>
+    <button id="btnTocSlim" class="slim-btn" type="button" title="打开或收起导航（目录 / 书签 / 搜索）">导航 (<span id="tocSlimKbd">T</span>)</button>
     <button id="btnAiSlim" class="slim-btn" type="button" title="呼出 / 收起 AI 助手">AI (<span id="aiSlimKbd">空格</span>)</button>
     <span id="progress">0 / 0</span>
     <span class="slim-spacer"></span>
@@ -1495,10 +1533,11 @@
         <button id="btnPrev" title="上一句"><kbd id="prevKbd">↑</kbd> 上一句</button>
         <button id="btnNext" title="下一句">下一句 <kbd id="nextKbd">↓</kbd> →</button>
         <button id="btnMark" aria-pressed="false" title="高亮当前句">高亮 <kbd id="markKbd">空格</kbd></button>
+        <button id="btnBookmark" aria-pressed="false" title="给当前句添加 / 移除书签">书签 <kbd id="bookmarkKbd">K</kbd></button>
       </div>
       <div class="grp right">
         <button id="btnEn" aria-pressed="true" title="显示或隐藏原文（原文与译文对照）">原文 <kbd id="enKbd">·</kbd></button>
-        <button id="btnToc" class="hidden" aria-pressed="false" title="显示或隐藏目录（各级标题导航）">目录 <kbd id="tocKbd">T</kbd></button>
+        <button id="btnToc" class="hidden" aria-pressed="false" title="打开或收起导航（目录 / 书签 / 搜索）">导航 <kbd id="tocKbd">T</kbd></button>
         <button id="btnAnn" title="给当前选中的中文句子添加/编辑批注">批注 <kbd id="annKbd">A</kbd></button>
         <button id="btnAi" title="呼出 AI 助手">AI <kbd id="aiKbd">空格</kbd></button>
         <button id="btnNotes" title="批注总览：查看全部批注并跳转">总览</button>
@@ -1556,13 +1595,29 @@
   <button id="floatAi" class="float-nav float-ai" type="button" aria-label="AI 助手" title="AI 助手（点击打开 / 长按拖动调整位置）"><span class="float-ai-txt">AI</span></button>
 </main>
 
-<!-- 目录面板 -->
-<aside id="toc" class="hidden" aria-label="目录">
-  <div class="toc-head">
-    <span>目录</span>
-    <button id="btnTocClose" class="mini" title="隐藏目录">×</button>
+<!-- 导航面板（目录 / 书签 / 搜索） -->
+<aside id="toc" class="hidden" aria-label="导航">
+  <div class="toc-head nav-head">
+    <span class="nav-title">导航</span>
+    <div class="nav-tabs" role="tablist" aria-label="导航切换">
+      <button id="navTabToc" class="nav-tab active" type="button" role="tab" aria-selected="true">目录</button>
+      <button id="navTabBookmarks" class="nav-tab" type="button" role="tab" aria-selected="false">书签</button>
+      <button id="navTabSearch" class="nav-tab" type="button" role="tab" aria-selected="false">搜索</button>
+    </div>
+    <button id="btnTocClose" class="mini" title="关闭导航">×</button>
   </div>
-  <nav id="tocList"></nav>
+  <nav id="tocList" role="tabpanel" aria-label="目录"></nav>
+  <div id="bookmarksPane" class="nav-pane hidden" role="tabpanel" aria-label="书签">
+    <div id="bookmarksList" class="nav-list"></div>
+  </div>
+  <div id="searchPane" class="nav-pane hidden" role="tabpanel" aria-label="搜索">
+    <div class="nav-search-bar">
+      <input id="searchInput" type="search" placeholder="搜索本书内容…" autocomplete="off" spellcheck="false">
+      <button id="searchClear" class="mini" type="button" title="清空搜索">×</button>
+    </div>
+    <div id="searchCount" class="nav-search-count">输入关键词，搜索本书的每一句（不区分大小写）</div>
+    <div id="searchResults" class="nav-list"></div>
+  </div>
 </aside>
 
 <!-- 快速定位滑轨：固定在屏幕右边缘，阅读时始终可用（无需打开目录），上下拖动直接定位 -->
@@ -1571,7 +1626,7 @@
   <div id="tocRailThumb"></div>
 </div>
 <div id="tocScrubBubble" aria-hidden="true"></div>
-<div id="tocScrubPill" aria-hidden="true"><span id="tocScrubPillNum">0 / 0</span><span class="tsp-label">目录</span></div>
+<div id="tocScrubPill" aria-hidden="true"><span id="tocScrubPillNum">0 / 0</span><span class="tsp-label">导航</span></div>
 
 <!-- 背景颜色对话框 -->
 <div id="bgDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bgTitle">
@@ -1628,6 +1683,10 @@
       <button id="keyMarkBtn" class="keybtn" type="button">M</button>
     </div>
     <div class="keyrow">
+      <span>添加 / 移除书签</span>
+      <button id="keyBookmarkBtn" class="keybtn" type="button">K</button>
+    </div>
+    <div class="keyrow">
       <span>呼出 / 收起 AI 助手</span>
       <button id="keyAiBtn" class="keybtn" type="button">空格</button>
     </div>
@@ -1656,7 +1715,7 @@
       <button id="keyAnnBtn" class="keybtn" type="button">A</button>
     </div>
     <div class="keyrow">
-      <span>显示 / 隐藏目录</span>
+      <span>打开 / 收起导航（目录 / 书签 / 搜索）</span>
       <button id="keyTocBtn" class="keybtn" type="button">T</button>
     </div>
     <div class="keyrow">
@@ -1667,7 +1726,7 @@
       <span>返回主页</span>
       <button id="keyHomeBtn" class="keybtn" type="button">H</button>
     </div>
-    <p class="sheet-desc" style="margin-top:12px">其他固定快捷键：<kbd>C</kbd> 复制当前句。</p>
+    <p class="sheet-desc" style="margin-top:12px">其他固定快捷键：<kbd>C</kbd> 复制当前句；<kbd>Ctrl</kbd>+<kbd>F</kbd>（macOS 为 <kbd>⌘</kbd>+<kbd>F</kbd>）搜索本书。</p>
     <div class="sheet-foot">
       <button id="keysReset" type="button">恢复默认</button>
       <span class="spacer"></span>
@@ -2728,7 +2787,7 @@
         // 标题和正文一样，也是一个可选中 / 可高亮 / 可批注的“句子”：一并加入 zhList
         var hPos = model.zhList.length;
         model.headings.push({ level: lvl, text: txt, zhStart: hPos, blockIdx: model.blocks.length });
-        var hblk = { kind: 'heading', level: lvl, text: txt, hIndex: hIdx, zhPos: hPos };
+        var hblk = { kind: 'heading', level: lvl, text: txt, hIndex: hIdx, zhPos: hPos, srcIndex: b };
         if (blk.anchorKeys && blk.anchorKeys.length) hblk.anchorKeys = blk.anchorKeys;
         model.blocks.push(hblk);
         model.zhList.push({ core: txt, block: model.blocks.length - 1, headingIdx: hIdx, heading: true });
@@ -2736,14 +2795,14 @@
       }
       if (blk.type === 'code') {
         if (blk.text && blk.text.replace(/\s+/g, '')) {
-          model.blocks.push({ kind: 'code', text: blk.text, lang: blk.lang || '' });
+          model.blocks.push({ kind: 'code', text: blk.text, lang: blk.lang || '', srcIndex: b });
         }
         continue;
       }
-      if (blk.type === 'hr') { model.blocks.push({ kind: 'hr' }); continue; }
+      if (blk.type === 'hr') { model.blocks.push({ kind: 'hr', srcIndex: b }); continue; }
       if (blk.type === 'table') {
         if (blk.text && blk.text.replace(/\s+/g, '')) {
-          var tmdl = { kind: 'table', text: blk.text };
+          var tmdl = { kind: 'table', text: blk.text, srcIndex: b };
           if (blk.mdAlign && blk.mdAlign.length) tmdl.mdAlign = blk.mdAlign;
           model.blocks.push(tmdl);
         }
@@ -2767,7 +2826,7 @@
         }
         outSegs.push(seg);
       }
-      var bb = { kind: 'body', segs: outSegs };
+      var bb = { kind: 'body', segs: outSegs, srcIndex: b };
       if (blk.mdStyle === 'quote' || blk.mdStyle === 'li') {
         bb.mdStyle = blk.mdStyle;
         if (blk.mdStyle === 'li') {
@@ -3544,10 +3603,10 @@
   var DB_AI_CHAT_STORE = 'aiChats';
   var DEFAULT_BG = '#FAF6E6';
   var DEFAULT_ANN_COLOR = '#D23C3C';
-  var DEFAULT_KEYS = { prev: 'ArrowUp', next: 'ArrowDown', mark: 'm', ai: ' ', voice: 'v', files: 'b', bar: 'Tab', fullscreen: 'F11', en: '\u00b7', ann: 'a', home: 'h', toc: 't', focus: 'f' };
-  var KEY_ACTIONS = ['prev', 'next', 'mark', 'ai', 'voice', 'files', 'bar', 'fullscreen', 'en', 'ann', 'toc', 'focus', 'home'];
-  var ACTION_LABEL = { prev: '上一句', next: '下一句', mark: '高亮当前句', ai: '呼出/收起 AI 助手', voice: '语音输入（AI 助手内）', files: '打开文件列表', bar: '收起/展开顶部工具栏', fullscreen: '全屏', en: '显示/隐藏原文', ann: '写/编辑批注', toc: '显示/隐藏目录', focus: '开关聚焦模式', home: '返回主页' };
-  var KEY_BTN = { prev: 'keyPrevBtn', next: 'keyNextBtn', mark: 'keyMarkBtn', ai: 'keyAiBtn', voice: 'keyVoiceBtn', files: 'keyFilesBtn', bar: 'keyBarBtn', fullscreen: 'keyFullscreenBtn', en: 'keyEnBtn', ann: 'keyAnnBtn', toc: 'keyTocBtn', focus: 'keyFocusBtn', home: 'keyHomeBtn' };
+  var DEFAULT_KEYS = { prev: 'ArrowUp', next: 'ArrowDown', mark: 'm', bookmark: 'k', ai: ' ', voice: 'v', files: 'b', bar: 'Tab', fullscreen: 'F11', en: '\u00b7', ann: 'a', home: 'h', toc: 't', focus: 'f' };
+  var KEY_ACTIONS = ['prev', 'next', 'mark', 'bookmark', 'ai', 'voice', 'files', 'bar', 'fullscreen', 'en', 'ann', 'toc', 'focus', 'home'];
+  var ACTION_LABEL = { prev: '上一句', next: '下一句', mark: '高亮当前句', bookmark: '添加/移除书签', ai: '呼出/收起 AI 助手', voice: '语音输入（AI 助手内）', files: '打开文件列表', bar: '收起/展开顶部工具栏', fullscreen: '全屏', en: '显示/隐藏原文', ann: '写/编辑批注', toc: '打开/收起导航', focus: '开关聚焦模式', home: '返回主页' };
+  var KEY_BTN = { prev: 'keyPrevBtn', next: 'keyNextBtn', mark: 'keyMarkBtn', bookmark: 'keyBookmarkBtn', ai: 'keyAiBtn', voice: 'keyVoiceBtn', files: 'keyFilesBtn', bar: 'keyBarBtn', fullscreen: 'keyFullscreenBtn', en: 'keyEnBtn', ann: 'keyAnnBtn', toc: 'keyTocBtn', focus: 'keyFocusBtn', home: 'keyHomeBtn' };
   var FONT_KEYS = ['song', 'noto', 'kai', 'fangsong', 'hei', 'yuanti'];
   // 字体选项名称 + “真正有区分度”的字体名：用来检测这台设备上到底装了哪些字体
   var FONT_LABELS = { song: '宋体', noto: '思源宋体', kai: '楷体', fangsong: '仿宋', hei: '黑体', yuanti: '圆体' };
@@ -3661,9 +3720,9 @@
     srcBlocks: [], blocks: [], zhList: [], headings: [],
     cur: -1, showEn: true, fontSize: 19, lineHeight: 1.9, font: 'song', skin: DEFAULT_SKIN, bg: '',
     btnStyle: DEFAULT_BTN_STYLE, skinOverrides: {}, pageWidth: 1160,
-    keys: { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, ai: DEFAULT_KEYS.ai, voice: DEFAULT_KEYS.voice, files: DEFAULT_KEYS.files, bar: DEFAULT_KEYS.bar, fullscreen: DEFAULT_KEYS.fullscreen, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, focus: DEFAULT_KEYS.focus, home: DEFAULT_KEYS.home },
+    keys: { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, bookmark: DEFAULT_KEYS.bookmark, ai: DEFAULT_KEYS.ai, voice: DEFAULT_KEYS.voice, files: DEFAULT_KEYS.files, bar: DEFAULT_KEYS.bar, fullscreen: DEFAULT_KEYS.fullscreen, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, focus: DEFAULT_KEYS.focus, home: DEFAULT_KEYS.home },
     tocOpen: true, barCollapsed: false, floatNav: null, floatPos: { prev: { x: 2, y: 58 }, next: { x: 98, y: 58 }, ai: { x: 2, y: 94 } }, focus: false, rail: true,
-    annotations: {}, marked: {}, zhSpans: [], appliedCur: -1
+    annotations: {}, marked: {}, bookmarks: {}, zhSpans: [], appliedCur: -1
   };
   var capturing = null;
   var editingZh = -1;
@@ -3688,6 +3747,12 @@
   var selFontEl = $('selFont');
   var tocEl = $('toc');
   var tocListEl = $('tocList');
+  var bookmarksPaneEl = $('bookmarksPane');
+  var bookmarksListEl = $('bookmarksList');
+  var searchPaneEl = $('searchPane');
+  var searchInputEl = $('searchInput');
+  var searchResultsEl = $('searchResults');
+  var searchCountEl = $('searchCount');
   var bgDialogEl = $('bgDialog');
   var keysDialogEl = $('keysDialog');
   var annDialogEl = $('annDialog');
@@ -4054,6 +4119,8 @@
     if ($('annKbd')) $('annKbd').textContent = keyShort(k.ann);
     if ($('homeKbd')) $('homeKbd').textContent = keyShort(k.home);
     if ($('tocKbd')) $('tocKbd').textContent = keyShort(k.toc);
+    if ($('bookmarkKbd')) $('bookmarkKbd').textContent = keyShort(k.bookmark || 'k');
+    if ($('btnBookmark')) $('btnBookmark').title = (state.cur >= 0 && state.bookmarks[state.cur] ? '移除当前句的书签' : '给当前句添加书签') + '（' + keyLabel(k.bookmark || 'k') + '）';
     if ($('aiKbd')) $('aiKbd').textContent = keyShort(k.ai || ' ');
     if ($('btnAi')) $('btnAi').title = '呼出 / 收起 AI 助手（' + keyLabel(k.ai || ' ') + '）';
     if ($('aiMic')) $('aiMic').title = '语音输入（' + keyLabel(k.voice || 'v') + '）';
@@ -4066,10 +4133,10 @@
     if ($('btnFiles')) $('btnFiles').title = '打开文件列表并可切换到其他文件（' + keyLabel(k.files || 'b') + '）';
     if ($('btnBarToggle')) $('btnBarToggle').title = '收起或展开顶部工具栏（' + keyLabel(k.bar || 'Tab') + '）';
     if ($('btnAiSlim')) $('btnAiSlim').title = '呼出 / 收起 AI 助手（' + keyLabel(k.ai || ' ') + '）';
-    if ($('btnTocSlim')) $('btnTocSlim').title = '显示或隐藏目录（' + keyLabel(k.toc) + '）';
+    if ($('btnTocSlim')) $('btnTocSlim').title = '打开或收起导航（目录 / 书签 / 搜索）（' + keyLabel(k.toc) + '）';
     if ($('btnFullscreen')) $('btnFullscreen').title = '切换全屏（' + keyLabel(k.fullscreen || 'F11') + '）';
     $('btnEdit').title = '返回主页（' + keyLabel(k.home) + '）';
-    if ($('btnToc')) $('btnToc').title = '显示或隐藏目录（' + keyLabel(k.toc) + '）';
+    if ($('btnToc')) $('btnToc').title = '打开或收起导航（目录 / 书签 / 搜索）（' + keyLabel(k.toc) + '）';
     $('btnPrev').title = '上一句（' + keyLabel(k.prev) + '）';
     $('btnNext').title = '下一句（' + keyLabel(k.next) + '）';
     $('btnEn').title = '显示或隐藏原文（' + keyLabel(k.en) + '）';
@@ -4079,6 +4146,7 @@
       $('keyPrevBtn').textContent = keyLabel(k.prev);
       $('keyNextBtn').textContent = keyLabel(k.next);
       $('keyMarkBtn').textContent = keyLabel(k.mark);
+      if ($('keyBookmarkBtn')) $('keyBookmarkBtn').textContent = keyLabel(k.bookmark || 'k');
       $('keyEnBtn').textContent = keyLabel(k.en);
       if ($('keyAnnBtn')) $('keyAnnBtn').textContent = keyLabel(k.ann);
       if ($('keyTocBtn')) $('keyTocBtn').textContent = keyLabel(k.toc);
@@ -4093,7 +4161,7 @@
   }
 
   function resetKeys() {
-    state.keys = { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, ai: DEFAULT_KEYS.ai, voice: DEFAULT_KEYS.voice, files: DEFAULT_KEYS.files, bar: DEFAULT_KEYS.bar, fullscreen: DEFAULT_KEYS.fullscreen, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, focus: DEFAULT_KEYS.focus, home: DEFAULT_KEYS.home };
+    state.keys = { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, bookmark: DEFAULT_KEYS.bookmark, ai: DEFAULT_KEYS.ai, voice: DEFAULT_KEYS.voice, files: DEFAULT_KEYS.files, bar: DEFAULT_KEYS.bar, fullscreen: DEFAULT_KEYS.fullscreen, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, focus: DEFAULT_KEYS.focus, home: DEFAULT_KEYS.home };
     updateKeyUI();
     touchSettings();
   }
@@ -4181,6 +4249,7 @@
       if (typeof s.keys.files !== 'string') state.keys.files = DEFAULT_KEYS.files;
       if (typeof s.keys.bar !== 'string') state.keys.bar = DEFAULT_KEYS.bar;
       if (typeof s.keys.fullscreen !== 'string') state.keys.fullscreen = DEFAULT_KEYS.fullscreen;
+      if (typeof s.keys.bookmark !== 'string') state.keys.bookmark = DEFAULT_KEYS.bookmark;
     }
     if (typeof s.tocOpen === 'boolean') state.tocOpen = s.tocOpen;
     if (typeof s.barCollapsed === 'boolean') state.barCollapsed = s.barCollapsed;
@@ -4289,6 +4358,12 @@
   function markedArray() {
     var a = [];
     for (var k in state.marked) if (state.marked[k]) a.push(Number(k));
+    a.sort(function (x, y) { return x - y; });
+    return a;
+  }
+  function bookmarksArray() {
+    var a = [];
+    for (var k in state.bookmarks) if (state.bookmarks[k]) a.push(Number(k));
     a.sort(function (x, y) { return x - y; });
     return a;
   }
@@ -4468,10 +4543,19 @@
       }
       nMarked.sort(function (a, b) { return a - b; });
     }
+    var nBm = [];
+    if (Array.isArray(doc.bookmarks)) {
+      for (var bi = 0; bi < doc.bookmarks.length; bi++) {
+        var bn = parseInt(doc.bookmarks[bi], 10);
+        if (bn >= 0 && bn < oldTotal) nBm.push(map[bn]);
+      }
+      nBm.sort(function (a, b) { return a - b; });
+    }
     var cur = parseInt(doc.cur, 10);
     doc.cur = (cur >= 0 && cur < oldTotal) ? map[cur] : 0;
     doc.annotations = nAnn;
     doc.marked = nMarked;
+    doc.bookmarks = nBm;
     doc.total = model.zhList.length;
     doc.sentVersion = 2;
     if (persist) { try { idbPut(doc); } catch (e) {} }
@@ -4502,10 +4586,19 @@
       }
       marked.sort(function (a, b) { return a - b; });
     }
+    var bookmarks = [];
+    if (Array.isArray(raw.bookmarks)) {
+      var seenB = {};
+      for (var bi0 = 0; bi0 < raw.bookmarks.length; bi0++) {
+        var bn0 = parseInt(raw.bookmarks[bi0], 10);
+        if (bn0 >= 0 && bn0 < lim && !seenB[bn0]) { seenB[bn0] = 1; bookmarks.push(bn0); }
+      }
+      bookmarks.sort(function (a, b) { return a - b; });
+    }
     var createdAt = Number(raw.createdAt) || Date.now();
     var updatedAt = Number(raw.updatedAt) || createdAt;
     var sig = (typeof raw.sig === 'string' && raw.sig.indexOf('h:') === 0) ? raw.sig : docSig(blocks);
-    var doc = { id: id, name: name, createdAt: createdAt, updatedAt: updatedAt, sig: sig, srcBlocks: blocks, cur: cur, annotations: annotations, marked: marked, total: total, sentVersion: 2 };
+    var doc = { id: id, name: name, createdAt: createdAt, updatedAt: updatedAt, sig: sig, srcBlocks: blocks, cur: cur, annotations: annotations, marked: marked, bookmarks: bookmarks, total: total, sentVersion: 2 };
     if (legacy) upgradeLegacyDocIndices(doc, model, false);
     return doc;
   }
@@ -4745,6 +4838,7 @@
     }
     state.annotations = sanitizeAnnotations(doc.annotations, model.zhList.length);
     state.marked = sanitizeMarked(Array.isArray(doc.marked) ? doc.marked : [], model.zhList.length);
+    state.bookmarks = sanitizeMarked(Array.isArray(doc.bookmarks) ? doc.bookmarks : [], model.zhList.length);
     state.cur = -1;
     if (doc.cur >= model.zhList.length) doc.cur = 0;
     if (state.activeId !== doc.id) {
@@ -4756,6 +4850,7 @@
     applyAppearance();
     renderContent();
     renderToc();
+    try { resetNavSearch(); updateBookmarkButton(); } catch (eNs) {}
     setShowEn(state.showEn, false);
     showReaderView();
     setBarCollapsed(state.barCollapsed, false);
@@ -4787,7 +4882,7 @@
       createdAt: now, updatedAt: now, sig: sig,
       srcBlocks: clean,
       cur: clamp(parseInt(startPos, 10) || 0, 0, model.zhList.length - 1),
-      annotations: {}, marked: [], total: model.zhList.length, sentVersion: 2
+      annotations: {}, marked: [], bookmarks: [], total: model.zhList.length, sentVersion: 2
     };
     state.allDocs.push(doc);
     idbPut(doc);
@@ -4812,6 +4907,7 @@
     doc.cur = state.cur;
     doc.annotations = state.annotations;
     doc.marked = markedArray();
+    doc.bookmarks = bookmarksArray();
     doc.total = state.zhList.length;
     doc.updatedAt = Date.now();
     state.docUpdatedAt = doc.updatedAt;
@@ -4978,6 +5074,7 @@
           hspan.dataset.i = String(blk.zhPos);
           hspan.textContent = blk.text;
           if (state.marked[blk.zhPos]) hspan.classList.add('marked');
+          if (state.bookmarks[blk.zhPos]) hspan.classList.add('bookmarked');
           zhSpans[blk.zhPos] = hspan;
           hd.appendChild(hspan);
           if (state.annotations[blk.zhPos]) hd.appendChild(createAnnEl(blk.zhPos, state.annotations[blk.zhPos]));
@@ -5040,6 +5137,7 @@
         if (seg.zh) {
           span.dataset.i = String(seg.zhPos);
           if (state.marked[seg.zhPos]) span.classList.add('marked');
+          if (state.bookmarks[seg.zhPos]) span.classList.add('bookmarked');
           zhSpans[seg.zhPos] = span;
         }
         p.appendChild(span);
@@ -5075,9 +5173,11 @@
       var wantRead = i < cur;
       var wantCur = i === cur;
       var wantMark = !!state.marked[i];
+      var wantBm = !!state.bookmarks[i];
       if (el.classList.contains('read') !== wantRead) el.classList.toggle('read', wantRead);
       if (el.classList.contains('current') !== wantCur) el.classList.toggle('current', wantCur);
       if (el.classList.contains('marked') !== wantMark) el.classList.toggle('marked', wantMark);
+      if (el.classList.contains('bookmarked') !== wantBm) el.classList.toggle('bookmarked', wantBm);
     }
     state.appliedCur = cur;
     if (many) {
@@ -5086,6 +5186,8 @@
       });
     }
     updateMarkButton();
+    updateBookmarkButton();
+    updateBookmarkActive();
   }
 
   /* ================= 正文链接（注释跳转）+ 返回原处 ================= */
@@ -5155,6 +5257,23 @@
     b.title = (on ? '取消高亮当前句' : '高亮当前句') + '（' + keyLabel(state.keys.mark) + '）';
   }
 
+  function updateBookmarkButton() {
+    var b = $('btnBookmark');
+    if (!b) return;
+    var on = state.cur >= 0 && !!state.bookmarks[state.cur];
+    b.setAttribute('aria-pressed', String(on));
+    b.title = (on ? '移除当前句的书签' : '给当前句添加书签') + '（' + keyLabel(state.keys.bookmark) + '）';
+  }
+
+  function updateBookmarkActive() {
+    var list = $('bookmarksList');
+    if (!list || navTab !== 'bookmarks') return;
+    var items = list.querySelectorAll('.bm-row');
+    for (var i = 0; i < items.length; i++) {
+      items[i].classList.toggle('active', Number(items[i].dataset.i) === state.cur);
+    }
+  }
+
   function updateProgress() {
     var total = state.zhList.length;
     progressEl.textContent = (state.cur < 0 ? 0 : state.cur + 1) + ' / ' + total;
@@ -5221,6 +5340,19 @@
     applySegClasses();
     markCurrentDocDirty('content');
     toast(nowOn ? '已高亮本句' : '已取消高亮');
+  }
+
+  function toggleBookmark() {
+    if (state.cur < 0 || !state.zhList.length) return;
+    var i = state.cur;
+    var nowOn;
+    if (state.bookmarks[i]) { delete state.bookmarks[i]; nowOn = false; }
+    else { state.bookmarks[i] = 1; nowOn = true; }
+    applySegClasses();
+    updateBookmarkButton();
+    renderBookmarks();
+    markCurrentDocDirty('content');
+    toast(nowOn ? '已添加书签' : '已移除书签');
   }
 
   /* ================= 批注 ================= */
@@ -5319,41 +5451,198 @@
     notesDialogEl.classList.remove('hidden');
   }
 
-  /* ================= 目录 ================= */
+  /* ================= 导航面板（目录 / 书签 / 搜索） ================= */
+  var navTab = 'toc';
+  var navSearchTimer = null;
+
+  function setNavTab(tab) {
+    if (tab !== 'bookmarks' && tab !== 'search') tab = 'toc';
+    navTab = tab;
+    var tabs = { toc: $('navTabToc'), bookmarks: $('navTabBookmarks'), search: $('navTabSearch') };
+    var panes = { toc: tocListEl, bookmarks: bookmarksPaneEl, search: searchPaneEl };
+    Object.keys(tabs).forEach(function (k) {
+      var on = k === tab;
+      if (tabs[k]) { tabs[k].classList.toggle('active', on); tabs[k].setAttribute('aria-selected', String(on)); }
+      if (panes[k]) panes[k].classList.toggle('hidden', !on);
+    });
+    if (tab === 'bookmarks') { renderBookmarks(); updateBookmarkActive(); }
+    if (tab === 'search') { try { runBookSearch(); } catch (e) {} }
+    if (tab === 'toc') updateTocActive();
+  }
+
+  function renderBookmarks() {
+    if (!bookmarksListEl) return;
+    bookmarksListEl.innerHTML = '';
+    var keys = [];
+    for (var k in state.bookmarks) if (state.bookmarks[k]) keys.push(Number(k));
+    keys.sort(function (a, b) { return a - b; });
+    if (!keys.length) {
+      var em = document.createElement('div');
+      em.className = 'nav-empty';
+      em.textContent = '还没有书签。阅读时选中一句话，点工具栏「书签」、右键「添加书签」或按 ' + keyShort(state.keys.bookmark || 'k') + ' 即可添加。';
+      bookmarksListEl.appendChild(em);
+      return;
+    }
+    keys.forEach(function (idx) {
+      var z = state.zhList[idx];
+      if (!z) return;
+      var row = document.createElement('div');
+      row.className = 'bm-row' + (idx === state.cur ? ' active' : '');
+      row.dataset.i = String(idx);
+      var open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'bm-open';
+      open.title = '跳到这一句';
+      var tx = document.createElement('span');
+      tx.className = 'bm-text';
+      var raw = cleanCoreText(z.core).replace(/\s+/g, ' ').trim();
+      tx.textContent = raw.length > 110 ? raw.slice(0, 110) + '…' : raw;
+      var meta = document.createElement('span');
+      meta.className = 'bm-meta';
+      meta.textContent = '第 ' + (idx + 1) + ' 句' + (z.heading ? ' · 标题' : '');
+      open.appendChild(tx); open.appendChild(meta);
+      open.addEventListener('click', function () {
+        navJumpToPos(idx);
+        try { open.blur(); } catch (e) {}
+      });
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'bm-del';
+      del.title = '移除书签';
+      del.textContent = '移除';
+      del.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (!state.bookmarks[idx]) return;
+        delete state.bookmarks[idx];
+        if (state.cur === idx) applySegClasses();
+        updateBookmarkButton();
+        renderBookmarks();
+        markCurrentDocDirty('content');
+        toast('已移除书签');
+      });
+      row.appendChild(open); row.appendChild(del);
+      bookmarksListEl.appendChild(row);
+    });
+  }
+
+  function navJumpToPos(pos) {
+    if (!(pos >= 0 && pos < state.zhList.length)) return;
+    if (window.innerWidth < 760) setTocOpen(false, true, { noScroll: true });
+    goTo(pos);
+    updateBarHeight();
+  }
+
+  function searchSnippet(txt, needle) {
+    var lo = txt.toLowerCase();
+    var p = lo.indexOf(needle);
+    if (txt.length <= 120) return { text: txt, q: null };
+    var start = Math.max(0, p - 40);
+    var end = Math.min(txt.length, start + 120);
+    if (end - start < 120) start = Math.max(0, end - 120);
+    return { text: (start > 0 ? '…' : '') + txt.slice(start, end) + (end < txt.length ? '…' : '') };
+  }
+
+  function appendSearchHighlight(el, txt, q) {
+    var lo = txt.toLowerCase(), needle = q.toLowerCase(), from = 0, pos;
+    while ((pos = lo.indexOf(needle, from)) >= 0) {
+      if (pos > from) el.appendChild(document.createTextNode(txt.slice(from, pos)));
+      var m = document.createElement('mark');
+      m.textContent = txt.slice(pos, pos + q.length);
+      el.appendChild(m);
+      from = pos + q.length;
+      if (!needle.length) break;
+    }
+    if (from < txt.length) el.appendChild(document.createTextNode(txt.slice(from)));
+  }
+
+  function resetNavSearch() {
+    if (searchInputEl) searchInputEl.value = '';
+    if (searchCountEl) searchCountEl.textContent = '输入关键词，搜索本书的每一句（不区分大小写）';
+    if (searchResultsEl) searchResultsEl.innerHTML = '';
+  }
+
+  function runBookSearch() {
+    if (!searchResultsEl) return;
+    var q = searchInputEl ? String(searchInputEl.value || '').trim() : '';
+    searchResultsEl.innerHTML = '';
+    if (!q) {
+      if (searchCountEl) searchCountEl.textContent = '输入关键词，搜索本书的每一句（不区分大小写）';
+      return;
+    }
+    var needle = q.toLowerCase();
+    var hits = [];
+    var zl = state.zhList || [];
+    for (var i = 0; i < zl.length; i++) {
+      var raw = cleanCoreText(zl[i].core).replace(/\s+/g, ' ').trim();
+      if (raw.toLowerCase().indexOf(needle) >= 0) {
+        hits.push({ i: i, txt: raw });
+        if (hits.length >= 500) break;
+      }
+    }
+    if (searchCountEl) searchCountEl.textContent = hits.length ? ('找到 ' + hits.length + (hits.length >= 500 ? '+' : '') + ' 句（点击跳转）') : ('没有找到包含「' + q + '」的句子');
+    for (var h = 0; h < hits.length; h++) {
+      (function (hit) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'toc-item search-hit';
+        b.style.paddingLeft = '14px';
+        b.title = '跳到这一句';
+        var sn = searchSnippet(hit.txt, needle);
+        appendSearchHighlight(b, sn.text, q);
+        b.addEventListener('click', function () { navJumpToPos(hit.i); });
+        searchResultsEl.appendChild(b);
+      })(hits[h]);
+    }
+  }
+
+  function openNavSearch() {
+    if (readerEl.classList.contains('hidden')) return;
+    if (document.body.classList.contains('edit-on')) return;
+    setTocOpen(true, true);
+    setNavTab('search');
+    setTimeout(function () {
+      try { if (searchInputEl) { searchInputEl.focus(); searchInputEl.select(); } } catch (e) {}
+    }, 40);
+  }
+
   function renderToc() {
     tocListEl.innerHTML = '';
     var hs = state.headings || [];
     var btnToc = $('btnToc');
+    if (btnToc) btnToc.classList.remove('hidden');
     if (!hs.length) {
-      btnToc.classList.add('hidden');
-      return;
-    }
-    btnToc.classList.remove('hidden');
-    for (var i = 0; i < hs.length; i++) {
-      (function (idx) {
-        var h = hs[idx];
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'toc-item lv' + Math.min(h.level, 6);
-        b.style.paddingLeft = (14 + (Math.min(h.level, 6) - 1) * 14) + 'px';
-        b.textContent = h.text;
-        b.title = h.text;
-        b.dataset.h = String(idx);
-        b.addEventListener('click', function () {
-          jumpToHeading(idx);
-          this.blur();
-        });
-        tocListEl.appendChild(b);
-      })(i);
+      var em = document.createElement('div');
+      em.className = 'nav-empty';
+      em.textContent = '这篇文档没有标题。可以用「书签」或「搜索」来导航。';
+      tocListEl.appendChild(em);
+    } else {
+      for (var i = 0; i < hs.length; i++) {
+        (function (idx) {
+          var h = hs[idx];
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'toc-item lv' + Math.min(h.level, 6);
+          b.style.paddingLeft = (14 + (Math.min(h.level, 6) - 1) * 14) + 'px';
+          b.textContent = h.text;
+          b.title = h.text;
+          b.dataset.h = String(idx);
+          b.addEventListener('click', function () {
+            jumpToHeading(idx);
+            this.blur();
+          });
+          tocListEl.appendChild(b);
+        })(i);
+      }
     }
     updateTocActive();
     renderTocRail();
+    renderBookmarks();
   }
 
   function jumpToHeading(idx) {
     var h = state.headings[idx];
     if (!h) return;
-    // 手机上先把目录收起来（不触发自动滚动），再跳转，避免两次滚动打架
+    // 手机上先把导航面板收起来（不触发自动滚动），再跳转，避免两次滚动打架
     if (window.innerWidth < 760) setTocOpen(false, true, { noScroll: true });
     if (state.focus && h.zhStart >= 0) {
       // 聚焦模式：把选中的句子滚到屏幕正中间
@@ -5558,7 +5847,7 @@
 
   function setTocOpen(open, persist, opts) {
     opts = opts || {};
-    var has = state.headings && state.headings.length > 0;
+    var has = true; // 导航面板始终可用（目录 / 书签 / 搜索）
     var wasActual = !!state.tocOpen && has;
     state.tocOpen = !!open;
     var actual = state.tocOpen && has;
@@ -5580,7 +5869,7 @@
     $('btnToc').setAttribute('aria-pressed', String(actual));
     updateBarHeight();
     if (persist !== false) touchSettings();
-    if (actual) updateTocActive();
+    if (actual) { setNavTab(navTab); updateTocActive(); }
     if (anchorBlk) {
       requestAnimationFrame(function () {
         if (readerEl.classList.contains('hidden')) return;
@@ -7911,7 +8200,7 @@
             var doc = {
               id: uid(), name: uniqueDocName(rec.name || snippetName(clean)),
               createdAt: now, updatedAt: now, sig: sig, srcBlocks: clean,
-              cur: 0, annotations: {}, marked: [], total: model.zhList.length, sentVersion: 2
+              cur: 0, annotations: {}, marked: [], bookmarks: [], total: model.zhList.length, sentVersion: 2
             };
             state.allDocs.push(doc);
             idbPut(doc);
@@ -8018,54 +8307,106 @@
     return out;
   }
 
+  function srcBlockToMarkdown(b) {
+    if (!b) return null;
+    if (b.type === 'heading') {
+      var lv = Math.max(1, Math.min(6, parseInt(b.level, 10) || 1));
+      var hs = '';
+      for (var k = 0; k < lv; k++) hs += '#';
+      return hs + ' ' + (b.text || '');
+    }
+    if (b.type === 'hr') return '---';
+    if (b.type === 'code') return '```' + (b.lang || '') + '\n' + String(b.text || '') + '\n```';
+    if (b.type === 'table') {
+      var rows = String(b.text || '').split('\n');
+      if (!rows.length) return null;
+      var cols = mdSplitTableRow(rows[0]).length || 1;
+      var aligns = b.mdAlign || [];
+      var sep = [];
+      for (var ci = 0; ci < cols; ci++) {
+        var al = aligns[ci] || '';
+        sep.push(al === 'center' ? ':---:' : al === 'right' ? '---:' : al === 'left' ? ':---' : '---');
+      }
+      var outRows = [rows[0], '| ' + sep.join(' | ') + ' |'];
+      for (var r = 1; r < rows.length; r++) outRows.push(rows[r]);
+      return outRows.join('\n');
+    }
+    var txt = markedToMarkdown(b.text || '', b.links);
+    if (b.mdStyle === 'li') {
+      var dep = parseInt(b.liDepth, 10) || 0;
+      var ind = '';
+      for (var d = 0; d < dep; d++) ind += '  ';
+      var marker = b.liOrdered ? (b.liMarker || '1.') : '-';
+      if (b.liMarker === '☑') txt = '[x] ' + txt;
+      else if (b.liMarker === '☐') txt = '[ ] ' + txt;
+      return ind + marker + ' ' + txt;
+    }
+    if (b.mdStyle === 'quote') {
+      var qlines = txt.split('\n');
+      for (var q = 0; q < qlines.length; q++) qlines[q] = '> ' + qlines[q];
+      return qlines.join('\n');
+    }
+    return txt;
+  }
+
   function srcBlocksToMarkdown(blocks) {
     var parts = [];
     for (var i = 0; i < (blocks || []).length; i++) {
-      var b = blocks[i];
-      if (!b) continue;
-      if (b.type === 'heading') {
-        var lv = Math.max(1, Math.min(6, parseInt(b.level, 10) || 1));
-        var hs = '';
-        for (var k = 0; k < lv; k++) hs += '#';
-        parts.push(hs + ' ' + (b.text || ''));
-      } else if (b.type === 'hr') {
-        parts.push('---');
-      } else if (b.type === 'code') {
-        parts.push('```' + (b.lang || '') + '\n' + String(b.text || '') + '\n```');
-      } else if (b.type === 'table') {
-        var rows = String(b.text || '').split('\n');
-        if (rows.length) {
-          var cols = mdSplitTableRow(rows[0]).length || 1;
-          var aligns = b.mdAlign || [];
-          var sep = [];
-          for (var ci = 0; ci < cols; ci++) {
-            var al = aligns[ci] || '';
-            sep.push(al === 'center' ? ':---:' : al === 'right' ? '---:' : al === 'left' ? ':---' : '---');
-          }
-          var outRows = [rows[0], '| ' + sep.join(' | ') + ' |'];
-          for (var r = 1; r < rows.length; r++) outRows.push(rows[r]);
-          parts.push(outRows.join('\n'));
-        }
-      } else {
-        var txt = markedToMarkdown(b.text || '', b.links);
-        if (b.mdStyle === 'li') {
-          var dep = parseInt(b.liDepth, 10) || 0;
-          var ind = '';
-          for (var d = 0; d < dep; d++) ind += '  ';
-          var marker = b.liOrdered ? (b.liMarker || '1.') : '-';
-          if (b.liMarker === '☑') txt = '[x] ' + txt;
-          else if (b.liMarker === '☐') txt = '[ ] ' + txt;
-          parts.push(ind + marker + ' ' + txt);
-        } else if (b.mdStyle === 'quote') {
-          var qlines = txt.split('\n');
-          for (var q = 0; q < qlines.length; q++) qlines[q] = '> ' + qlines[q];
-          parts.push(qlines.join('\n'));
-        } else {
-          parts.push(txt);
-        }
-      }
+      var t = srcBlockToMarkdown(blocks[i]);
+      if (t !== null) parts.push(t);
     }
     return parts.join('\n\n');
+  }
+
+  // 计算阅读模式中选中的那一句在 Markdown 原文（编辑框文本）中的起始偏移
+  function editTextOffsetForZh(zhPos) {
+    var z = state.zhList && state.zhList[zhPos];
+    if (!z) return 0;
+    var blocks = state.srcBlocks || [];
+    var bi = z.block;
+    var blk = state.blocks[bi];
+    var sbi = (blk && typeof blk.srcIndex === 'number') ? blk.srcIndex : bi;
+    if (!(sbi >= 0 && sbi < blocks.length)) return 0;
+    var pre = [];
+    for (var i = 0; i < sbi; i++) {
+      var pt = srcBlockToMarkdown(blocks[i]);
+      if (pt !== null) pre.push(pt);
+    }
+    var base = pre.length ? pre.join('\n\n').length + 2 : 0;
+    var bsrc = blocks[sbi];
+    if (blk && blk.kind === 'heading') {
+      var lv = Math.max(1, Math.min(6, parseInt(bsrc.level, 10) || 1));
+      return base + lv + 1;
+    }
+    if (blk && blk.segs) {
+      var inBlock = 0, target = -1;
+      for (var s = 0; s < blk.segs.length; s++) {
+        var sg = blk.segs[s];
+        if (sg.lead) inBlock += String(sg.lead).length;
+        if (sg.zh && sg.zhPos === zhPos) { target = inBlock; break; }
+        inBlock += markedToMarkdown(sg.core, sg.links).length;
+        if (sg.trail) inBlock += String(sg.trail).length;
+      }
+      if (target >= 0) {
+        if (bsrc && bsrc.mdStyle === 'li') {
+          var dep = parseInt(bsrc.liDepth, 10) || 0;
+          var ind = '';
+          for (var d = 0; d < dep; d++) ind += '  ';
+          var marker = bsrc.liOrdered ? (bsrc.liMarker || '1.') : '-';
+          var preTxt = '';
+          if (bsrc.liMarker === '☑') preTxt = '[x] ';
+          else if (bsrc.liMarker === '☐') preTxt = '[ ] ';
+          return base + (ind + marker + ' ' + preTxt).length + target;
+        }
+        if (bsrc && bsrc.mdStyle === 'quote') {
+          var rawBefore = markedToMarkdown(bsrc.text || '', bsrc.links).slice(0, target);
+          var nl = (rawBefore.match(/\n/g) || []).length;
+          return base + target + 2 * (nl + 1);
+        }
+        return base + target;
+      }
+    }
+    return base;
   }
 
   function updateEditButton() {
@@ -8087,7 +8428,22 @@
     document.body.classList.add('edit-on');
     updateEditButton();
     window.scrollTo(0, 0);
-    setTimeout(function () { try { $('editText').focus(); } catch (e) {} }, 30);
+    // 自动定位到阅读模式里当前选中的那一句
+    var curPos0 = state.cur >= 0 ? state.cur : 0;
+    var startOff = 0;
+    try { startOff = editTextOffsetForZh(curPos0); } catch (eOff) { startOff = 0; }
+    if (!(startOff >= 0)) startOff = 0;
+    if (startOff > editOriginalText.length) startOff = editOriginalText.length;
+    setTimeout(function () {
+      try {
+        var ta = $('editText');
+        ta.focus();
+        ta.setSelectionRange(startOff, startOff);
+        var lh = parseFloat(window.getComputedStyle(ta).lineHeight) || 24;
+        var linesBefore = ta.value.slice(0, startOff).split('\n').length - 1;
+        ta.scrollTop = Math.max(0, (linesBefore - 3) * lh);
+      } catch (e) { try { $('editText').focus(); } catch (e2) {} }
+    }, 30);
   }
 
   function leaveEditUI() {
@@ -8122,6 +8478,7 @@
     var oldZh = state.zhList.slice();
     var oldAnn = state.annotations || {};
     var oldMarked = state.marked || {};
+    var oldBookmarks = state.bookmarks || {};
     var byCore = {};
     for (var i = 0; i < model.zhList.length; i++) {
       var core = cleanCoreText(model.zhList[i].core);
@@ -8153,6 +8510,16 @@
       for (var k = 0; k < arr.length; k++) if (!usedMark[arr[k]]) { usedMark[arr[k]] = 1; remapMarked.push(arr[k]); break; }
     });
     remapMarked.sort(function (a, b) { return a - b; });
+    var usedBm = {};
+    var remapBookmarks = [];
+    Object.keys(oldBookmarks).forEach(function (key) {
+      var oi = parseInt(key, 10);
+      var oc = (oi >= 0 && oldZh[oi]) ? cleanCoreText(oldZh[oi].core) : '';
+      var arr = byCore[oc];
+      if (!arr) return;
+      for (var k = 0; k < arr.length; k++) if (!usedBm[arr[k]]) { usedBm[arr[k]] = 1; remapBookmarks.push(arr[k]); break; }
+    });
+    remapBookmarks.sort(function (a, b) { return a - b; });
     var oldCur = state.cur;
     var oldCurCore = (oldCur >= 0 && oldZh[oldCur]) ? cleanCoreText(oldZh[oldCur].core) : '';
     var newCur = 0;
@@ -8163,12 +8530,15 @@
     doc.total = model.zhList.length;
     doc.annotations = remapAnn;
     doc.marked = remapMarked;
+    doc.bookmarks = remapBookmarks;
     doc.cur = newCur;
     doc.sentVersion = 2;
     doc.updatedAt = now;
     state.annotations = remapAnn;
     state.marked = {};
     for (var mi = 0; mi < remapMarked.length; mi++) state.marked[remapMarked[mi]] = 1;
+    state.bookmarks = {};
+    for (var bmi = 0; bmi < remapBookmarks.length; bmi++) state.bookmarks[remapBookmarks[bmi]] = 1;
     state.docUpdatedAt = now;
     state.docDirty = false;
     idbPut(doc);
@@ -8518,7 +8888,7 @@
       name: uniqueDocName(name || snippetName(clean)),
       createdAt: now, updatedAt: now, sig: sig,
       srcBlocks: clean,
-      cur: 0, annotations: {}, marked: [], total: model.zhList.length, sentVersion: 2
+      cur: 0, annotations: {}, marked: [], bookmarks: [], total: model.zhList.length, sentVersion: 2
     };
     state.allDocs.push(doc);
     idbPut(doc);
@@ -8655,7 +9025,7 @@
       btnStyle: state.btnStyle, pageWidth: state.pageWidth,
       font: state.font, fontSize: state.fontSize, lineHeight: state.lineHeight,
       showEn: state.showEn,
-      keys: { prev: state.keys.prev, next: state.keys.next, mark: state.keys.mark, en: state.keys.en, ann: state.keys.ann, toc: state.keys.toc, focus: state.keys.focus, home: state.keys.home },
+      keys: { prev: state.keys.prev, next: state.keys.next, mark: state.keys.mark, bookmark: state.keys.bookmark, ai: state.keys.ai, voice: state.keys.voice, files: state.keys.files, bar: state.keys.bar, fullscreen: state.keys.fullscreen, en: state.keys.en, ann: state.keys.ann, toc: state.keys.toc, focus: state.keys.focus, home: state.keys.home },
       tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatPos: state.floatPos, focus: state.focus, rail: state.rail
     };
   }
@@ -8675,7 +9045,7 @@
           return {
             id: d.id, name: d.name, createdAt: d.createdAt, updatedAt: d.updatedAt,
             sig: d.sig, srcBlocks: d.srcBlocks, cur: d.cur,
-            annotations: d.annotations, marked: d.marked, total: d.total, sentVersion: 2
+            annotations: d.annotations, marked: d.marked, bookmarks: d.bookmarks || [], total: d.total, sentVersion: 2
           };
         }),
         library: aiExportLibraryData(),
@@ -9036,6 +9406,8 @@
         items3.push({ label: '用语言助手解析此句', act: function () { var thq = q; if (thq) ctxOpenAiWithQuote(thq, 'lang'); } });
         var marked = !!state.marked[sidx];
         items3.push({ label: marked ? '取消高亮此句' : '高亮此句', act: function () { goTo(sidx, { scroll: false }); toggleMark(); } });
+        var bmed = !!state.bookmarks[sidx];
+        items3.push({ label: bmed ? '移除书签' : '添加书签', act: function () { goTo(sidx, { scroll: false }); if (!!state.bookmarks[sidx] === bmed) toggleBookmark(); } });
         items3.push({ label: '添加 / 编辑批注', act: function () { goTo(sidx, { scroll: false }); openAnnDialog(sidx); } });
         items3.push({ label: '复制此句', act: function () { ctxCopyText(cleanCoreText(state.zhList[sidx].core)); } });
         items3.push({ sep: true });
@@ -9212,10 +9584,7 @@
   bindButton($('btnEditDoc'), enterEditMode);
   bindButton($('btnExportDoc'), openExportDialog);
   bindButton($('btnFiles'), toggleFileDrawer);
-  bindButton($('btnTocSlim'), function () {
-    if (!(state.headings && state.headings.length)) { toast('这篇没有目录'); return; }
-    setTocOpen(!state.tocOpen);
-  });
+  bindButton($('btnTocSlim'), function () { setTocOpen(!state.tocOpen); });
   bindButton($('btnAiSlim'), function () { toggleAiPanel(); });
   bindButton($('btnFullscreen'), toggleFullscreen);
   bindButton($('fileDrawerClose'), closeFileDrawer);
@@ -9372,6 +9741,34 @@
   bindButton($('btnToc'), function () { setTocOpen(!state.tocOpen); });
   setupTocScrub();
   bindButton($('btnTocClose'), function () { setTocOpen(false); });
+  bindCloseQuick($('btnTocClose'), function () { setTocOpen(false); });
+  // 导航面板：目录 / 书签 / 搜索
+  bindButton($('navTabToc'), function () { setNavTab('toc'); });
+  bindButton($('navTabBookmarks'), function () { setNavTab('bookmarks'); });
+  bindButton($('navTabSearch'), function () {
+    setNavTab('search');
+    setTimeout(function () { try { if (searchInputEl) { searchInputEl.focus(); searchInputEl.select(); } } catch (e) {} }, 30);
+  });
+  if (searchInputEl) {
+    searchInputEl.addEventListener('input', function () {
+      if (navSearchTimer) clearTimeout(navSearchTimer);
+      navSearchTimer = setTimeout(function () { navSearchTimer = null; runBookSearch(); }, 110);
+    });
+    searchInputEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); setTocOpen(false, true); return; }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        var first = searchResultsEl && searchResultsEl.querySelector('.search-hit');
+        if (first) first.click();
+        else runBookSearch();
+      }
+    });
+  }
+  bindButton($('searchClear'), function () {
+    resetNavSearch();
+    try { if (searchInputEl) searchInputEl.focus(); } catch (e) {}
+  });
+  bindButton($('btnBookmark'), toggleBookmark);
   bindButton($('btnEdit'), goHome);
   bindButton($('btnPwDown'), function () { setPageWidth(state.pageWidth - 60); });
   bindButton($('btnPwUp'), function () { setPageWidth(state.pageWidth + 60); });
@@ -9591,6 +9988,11 @@
     if (capturing || anyModalOpen()) return;
     if (document.body.classList.contains('edit-on')) return;
     if (readerEl.classList.contains('hidden')) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'f' || e.key === 'F')) {
+      e.preventDefault();
+      if (!e.repeat) openNavSearch();
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
@@ -9654,6 +10056,11 @@
       if (!e.repeat) toggleMark();
       return;
     }
+    if (key === state.keys.bookmark) {
+      e.preventDefault();
+      if (!e.repeat) toggleBookmark();
+      return;
+    }
     if (key === state.keys.en) {
       e.preventDefault();
       if (!e.repeat) setShowEn(!state.showEn);
@@ -9674,10 +10081,7 @@
     }
     if (key === state.keys.toc) {
       e.preventDefault();
-      if (!e.repeat) {
-        if (!(state.headings && state.headings.length)) toast('这篇没有目录');
-        else setTocOpen(!state.tocOpen);
-      }
+      if (!e.repeat) setTocOpen(!state.tocOpen);
       return;
     }
     if (key === state.keys.focus) {
@@ -9727,6 +10131,7 @@
         if (typeof saved.keys.files !== 'string') state.keys.files = DEFAULT_KEYS.files;
         if (typeof saved.keys.bar !== 'string') state.keys.bar = DEFAULT_KEYS.bar;
         if (typeof saved.keys.fullscreen !== 'string') state.keys.fullscreen = DEFAULT_KEYS.fullscreen;
+        if (typeof saved.keys.bookmark !== 'string') state.keys.bookmark = DEFAULT_KEYS.bookmark;
       } else {
         if (typeof saved.prevKey === 'string' && isPlausibleKey(saved.prevKey)) state.keys.prev = saved.prevKey;
         if (typeof saved.nextKey === 'string' && isPlausibleKey(saved.nextKey)) {
@@ -9756,7 +10161,7 @@
           srcBlocks: blocks,
           cur: clamp(parseInt(saved.cur, 10) || 0, 0, model.zhList.length - 1),
           annotations: sanitizeAnnotations(saved.ann || saved.annotations, model.zhList.length),
-          marked: mk, total: model.zhList.length, sentVersion: 2
+          marked: mk, bookmarks: [], total: model.zhList.length, sentVersion: 2
         };
         state.allDocs.push(doc);
         state.activeId = doc.id;
