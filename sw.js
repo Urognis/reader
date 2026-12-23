@@ -1,5 +1,5 @@
-/* 译文逐句阅读器 · Service Worker（离线可用的应用外壳缓存） */
-const CACHE_NAME = 'sentence-reader-lite-v43';
+/* 逐句阅读器 · Service Worker（离线可用的应用外壳缓存） */
+const CACHE_NAME = 'sentence-reader-lite-v46';
 const SHELL = [
   './',
   './index.html',

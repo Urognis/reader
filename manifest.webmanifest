@@ -1,14 +1,19 @@
 {
-  "name": "译文逐句阅读器",
-  "short_name": "译文阅读器",
-  "description": "英中双语译文逐句精读 · 纯本地轻量版",
+  "name": "逐句阅读器",
+  "short_name": "逐句阅读器",
+  "description": "逐句精读 · txt / md / docx / epub / mobi · 纯本地离线",
   "lang": "zh-CN",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
-  "background_color": "#FAF6E6",
-  "theme_color": "#FAF6E6",
+  "background_color": "#F3EFE5",
+  "theme_color": "#F3EFE5",
   "icons": [
     {
       "src": "icon-192.png",
