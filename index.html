@@ -756,7 +756,7 @@
     .ai-key-row input[type="text"],.ai-key-row input[type="password"],#aiKeyInput{font-size:16px;min-height:44px;padding:10px 12px}
     .ai-key-wrap{gap:6px}
     .ai-key-wrap input{flex:1 1 0;width:100%;min-width:0}
-    #btnAiKeyShow{min-height:44px;padding:8px 12px !important}
+    #btnAiKeyShow,#btnAiKeyPaste{min-height:44px;padding:8px 12px !important}
   }
   #guideDialog .sheet{width:min(680px,100%)}
   .guide-in-modal{padding:2px 2px 4px;border-top:0}
@@ -1252,6 +1252,7 @@
   .ai-key-row>label{display:block;font-size:13px;margin-bottom:5px;color:var(--text)}
   .ai-key-wrap{display:flex;gap:8px;align-items:center}
   .ai-key-wrap input{flex:1 1 auto;min-width:0;font-family:inherit}
+  .ai-key-wrap .mini{flex:0 0 auto}
   #noteNameInput{width:100%;box-sizing:border-box;margin:4px 0 8px;font-family:inherit;font-size:15px}
   #noteTextInput{width:100%;box-sizing:border-box;min-height:240px;resize:vertical;font-family:var(--ui-font);font-size:13.5px;line-height:1.75;padding:10px 11px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text)}
   @media (max-width:760px){
@@ -1408,6 +1409,7 @@
   .ai-guide-link{margin-left:4px;padding:2px 8px !important;min-height:0 !important;font-size:11.5px !important;vertical-align:middle}
   .ai-key-row select,.ai-key-row input[type="text"],.ai-key-row input[type="password"]{width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text)}
   #aiKeyInput{-webkit-user-select:text;user-select:text;touch-action:manipulation;min-width:0}
+  #aiKeyInput.key-masked{-webkit-text-security:disc;text-security:disc}
   .ai-model-inputs{gap:8px}
   .ai-model-inputs input{flex:1 1 0;min-width:0}
   #aiProviderHint{margin:-2px 0 6px;line-height:1.65}
@@ -2333,6 +2335,7 @@
         <label for="aiKeyInput" id="aiKeyLabel">DeepSeek API Key</label>
         <div class="ai-key-wrap">
           <input id="aiKeyInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="done" placeholder="sk-...">
+          <button id="btnAiKeyPaste" type="button" class="mini hidden" title="从剪贴板粘贴 API Key">粘贴</button>
           <button id="btnAiKeyShow" type="button" class="mini" title="显示或隐藏 Key">显示</button>
         </div>
       </div>
@@ -10770,7 +10773,7 @@
     var ki = $('aiKeyInput');
     if (ki) {
       ki.value = raw.key || '';
-      ki.type = 'password';
+      aiKeySetMasked(ki, true);
       if (scope !== 'global' && !raw.key) ki.placeholder = '留空则继承全局：' + (g.key ? '已填写' : '未填写');
       else ki.placeholder = def.keyHint || 'API Key';
     }
@@ -11016,6 +11019,81 @@
     aiUpdateModelHint();
     aiUpdatePromptUI();
   }
+  function isTouchLikeDevice() {
+    try {
+      if (window.matchMedia && window.matchMedia('(pointer:coarse)').matches) return true;
+    } catch (e) {}
+    return /Android|iPhone|iPad|iPod|Mobile|ReaderApp/i.test(navigator.userAgent || '');
+  }
+  // 安卓触屏：密钥框改用普通 text 输入框 + CSS 圆点遮罩，代替 type=password。
+  // 原因：安卓 WebView / 手机输入法（如小米自带输入法）会把 password 框当作密码字段，
+  // 关闭输入法自带的剪贴板快捷粘贴，长按也更难粘贴。CSS 遮罩在视觉上仍是圆点。
+  function aiKeyMaskedTextSupported() {
+    try { return !!(window.CSS && CSS.supports && CSS.supports('-webkit-text-security', 'disc')); } catch (e) { return false; }
+  }
+  function aiKeyUsePlainTextMask() {
+    return isTouchLikeDevice() && aiKeyMaskedTextSupported();
+  }
+  function aiKeySetMasked(ki, masked) {
+    if (!ki) return;
+    if (aiKeyUsePlainTextMask()) {
+      ki.type = 'text';
+      if (masked) ki.classList.add('key-masked'); else ki.classList.remove('key-masked');
+    } else {
+      ki.classList.remove('key-masked');
+      ki.type = masked ? 'password' : 'text';
+    }
+  }
+  function aiKeyIsMasked(ki) {
+    if (!ki) return false;
+    return ki.type === 'password' || ki.classList.contains('key-masked');
+  }
+  function aiKeyInsertText(t) {
+    var ki = $('aiKeyInput');
+    if (!ki) return false;
+    t = String(t == null ? '' : t).replace(/[\r\n]+/g, '').replace(/^\s+|\s+$/g, '');
+    if (!t) return false;
+    var st = typeof ki.selectionStart === 'number' ? ki.selectionStart : ki.value.length;
+    var en = typeof ki.selectionEnd === 'number' ? ki.selectionEnd : ki.value.length;
+    // 密钥框通常整段替换：已有内容且没有拖选时直接替换全部，避免粘成两段拼接
+    if (!(en > st) && ki.value) { st = 0; en = ki.value.length; }
+    try {
+      if (typeof ki.setRangeText === 'function') ki.setRangeText(t, st, en, 'end');
+      else ki.value = ki.value.slice(0, st) + t + ki.value.slice(en);
+      ki.dispatchEvent(new Event('input', { bubbles: true }));
+      ki.focus();
+    } catch (e) { return false; }
+    return true;
+  }
+  function aiReadClipboardText(onText, onFail) {
+    // 1) 安卓壳原生剪贴板桥（同步读取，不依赖 WebView 的剪贴板权限，最可靠）
+    try {
+      if (window.AndroidClip && typeof window.AndroidClip.getText === 'function') {
+        var t = window.AndroidClip.getText();
+        if (t) { onText(String(t)); return; }
+      }
+    } catch (eA) {}
+    // 2) 标准 Clipboard API（桌面浏览器 / PWA）
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function (t) {
+        if (t) onText(String(t)); else onFail('empty');
+      }, function () { onFail('denied'); });
+      return;
+    }
+    onFail('unsupported');
+  }
+  function aiKeyPasteFromClipboard() {
+    var ki = $('aiKeyInput');
+    if (!ki) return;
+    try { ki.focus(); } catch (e) {}
+    aiReadClipboardText(function (t) {
+      if (!aiKeyInsertText(t)) { toast('剪贴板里没有可粘贴的文字'); return; }
+      toast('已粘贴');
+    }, function (why) {
+      if (isTouchLikeDevice()) toast('读不到剪贴板：请长按输入框，用系统菜单里的「粘贴」');
+      else toast(why === 'empty' ? '剪贴板是空的，请先复制 API Key' : '无法读取剪贴板：请按 Ctrl/⌘+V 粘贴');
+    });
+  }
   function openAiDialog(msg, tab, apiScope) {
     closeModals();
     if (apiScope && AI_API_SCOPES.indexOf(apiScope) >= 0) aiApiScope = apiScope;
@@ -11030,14 +11108,17 @@
     renderAssistantList();
     setAiSetTab(tab || (msg ? 'api' : 'assistants'));
     aiDialogEl.classList.remove('hidden');
-    setTimeout(function () {
-      try {
-        if (aiSetTab === 'api') {
-          var ki = $('aiKeyInput');
-          if (ki && !ki.value) ki.focus();
-        }
-      } catch (e) {}
-    }, 30);
+    // 桌面端自动聚焦密钥框；触屏/安卓 WebView 不自动聚焦，否则没有用户手势不会弹键盘，之后点已聚焦的输入框也可能不弹
+    if (!isTouchLikeDevice()) {
+      setTimeout(function () {
+        try {
+          if (aiSetTab === 'api') {
+            var ki = $('aiKeyInput');
+            if (ki && !ki.value) ki.focus();
+          }
+        } catch (e) {}
+      }, 30);
+    }
   }
   function saveAiKeyFromDialog() {
     var scope = aiApiScope;
@@ -13710,18 +13791,27 @@
   function ctxTextareaPaste(el) {
     if (!el) return;
     try { el.focus(); } catch (e) {}
+    var insert = function (t) {
+      try {
+        var st = typeof el.selectionStart === 'number' ? el.selectionStart : el.value.length;
+        var en = typeof el.selectionEnd === 'number' ? el.selectionEnd : el.value.length;
+        if (typeof el.setRangeText === 'function') el.setRangeText(t, st, en, 'end');
+        else el.value = el.value.slice(0, st) + t + el.value.slice(en);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        toast('已粘贴');
+      } catch (e) { toast(isTouchLikeDevice() ? '粘贴失败，请长按输入框选择「粘贴」' : '粘贴失败，请按 Cmd/Ctrl+V'); }
+    };
+    try {
+      if (window.AndroidClip && typeof window.AndroidClip.getText === 'function') {
+        var ct = window.AndroidClip.getText();
+        if (ct) { insert(String(ct)); return; }
+      }
+    } catch (eA) {}
     if (navigator.clipboard && navigator.clipboard.readText) {
-      navigator.clipboard.readText().then(function (t) {
-        try {
-          var st = typeof el.selectionStart === 'number' ? el.selectionStart : el.value.length;
-          var en = typeof el.selectionEnd === 'number' ? el.selectionEnd : el.value.length;
-          if (typeof el.setRangeText === 'function') el.setRangeText(t, st, en, 'end');
-          else el.value = el.value.slice(0, st) + t + el.value.slice(en);
-          el.dispatchEvent(new Event('input', { bubbles: true }));
-          toast('已粘贴');
-        } catch (e) { toast('粘贴失败，请按 Cmd/Ctrl+V'); }
-      })['catch'](function () { toast('浏览器未允许读取剪贴板，请按 Cmd/Ctrl+V 粘贴'); });
-    } else toast('请按 Cmd/Ctrl+V 粘贴');
+      navigator.clipboard.readText().then(function (t) { insert(t); })['catch'](function () {
+        toast(isTouchLikeDevice() ? '读不到剪贴板，请长按输入框选择「粘贴」' : '浏览器未允许读取剪贴板，请按 Cmd/Ctrl+V 粘贴');
+      });
+    } else toast(isTouchLikeDevice() ? '请长按输入框选择「粘贴」' : '请按 Cmd/Ctrl+V 粘贴');
   }
   function ctxFocusTextareaOp(el, cmd) {
     try { el.focus(); } catch (e) {}
@@ -13835,6 +13925,9 @@
   function ctxHandleContextMenu(e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    // 触屏设备上的输入框 / 文本框：不接管，交给系统原生菜单（长按 → 粘贴 / 全选 / 复制）。
+    // 否则安卓 WebView 里只会弹出自制菜单，而它的「粘贴」受剪贴板权限限制会失败。
+    if (isTouchLikeDevice() && t.closest('input, textarea')) { ctxHide(); return; }
     e.preventDefault();
     ctxHide();
     // 1) 编辑框 / 输入框：原生编辑菜单
@@ -14264,30 +14357,63 @@
   bindButton($('btnAiKeyClear'), clearAiKeyFromDialog);
   bindButton($('btnAiKeyShow'), function () {
     var inp = $('aiKeyInput');
-    var show = inp.type === 'password';
-    inp.type = show ? 'text' : 'password';
-    $('btnAiKeyShow').textContent = show ? '隐藏' : '显示';
+    var masked = aiKeyIsMasked(inp);
+    aiKeySetMasked(inp, !masked);
+    $('btnAiKeyShow').textContent = masked ? '隐藏' : '显示';
   });
+  bindButton($('btnAiKeyPaste'), aiKeyPasteFromClipboard);
   aiDialogEl.addEventListener('click', function (e) { if (e.target === aiDialogEl) closeModals(); });
   $('aiKeyInput').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); saveAiKeyFromDialog(); }
   });
-  // 安卓 WebView 兜底：点击密钥输入框（或标签）后确保拿到焦点并弹出键盘
+  // 触屏 / 安卓 WebView 兜底：用户点击密钥框时，在用户手势内同步聚焦；若已是“程序化聚焦但没弹键盘”的状态，则先 blur 再 focus 强制唤起输入法
   (function setupKeyInputFocusFix() {
     var ki = $('aiKeyInput');
     if (!ki) return;
+    // 触屏设备显示「粘贴」按钮（安卓壳内有原生剪贴板桥，一点即贴；浏览器则走 Clipboard API）
+    if (isTouchLikeDevice()) {
+      var pb = $('btnAiKeyPaste');
+      if (pb) pb.classList.remove('hidden');
+    }
     var ensure = function () {
-      setTimeout(function () {
-        try {
-          if (document.activeElement !== ki) ki.focus();
-          try { var len = ki.value.length; ki.setSelectionRange(len, len); } catch (eSel) {}
-        } catch (e) {}
-      }, 40);
+      try {
+        if (document.activeElement === ki) {
+          if (ki.dataset.needKeyBoard === '1') {
+            delete ki.dataset.needKeyBoard;
+            ki.blur();
+            ki.focus();
+          }
+        } else {
+          ki.focus();
+        }
+      } catch (e) {}
     };
-    ki.addEventListener('touchend', ensure, { passive: true });
+    var touchDownAt = 0;
+    ki.addEventListener('touchstart', function () {
+      touchDownAt = Date.now();
+      window.__aiKeyPointerDown = true;
+      setTimeout(function () { window.__aiKeyPointerDown = false; }, 600);
+    }, { passive: true });
+    ki.addEventListener('touchend', function () {
+      // 长按是用户在唤起系统选择 / 粘贴菜单：不要重新聚焦、不要打断
+      var dur = touchDownAt ? (Date.now() - touchDownAt) : 0;
+      touchDownAt = 0;
+      if (dur > 350) return;
+      ensure();
+    }, { passive: true });
     ki.addEventListener('click', ensure);
     var lab = document.querySelector('label[for="aiKeyInput"]');
     if (lab) lab.addEventListener('click', ensure);
+    // 任何方式让密钥框获得焦点但处于触屏环境时，记录状态；下一次真实点击会强制重聚焦唤起键盘
+    ki.addEventListener('focus', function () {
+      if (isTouchLikeDevice() && document.activeElement === ki) {
+        try {
+          // 仅当焦点来源不是指针/触摸（即脚本聚焦）时标记
+          if (!window.__aiKeyPointerDown) ki.dataset.needKeyBoard = '1';
+        } catch (e) {}
+      }
+    });
+    ki.addEventListener('pointerdown', function () { window.__aiKeyPointerDown = true; setTimeout(function () { window.__aiKeyPointerDown = false; }, 600); });
   })();
   bindButton($('noteClose'), closeModals);
   bindButton($('noteCancel'), closeModals);
