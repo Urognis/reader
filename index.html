@@ -1569,6 +1569,10 @@
   .fd-doc-row .fd-item{flex:1 1 auto;min-width:0;border-bottom:0 !important;border-radius:0 !important}
   .fd-move{flex:0 0 auto;width:36px;border:0;border-left:1px solid var(--border);background:transparent;color:var(--en);cursor:pointer;font-size:12px;padding:0;border-radius:0;min-height:0;box-shadow:none}
   .fd-move:hover{background:var(--hover);color:var(--accent)}
+  .fd-move.fd-del{width:auto;padding:0 8px;font-size:11px;letter-spacing:.02em}
+  .fd-move.fd-del.armed{color:#b3261e;background:var(--accent-weak)}
+  #folderDeleteConfirm{background:#b3261e !important;border-color:#b3261e !important;color:#fff !important;font-weight:600}
+  #folderDeleteConfirm:hover{background:#b3261e !important;border-color:#b3261e !important;color:#fff !important;filter:brightness(1.08)}
   #moveFolderSelect{width:100%}
   @media (max-width:760px){ .doc-move,.doc-folder-act{width:44px;min-height:48px;font-size:13px} .fd-folder-open{min-height:46px;font-size:14.5px} .fd-folder-add,.fd-move{width:42px} }
 
@@ -2086,6 +2090,24 @@
   </div>
 </div>
 
+<!-- 删除文件夹确认弹窗 -->
+<div id="folderDeleteDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="folderDeleteTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="folderDeleteTitle">删除文件夹</h2>
+      <button id="folderDeleteClose" class="mini" title="关闭">×</button>
+    </div>
+    <p class="sheet-desc">确定删除文件夹 <b id="folderDeleteName"></b> 吗？</p>
+    <p class="sheet-desc" id="folderDeleteDetail"></p>
+    <p class="sheet-desc">注意：文件夹里的文件会一并删除，且无法恢复；只会删除阅读器内的副本，不会影响你设备上原来的文件。</p>
+    <div class="sheet-foot">
+      <span class="spacer"></span>
+      <button id="folderDeleteCancel" type="button">取消</button>
+      <button id="folderDeleteConfirm" type="button" class="primary">删除文件夹</button>
+    </div>
+  </div>
+</div>
+
 <!-- 使用指南弹窗 -->
 <div id="guideDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
   <div class="sheet">
@@ -2097,7 +2119,7 @@
           <h3>一、快速上手</h3>
           <ol>
             <li>在「我的文件」点「导入文件」选择一个或多个文件，或点「导入文件夹」递归导入整个文件夹。支持 <code>.txt / .md / .markdown / .docx / .epub / .mobi</code>，以及 <b>.zip 压缩包</b>（自动按压缩包内目录建文件夹，并先建一个与压缩包同名的大文件夹）、<b>TEI XML</b>（Perseus / First1KGreek / Open Greek and Latin 等，.xml/.tei）和 <b>TLG Beta Code</b>（.tlg/.beta/.betacode，自动转成 Unicode 希腊文）。旧版 .doc 请在 Word 里另存为 .docx。</li>
-            <li><b>文件夹：</b>主页和左侧「文件」抽屉都支持文件夹：点「新建文件夹」创建，文件夹行可展开/收起、＋建子文件夹、改名、删除（空文件夹才可删）；文件行的文件夹图标按钮可把文件「移动到文件夹」。压缩包导入会自动创建对应的嵌套文件夹。</li>
+            <li><b>文件夹：</b>主页和左侧「文件」抽屉的文件管理完全一样：点「新建文件夹」创建，文件夹行可展开/收起、＋建子文件夹、改名、删除（可删除整个文件夹，确认时会提示其中的文件与子文件夹一并删除）；文件可移动到文件夹、重命名或删除（两次点击确认）。压缩包导入会自动创建对应的嵌套文件夹。</li>
             <li>导入后的文件会出现在「我的文件」，点开即可逐句阅读；所有文件同时自动作为 AI 讲解的参考（只读原文正文，不包含你的批注和高亮）。</li>
             <li>阅读时点击某句选中它，或用 <kbd>↑</kbd>/<kbd>↓</kbd> 切句；按 <kbd>空格</kbd> 呼出 AI 助手，再按 <kbd>Enter</kbd> 讲解，或先在输入框写问题/要求再发送。</li>
             <li>按 <kbd>M</kbd> 高亮、<kbd>K</kbd> 书签、<kbd>A</kbd> 批注、<kbd>T</kbd> 导航（目录 / 书签 / 搜索）、<kbd>F</kbd> 聚焦、<kbd>H</kbd> 返回主页、<kbd>B</kbd> 打开左侧文件列表、<kbd>Tab</kbd> 收起/展开顶栏、<kbd>F11</kbd> 全屏；<kbd>Ctrl</kbd>+<kbd>F</kbd>（macOS 为 <kbd>⌘</kbd>+<kbd>F</kbd>）搜索本书。</li>
@@ -5392,16 +5414,59 @@
     toast('文件夹已重命名为「' + f.name + '」');
     return true;
   }
-  function deleteFolderSafe(id) {
+  var folderDeleteId = '';
+  function openDeleteFolderDialog(id) {
     var f = folderById(id);
     if (!f) return;
-    var hasSub = folderChildren(id).length > 0;
-    var hasDocs = (state.allDocs || []).some(function (d) { return d && d.folderId === id; });
-    if (hasSub || hasDocs) { toast('文件夹里还有文件或子文件夹，请先移出后再删除'); return; }
-    state.folders = state.folders.filter(function (x) { return x.id !== id; });
+    var set = folderDescendantIds(id);
+    var docsCount = 0;
+    (state.allDocs || []).forEach(function (d) { if (d && set[d.folderId]) docsCount++; });
+    var subCount = Math.max(0, Object.keys(set).length - 1);
+    closeModals();
+    folderDeleteId = id;
+    var nm = $('folderDeleteName');
+    if (nm) nm.textContent = '「' + folderPathNames(id) + '」';
+    var detail = $('folderDeleteDetail');
+    if (detail) {
+      var bits = [];
+      if (docsCount) bits.push(docsCount + ' 个文件（含子文件夹内的文件）');
+      if (subCount) bits.push(subCount + ' 个子文件夹');
+      detail.textContent = bits.length ? ('其中包含 ' + bits.join('、') + '，将一并删除。') : '这是一个空文件夹。';
+    }
+    var dlg = $('folderDeleteDialog');
+    if (dlg) dlg.classList.remove('hidden');
+  }
+  function confirmDeleteFolder() {
+    var id = folderDeleteId;
+    folderDeleteId = '';
+    closeModals();
+    if (id) deleteFolderDeep(id);
+  }
+  function deleteFolderDeep(id) {
+    var f = folderById(id);
+    if (!f) return;
+    var set = folderDescendantIds(id);
+    var docs = (state.allDocs || []).filter(function (d) { return d && set[d.folderId]; });
+    var currentWasDeleted = false;
+    docs.forEach(function (d) { if (d.id === state.docId) currentWasDeleted = true; });
+    state.allDocs = state.allDocs.filter(function (d) { return !(d && set[d.folderId]); });
+    docs.forEach(function (d) {
+      try { idbDelete(d.id); } catch (e1) {}
+      try { delete docIndexMap[d.id]; } catch (e2) {}
+      try { idbDocIndexDelete(d.id); } catch (e3) {}
+      if (state.activeId === d.id) state.activeId = '';
+    });
+    state.folders = (state.folders || []).filter(function (x) { return x && !set[x.id]; });
+    if (state.folderOpen) Object.keys(set).forEach(function (fid) { delete state.folderOpen[fid]; });
     foldersSave();
+    if (currentWasDeleted) {
+      state.docId = '';
+      state.docDirty = false;
+      try { showHome(); } catch (e4) {}
+    }
+    try { saveLocalSettings(); } catch (e5) {}
     refreshFoldersUI();
-    toast('已删除文件夹');
+    toast('已删除文件夹「' + f.name + '」' + (docs.length ? ('及其中的 ' + docs.length + ' 个文件') : ''));
   }
   function mergeFoldersFromList(list) {
     if (!Array.isArray(list)) return;
@@ -5499,6 +5564,37 @@
 
   var FOLDER_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6.5A2 2 0 0 1 5 4.5h4.2l2 2.2H19a2 2 0 0 1 2 2v9.3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.4 10h17.2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 
+  function bindDocDeleteButton(del, id) {
+    del.title = '从文件库删除（不影响你原来的文件）';
+    del.addEventListener('click', function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      if (!del.classList.contains('armed')) {
+        del.classList.add('armed');
+        del.textContent = '再点确认';
+        setTimeout(function () {
+          if (del.isConnected && del.classList.contains('armed')) {
+            del.classList.remove('armed');
+            del.textContent = '删除';
+          }
+        }, 3000);
+        return;
+      }
+      deleteDoc(id);
+      del.blur();
+    });
+  }
+  function makeFolderActionButton(cls, label, title, fn) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.textContent = label; b.title = title;
+    b.addEventListener('click', function (ev) { ev.stopPropagation(); fn(); b.blur(); });
+    return b;
+  }
+  function appendFolderActionButtons(row, f, cls) {
+    row.appendChild(makeFolderActionButton(cls, '＋', '新建子文件夹', function () { promptNewFolder(f.id); }));
+    row.appendChild(makeFolderActionButton(cls, '改', '重命名文件夹', function () { promptRenameFolder(f.id); }));
+    row.appendChild(makeFolderActionButton(cls, '删', '删除整个文件夹（含其中文件）', function () { openDeleteFolderDialog(f.id); }));
+  }
+
   function buildHomeDocItem(d, depth, showFolderPath) {
     var item = document.createElement('div');
     item.className = 'doc-item' + (d.id === state.activeId ? ' active-doc' : '');
@@ -5565,22 +5661,7 @@
     del.type = 'button';
     del.className = 'doc-del';
     del.textContent = '删除';
-    del.title = '从文件库删除（不影响你原来的文件）';
-    del.addEventListener('click', function () {
-      if (!del.classList.contains('armed')) {
-        del.classList.add('armed');
-        del.textContent = '再点确认';
-        setTimeout(function () {
-          if (del.isConnected && del.classList.contains('armed')) {
-            del.classList.remove('armed');
-            del.textContent = '删除';
-          }
-        }, 3000);
-        return;
-      }
-      deleteDoc(d.id);
-      del.blur();
-    });
+    bindDocDeleteButton(del, d.id);
     item.appendChild(open);
     item.appendChild(mv);
     item.appendChild(ren);
@@ -5623,16 +5704,8 @@
     open.appendChild(ico);
     open.appendChild(main);
     open.addEventListener('click', function () { toggleFolderOpen(f.id); open.blur(); });
-    function actBtn(label, title, fn) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'doc-folder-act'; b.textContent = label; b.title = title;
-      b.addEventListener('click', function (ev) { ev.stopPropagation(); fn(); b.blur(); });
-      return b;
-    }
     row.appendChild(open);
-    row.appendChild(actBtn('＋', '新建子文件夹', function () { promptNewFolder(f.id); }));
-    row.appendChild(actBtn('改', '重命名文件夹', function () { promptRenameFolder(f.id); }));
-    row.appendChild(actBtn('删', '删除文件夹', function () { deleteFolderSafe(f.id); }));
+    appendFolderActionButtons(row, f, 'doc-folder-act');
     list.appendChild(row);
     if (isOpen) {
       folderChildren(f.id).forEach(function (cf) { buildHomeFolderRow(cf, depth + 1, list); });
@@ -5720,6 +5793,7 @@
     }
     saveLocalSettings();
     renderLibrary();
+    try { renderFileDrawer(); } catch (e4) {}
     toast('已删除「' + doc.name + '」');
   }
 
@@ -10448,9 +10522,17 @@
       if (d.id !== state.docId) openDocRecord(d);
     });
     var mv = document.createElement('button');
-    mv.type = 'button'; mv.className = 'fd-move'; mv.textContent = '移'; mv.title = '移动到文件夹';
-    mv.addEventListener('click', function (ev) { ev.stopPropagation(); openMoveDialog(d.id); });
-    row.appendChild(b); row.appendChild(mv);
+    mv.type = 'button'; mv.className = 'fd-move'; mv.title = '移动到文件夹'; mv.setAttribute('aria-label', '移动到文件夹');
+    mv.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6.5A2 2 0 0 1 5 4.5h4l2 2.2h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 11v6M9.2 14.2 12 17l2.8-2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    mv.addEventListener('click', function (ev) { ev.stopPropagation(); openMoveDialog(d.id); mv.blur(); });
+    var ren = document.createElement('button');
+    ren.type = 'button'; ren.className = 'fd-move'; ren.title = '重命名'; ren.setAttribute('aria-label', '重命名文件');
+    ren.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-4.2L15.6 5.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19 4 20z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.8 7l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    ren.addEventListener('click', function (ev) { ev.stopPropagation(); openRenameDialog(d.id); ren.blur(); });
+    var del = document.createElement('button');
+    del.type = 'button'; del.className = 'fd-move fd-del'; del.textContent = '删除';
+    bindDocDeleteButton(del, d.id);
+    row.appendChild(b); row.appendChild(mv); row.appendChild(ren); row.appendChild(del);
     return row;
   }
   function buildDrawerFolderRow(f, depth, list) {
@@ -10471,10 +10553,8 @@
     cnt.textContent = c.docs + ' 文件' + (c.subs ? (' · ' + c.subs + ' 夹') : '');
     open.appendChild(arrow); open.appendChild(ico); open.appendChild(nm); open.appendChild(cnt);
     open.addEventListener('click', function () { toggleFolderOpen(f.id); });
-    var add = document.createElement('button');
-    add.type = 'button'; add.className = 'fd-folder-add'; add.textContent = '＋'; add.title = '新建子文件夹';
-    add.addEventListener('click', function (ev) { ev.stopPropagation(); promptNewFolder(f.id); });
-    row.appendChild(open); row.appendChild(add);
+    row.appendChild(open);
+    appendFolderActionButtons(row, f, 'fd-folder-add');
     list.appendChild(row);
     if (isOpen) {
       folderChildren(f.id).forEach(function (cf) { buildDrawerFolderRow(cf, depth + 1, list); });
@@ -12648,7 +12728,7 @@
         state.docName = newName;
         document.title = newName + ' · 逐句阅读器';
       }
-      refreshLibraryIfVisible();
+      refreshFoldersUI();
       toast('已重命名为「' + newName + '」');
     }
     closeModals();
@@ -12911,7 +12991,8 @@
       !autoTransDialogEl.classList.contains('hidden') ||
       !moveDialogEl.classList.contains('hidden') ||
       !!($('guideDialog') && !$('guideDialog').classList.contains('hidden')) ||
-      !!($('sponsorDialog') && !$('sponsorDialog').classList.contains('hidden'));
+      !!($('sponsorDialog') && !$('sponsorDialog').classList.contains('hidden')) ||
+      !!($('folderDeleteDialog') && !$('folderDeleteDialog').classList.contains('hidden'));
   }
 
   function endCapture() {
@@ -12947,6 +13028,8 @@
     moveDialogEl.classList.add('hidden');
     if ($('guideDialog')) $('guideDialog').classList.add('hidden');
     if ($('sponsorDialog')) $('sponsorDialog').classList.add('hidden');
+    if ($('folderDeleteDialog')) $('folderDeleteDialog').classList.add('hidden');
+    folderDeleteId = '';
     moveDocId = '';
     editingZh = -1;
     noteEditingId = '';
@@ -13126,6 +13209,14 @@
   if ($('btnSponsorTop')) bindButton($('btnSponsorTop'), openSponsorDialog);
   if ($('btnSponsorHome')) bindButton($('btnSponsorHome'), openSponsorDialog);
   if ($('btnCopyEmail')) bindButton($('btnCopyEmail'), function () { ctxCopyText('phobyss@163.com'); });
+  (function setupFolderDeleteDialog() {
+    var fd = $('folderDeleteDialog');
+    if (!fd) return;
+    bindCloseQuick($('folderDeleteClose'), closeModals);
+    if ($('folderDeleteCancel')) bindButton($('folderDeleteCancel'), closeModals);
+    if ($('folderDeleteConfirm')) bindButton($('folderDeleteConfirm'), confirmDeleteFolder);
+    fd.addEventListener('click', function (e) { if (e.target === fd) closeModals(); });
+  })();
   (function setupGuideAndSponsorDialogs() {
     var gd = $('guideDialog'), sd = $('sponsorDialog');
     if (gd) {
