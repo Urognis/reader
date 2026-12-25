@@ -6964,8 +6964,8 @@
     var vh = window.innerHeight || 700;
     var r = el.getBoundingClientRect();
     var y = Math.max(0, Math.round(window.scrollY + r.top + r.height / 2 - vh / 2));
-    if (instant || reduceMotion() || Math.abs(y - window.scrollY) > vh * 1.5) window.scrollTo(0, y);
-    else window.scrollTo({ top: y, behavior: 'smooth' });
+    // 聚焦模式下始终瞬时居中：平滑滚动会与自动翻译的锚点补偿互相拉扯，造成明显延迟
+    window.scrollTo(0, y);
   }
 
   function applyFocus(persist) {
@@ -7082,7 +7082,7 @@
   var LS_LIB_KEY = 'reader-library-fallback-v1';
   var LS_CHAT_KEY = 'reader-aichats-fallback-v1';
   var AI_PROVIDERS = {
-    deepseek: { name: 'DeepSeek', endpoint: 'https://api.deepseek.com/chat/completions', modelStd: 'deepseek-chat', modelDeep: 'deepseek-reasoner', keyLabel: 'DeepSeek API Key', keyHint: 'sk-...' },
+    deepseek: { name: 'DeepSeek', endpoint: 'https://api.deepseek.com/chat/completions', modelStd: 'DeepSeek-V4.1-Flash', modelDeep: 'DeepSeek-V4-Pro', keyLabel: 'DeepSeek API Key', keyHint: 'sk-...' },
     openai: { name: 'OpenAI', endpoint: 'https://api.openai.com/v1/chat/completions', modelStd: 'gpt-4o-mini', modelDeep: 'gpt-4o', keyLabel: 'OpenAI API Key', keyHint: 'sk-...' },
     gemini: { name: 'Google Gemini', endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', modelStd: 'gemini-2.0-flash', modelDeep: 'gemini-2.5-pro', keyLabel: 'Gemini API Key', keyHint: 'AIza...' },
     anthropic: { name: 'Anthropic Claude', endpoint: 'https://api.anthropic.com/v1/messages', modelStd: 'claude-3-5-haiku-latest', modelDeep: 'claude-sonnet-4-20250514', keyLabel: 'Anthropic API Key', keyHint: 'sk-ant-...' },
@@ -7092,14 +7092,21 @@
   var AI_API_SCOPES = ['global', 'qa', 'translate'];
   var AI_API_SCOPE_NAME = { global: '全局 API', qa: '问答 API', translate: '翻译 API' };
   function aiProviderDefaults(id) { return AI_PROVIDERS[id] || AI_PROVIDERS.custom; }
+  var AI_LEGACY_MODELS = { 'deepseek-chat': 'DeepSeek-V4.1-Flash', 'deepseek-reasoner': 'DeepSeek-V4-Pro' };
+  function aiMigrateLegacyModel(provider, model) {
+    var m = String(model || '').trim();
+    if (provider === 'deepseek' && AI_LEGACY_MODELS[m.toLowerCase()]) return AI_LEGACY_MODELS[m.toLowerCase()];
+    return m;
+  }
   function aiNormalizeProfile(raw) {
     raw = (raw && typeof raw === 'object') ? raw : {};
+    var pv = AI_PROVIDERS[raw.provider] ? raw.provider : '';
     return {
-      provider: AI_PROVIDERS[raw.provider] ? raw.provider : '',
+      provider: pv,
       key: typeof raw.key === 'string' ? raw.key.trim() : '',
       endpoint: typeof raw.endpoint === 'string' ? raw.endpoint.trim() : '',
-      modelStd: typeof raw.modelStd === 'string' ? raw.modelStd.trim() : '',
-      modelDeep: typeof raw.modelDeep === 'string' ? raw.modelDeep.trim() : ''
+      modelStd: aiMigrateLegacyModel(pv, typeof raw.modelStd === 'string' ? raw.modelStd.trim() : ''),
+      modelDeep: aiMigrateLegacyModel(pv, typeof raw.modelDeep === 'string' ? raw.modelDeep.trim() : '')
     };
   }
   function aiLoadConfigFromStorage() {
@@ -8000,19 +8007,35 @@
     var at = $('btnAutoTrans');
     if (at && autoTrans && autoTrans.on) at.title = '正在自动翻译（点击停止）';
   }
-  function aiModelChoices() {
-    var out = [];
-    AI_API_SCOPES.forEach(function (sc) {
+  function aiChoiceTargetKey(ch) {
+    var tg = aiChoiceTarget(ch);
+    return [tg.provider || '', tg.endpoint || '', tg.key || '', tg.model || ''].join('\u0001');
+  }
+  function aiModelChoices(preferScope) {
+    var out = [], seen = {};
+    var order = [];
+    if (preferScope && AI_API_SCOPES.indexOf(preferScope) >= 0) order.push(preferScope);
+    AI_API_SCOPES.forEach(function (sc) { if (order.indexOf(sc) < 0) order.push(sc); });
+    order.forEach(function (sc) {
       var prof = aiResolveProfile(sc);
+      var raw = aiRawProfile(sc);
+      var explicit = sc === 'global' || !!(raw.provider || raw.key || raw.endpoint || raw.modelStd || raw.modelDeep);
       var pname = aiProviderDefaults(prof.provider).name;
       var scName = AI_API_SCOPE_NAME[sc];
       var keyHint = prof.key ? '' : ' · 未填 Key';
-      [{ kind: 'std', model: prof.modelStd || '', kindLabel: '标准' }, { kind: 'deep', model: prof.modelDeep || prof.modelStd || '', kindLabel: '深度' }].forEach(function (k) {
+      var kinds = [{ kind: 'std', model: prof.modelStd || '', kindLabel: '标准' }];
+      if ((prof.modelDeep || prof.modelStd || '') !== (prof.modelStd || '')) kinds.push({ kind: 'deep', model: prof.modelDeep || prof.modelStd || '', kindLabel: '深度' });
+      kinds.forEach(function (k) {
+        var model = String(k.model || '').trim();
+        // 同一套生效配置（服务商 / 地址 / Key / 模型）只显示一次；标准与深度模型相同时只保留一项
+        var sig = [prof.provider || '', prof.endpoint || '', prof.key || '', model].join('\u0001');
+        if (seen[sig]) return;
+        seen[sig] = true;
         out.push({
           profile: sc, kind: k.kind, provider: prof.provider, providerName: pname,
-          model: k.model, modelStd: prof.modelStd || '', modelDeep: prof.modelDeep || '', hasKey: !!prof.key,
-          label: pname + ' · ' + (k.model || '未设置模型'),
-          sub: '来源：' + scName + ' · ' + k.kindLabel + (sc === 'qa' ? '' : '（跨 API）') + keyHint
+          model: model, modelStd: prof.modelStd || '', modelDeep: prof.modelDeep || '', hasKey: !!prof.key,
+          label: pname + ' · ' + (model || '未设置模型'),
+          sub: '来源：' + scName + (sc !== 'global' && !explicit ? ' · 继承全局 API' : '') + ' · ' + k.kindLabel + keyHint
         });
       });
     });
@@ -8044,6 +8067,7 @@
     if (!menu) return;
     menu.innerHTML = '';
     var cur = aiModelChoiceForQa(ai.depth);
+    var curKey = aiChoiceTargetKey(cur);
     function addItem(label, sub, active, fn) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -8054,9 +8078,9 @@
       b.addEventListener('click', function () { closeAiModelMenu(); fn(); });
       menu.appendChild(b);
     }
-    var list = aiModelChoices();
+    var list = aiModelChoices('qa');
     list.forEach(function (ch) {
-      addItem(ch.label, ch.sub, cur.profile === ch.profile && cur.kind === ch.kind, function () { aiSetQaModelChoice(ch.profile, ch.kind); });
+      addItem(ch.label, ch.sub, curKey === aiChoiceTargetKey(ch), function () { aiSetQaModelChoice(ch.profile, ch.kind); });
     });
     var sep = document.createElement('div'); sep.className = 'ai-menu-sep'; menu.appendChild(sep);
     addItem('在 AI 设置中修改 API / 模型…', '打开「API 设置」', false, function () { openAiDialog('', 'api', 'qa'); });
@@ -8622,7 +8646,7 @@
       };
     } else {
       body = { model: model, messages: messages, stream: true };
-      var noTemp = /deepseek-reasoner|^o[0-9]|^gpt-5|reasoning/i.test(String(model || ''));
+      var noTemp = /deepseek-reasoner|deepseek-v[0-9.]+-pro|^o[0-9]|^gpt-5|reasoning/i.test(String(model || ''));
       if (!noTemp) body.temperature = 0.3;
       headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
     }
@@ -8849,16 +8873,26 @@
 
   /* 页面滚动锚点：插入/逐字增长译文时保持读者正在看的那一句位置不动 */
   function transScrollAnchorCapture() {
-    var el = contentEl.querySelector('.seg.current') || contentEl.querySelector('.seg[data-key]');
+    var el = currentSelectionEl() || contentEl.querySelector('.seg.current') || contentEl.querySelector('.seg[data-key]');
     if (!el) return null;
     return { el: el, top: el.getBoundingClientRect().top };
   }
   function transScrollAnchorRestore(anchor) {
-    if (!anchor || !anchor.el) return;
     try {
+      if (state.focus) {
+        var curEl = currentSelectionEl();
+        // 聚焦模式下若选中句在译文动画期间发生变化，立即把新的选中句瞬时居中，不再拉回旧锚点
+        if (curEl && (!anchor || anchor.el !== curEl)) centerFocusSentence(curEl, true);
+        else if (anchor && anchor.el) {
+          var df = anchor.el.getBoundingClientRect().top - anchor.top;
+          if (Math.abs(df) > 0.3) window.scrollBy(0, df);
+        }
+        updateFocusOverlay();
+        return;
+      }
+      if (!anchor || !anchor.el) return;
       var d = anchor.el.getBoundingClientRect().top - anchor.top;
       if (Math.abs(d) > 0.3) window.scrollBy(0, d);
-      if (state.focus) updateFocusOverlay();
     } catch (e) {}
   }
 
@@ -8878,7 +8912,7 @@
       state.curTransKey = finishedKey;
     }
     try { applySegClasses(); } catch (eCls) {}
-    if (state.focus) { try { var ceT = currentSelectionEl(); if (ceT) centerFocusSentence(ceT); updateFocusOverlay(); } catch (eFT) {} }
+    if (state.focus) { try { var ceT = currentSelectionEl(); if (ceT) centerFocusSentence(ceT, true); updateFocusOverlay(); } catch (eFT) {} }
     autoProgressHide();
     transScrollAnchorRestore(anchor);
     if (cb) { try { cb(); } catch (e) {} }
@@ -9169,18 +9203,21 @@
     var sel = $('autoSetModel');
     if (!sel) return;
     sel.innerHTML = '';
-    var choices = aiModelChoices();
+    var choices = aiModelChoices('translate');
     var cur = aiModelChoiceForTranslate();
+    var curKey = aiChoiceTargetKey(cur);
+    var val = '';
     choices.forEach(function (ch) {
       var o = document.createElement('option');
       o.value = ch.profile + '|' + ch.kind;
       o.textContent = ch.label + '（' + ch.sub + '）';
       sel.appendChild(o);
+      if (aiChoiceTargetKey(ch) === curKey) val = o.value;
     });
-    var val = cur.profile + '|' + cur.kind;
-    var found = false;
-    for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === val) { found = true; break; }
-    if (found) sel.value = val;
+    if (!val) {
+      for (var j = 0; j < sel.options.length; j++) if (sel.options[j].value === (cur.profile + '|' + cur.kind)) { val = sel.options[j].value; break; }
+    }
+    if (val && sel.options.length) sel.value = val;
     var hint = $('autoSetHint');
     if (hint) {
       var tg = aiChoiceTarget(cur);
