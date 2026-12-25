@@ -743,6 +743,15 @@
   .home-cta-text b{font-size:13.5px;color:var(--text);letter-spacing:.03em}
   .home-cta-text a{color:var(--accent);font-weight:600;text-decoration:none;word-break:break-all}
   .home-cta-text a:hover{text-decoration:underline}
+  .settings-top-tabs{margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:2px}
+  #setPaneLook{overflow-y:auto}
+  #setPaneAi{display:flex;flex-direction:column;overflow:hidden;padding-right:0}
+  #setPaneAi.hidden{display:none !important}
+  .set-section-title{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.08em;margin:12px 0 7px;padding-left:8px;border-left:2px solid var(--accent)}
+  .set-section-title:first-child{margin-top:0}
+  .set-inline{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text);margin:8px 0}
+  .set-inline .val{min-width:2.6em;text-align:center}
+  #setDefaultMode,#setSelFont{width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text)}
   #guideDialog .sheet{width:min(680px,100%)}
   .guide-in-modal{padding:2px 2px 4px;border-top:0}
   #sponsorDialog .sheet{width:min(620px,100%)}
@@ -1311,6 +1320,15 @@
   #editCaret{position:absolute;left:0;top:0;width:3px;border-radius:2px;background:var(--accent);box-shadow:0 0 7px var(--accent);pointer-events:none;z-index:8;display:none;animation:editCaretBlink 1.08s steps(1,end) infinite}
   #editCaret.show{display:block}
   @keyframes editCaretBlink{0%,52%{opacity:1}53%,100%{opacity:0}}
+  .edit-trans-pane{flex:0 0 auto;max-height:42vh;overflow-y:auto;border-top:1px solid var(--border);background:var(--panel);padding:10px 0 14px}
+  .edit-trans-pane.hidden{display:none !important}
+  .edit-trans-inner{max-width:var(--pw,1160px);margin:0 auto;padding:0 28px;box-sizing:border-box}
+  .edit-trans-head{font-size:12px;color:var(--en);letter-spacing:.04em;margin:0 0 8px}
+  .edit-trans-item{margin:0 0 10px}
+  .edit-trans-src{font-size:11.5px;color:var(--en);line-height:1.5;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .edit-trans-input{width:100%;box-sizing:border-box;border:1px dashed var(--border);border-radius:6px;background:var(--bg);color:var(--accent);font-family:inherit;font-size:calc(var(--fs,19px) * .93);line-height:var(--lh,1.9);padding:6px 9px;resize:vertical;outline:none}
+  .edit-trans-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-weak)}
+  @media (max-width:760px){ .edit-trans-inner{padding:0 16px} .edit-trans-pane{max-height:38vh} }
   #editFocusDim{position:absolute;inset:0;z-index:6;pointer-events:none}
   #editFocusDim.hidden{display:none !important}
   #editFocusDim .efd{position:absolute;left:0;right:0;background:var(--focus-dim,rgba(16,14,10,.42));pointer-events:none}
@@ -1500,6 +1518,11 @@
   #aiSetSelectSource{margin-top:4px}
   /* 译文（原句后） */
   .trans{color:var(--accent);font-size:.93em;margin-left:.4em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .para-trans{color:var(--accent);font-size:.93em;line-height:inherit;margin:0 0 .8em;cursor:pointer;white-space:pre-wrap;overflow-wrap:break-word;border-radius:3px;transition:background-color .12s ease;font-family:var(--ui-font)}
+  .para-trans:hover{background:var(--hover)}
+  .para-trans.current{background:var(--accent-weak);color:var(--zh);box-shadow:0 0 0 2px var(--accent);border-radius:3px}
+  .blk.body + .para-trans{margin-top:-.15em}
+  .blk.heading + .para-trans{margin-top:-.15em}
   /* 双语原文可选时的选中/高亮样式 */
   .seg.en[data-i]{cursor:pointer;color:var(--zh);font-size:1em}
   .seg.en[data-i]:hover{background:var(--hover)}
@@ -1628,7 +1651,7 @@
       </div>
       <div class="home-actions">
         <button id="btnBackupHome" class="mini" title="导出 / 导入备份文件">备份</button>
-        <button id="btnSkinHome" class="mini" title="更换皮肤与按钮样式">皮肤</button>
+        <button id="btnSkinHome" class="mini" title="打开设置（皮肤、阅读字体、默认阅读模式、AI 设置）">设置</button>
         <button id="btnAiHome" class="mini" title="直接打开 AI 助手（主页通用对话，可检索全部文件与笔记）">AI 助手</button>
         <button id="btnAiSettingsHome" class="mini" title="配置 AI 助手（服务商、API Key、模型与提示词）">AI 设置</button>
         <button id="btnSponsorTop" class="mini" title="自愿赞赏支持开发者（不影响任何功能）">赞赏</button>
@@ -1775,7 +1798,8 @@
         <button id="btnPwUp" class="mini" title="增大正文宽度（左右留白变小）">＋</button>
       </div>
       <div class="grp">
-        <button id="btnSkin" class="mini" title="更换皮肤与按钮样式">皮肤</button>
+        <button id="btnReadingMode" class="mini" type="button" title="切换逐句阅读 / 逐段阅读（自动翻译进行中需先停止）">阅读：逐句</button>
+        <button id="btnSkin" class="mini" title="打开设置（皮肤、阅读字体、默认阅读模式、AI 设置）">设置</button>
         <button id="btnBg" class="mini" title="自由调整背景颜色（输入 RGB）">背景</button>
         <button id="btnKeys" class="mini" title="自定义快捷键">快捷键</button>
         <button id="btnEditDoc" class="mini" title="编辑当前文档的文字（删除、输入、复制粘贴等）">编辑</button>
@@ -2190,10 +2214,60 @@
 <div id="aiDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="aiDialogTitle">
   <div class="sheet ai-settings-sheet">
     <div class="sheet-head">
-      <h2 id="aiDialogTitle">AI 助手设置</h2>
+      <h2 id="aiDialogTitle">设置</h2>
       <button id="aiClose" class="mini" title="关闭">×</button>
     </div>
-    <div class="ai-set-tabs" role="tablist" aria-label="设置分类">
+    <div class="ai-set-tabs settings-top-tabs" role="tablist" aria-label="设置分类">
+      <button id="setTabLook" class="ai-set-tab active" type="button" role="tab">外观与阅读</button>
+      <button id="setTabAi" class="ai-set-tab" type="button" role="tab">AI 设置</button>
+    </div>
+
+    <div id="setPaneLook" class="ai-set-pane">
+      <div class="set-section-title">皮肤与按钮</div>
+      <div id="setSkinGrid" class="skin-grid"></div>
+      <div class="btnstyle-row">
+        <span class="opt-label">按钮样式</span>
+        <div id="setBtnStyleOpts" class="btnstyle-opts"></div>
+      </div>
+      <div class="set-section-title">阅读字体与版式</div>
+      <div class="ai-key-row"><label for="setSelFont">阅读字体</label>
+        <select id="setSelFont">
+          <option value="song">宋体</option>
+          <option value="noto">思源宋体</option>
+          <option value="kai">楷体</option>
+          <option value="fangsong">仿宋</option>
+          <option value="hei">黑体</option>
+          <option value="yuanti">圆体</option>
+        </select>
+      </div>
+      <div class="set-inline"><span class="opt-label">字号</span>
+        <button id="setFontDown" class="mini" type="button" title="减小字号">A−</button>
+        <span id="setFontVal" class="val">19</span>
+        <button id="setFontUp" class="mini" type="button" title="增大字号">A+</button>
+      </div>
+      <div class="set-inline"><span class="opt-label">行距</span>
+        <button id="setLhDown" class="mini" type="button" title="减小行距">−</button>
+        <span id="setLhVal" class="val">1.9</span>
+        <button id="setLhUp" class="mini" type="button" title="增大行距">＋</button>
+      </div>
+      <div class="set-inline"><span class="opt-label">版宽</span>
+        <button id="setPwDown" class="mini" type="button" title="减小正文宽度">−</button>
+        <span id="setPwVal" class="val">1160</span>
+        <button id="setPwUp" class="mini" type="button" title="增大正文宽度">＋</button>
+      </div>
+      <div class="set-section-title">默认阅读模式</div>
+      <div class="ai-key-row">
+        <label for="setDefaultMode">新打开文档时默认使用</label>
+        <select id="setDefaultMode">
+          <option value="sentence">逐句阅读</option>
+          <option value="para">逐段阅读</option>
+        </select>
+      </div>
+      <p class="sheet-desc">逐段阅读会按原文献的自然段归组句子，并按段落进行自动翻译；阅读中可在顶部第二排工具栏临时切换。</p>
+    </div>
+
+    <div id="setPaneAi" class="ai-set-pane hidden">
+    <div class="ai-set-tabs" role="tablist" aria-label="AI 设置分类">
       <button id="aiSetTabAssistants" class="ai-set-tab active" type="button" role="tab">助手</button>
       <button id="aiSetTabLook" class="ai-set-tab" type="button" role="tab">外观与阅读</button>
       <button id="aiSetTabApi" class="ai-set-tab" type="button" role="tab">API 设置</button>
@@ -2272,6 +2346,8 @@
       </div>
     </div>
 
+    </div>
+
     <div class="sheet-foot">
       <span class="spacer"></span>
       <button id="aiSettingsDone" type="button" class="primary">完成</button>
@@ -2306,21 +2382,21 @@
       <h2 id="autoTransTitle">自动翻译设置</h2>
       <button id="autoTransClose" class="mini" title="关闭">×</button>
     </div>
-    <p class="sheet-desc">开启「自动翻译」后，会从当前选中的句子开始逐句翻译并插入译文；你每阅读 Y 句，就会自动从上一轮最后一句的下一句开始继续下一轮，直到你点击「停止翻译」或离开当前文档（正在翻译中的句子会作废）。</p>
+    <p class="sheet-desc" id="autoSetDesc">开启「自动翻译」后，会从当前选中的句子开始逐句翻译并插入译文；你每阅读 Y 句，就会自动从上一轮最后一句的下一句开始继续下一轮，直到你点击「停止翻译」或离开当前文档（正在翻译中的句子会作废）。</p>
     <div class="ai-key-row">
-      <label for="autoSetX">每轮翻译：起始句之后再翻译 X 句（共 X+1 句）</label>
+      <label for="autoSetX" id="autoSetXLabel">每轮翻译：起始句之后再翻译 X 句（共 X+1 句）</label>
       <input id="autoSetX" type="number" min="0" max="30" step="1" value="5">
     </div>
     <div class="ai-key-row">
-      <label for="autoSetY">阅读 Y 句后，自动开始下一轮翻译</label>
+      <label for="autoSetY" id="autoSetYLabel">阅读 Y 句后，自动开始下一轮翻译</label>
       <input id="autoSetY" type="number" min="1" max="30" step="1" value="3">
     </div>
     <div class="ai-key-row">
-      <label for="autoSetCtx">翻译上下文：附带前面已翻译的句数（默认 5；设 0 则不带上下文）</label>
+      <label for="autoSetCtx" id="autoSetCtxLabel">翻译上下文：附带前面已翻译的句数（默认 5；设 0 则不带上下文）</label>
       <input id="autoSetCtx" type="number" min="0" max="20" step="1" value="5">
     </div>
     <div class="ai-key-row">
-      <label for="autoSetCtxChars">上下文最多附带字数（默认 500；控制 API 费用）</label>
+      <label for="autoSetCtxChars" id="autoSetCtxCharsLabel">上下文最多附带字数（默认 500；控制 API 费用）</label>
       <input id="autoSetCtxChars" type="number" min="100" max="5000" step="50" value="500">
     </div>
     <div class="ai-key-row">
@@ -2455,6 +2531,12 @@
 
 <div id="editPane" class="hidden" aria-label="编辑文档">
   <textarea id="editText" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="在此编辑正文（Markdown / 纯文本）…"></textarea>
+  <div id="editTransPane" class="edit-trans-pane hidden">
+    <div class="edit-trans-inner">
+      <div class="edit-trans-head">译文（可直接修改，清空即删除；逐句译文按句显示，段落译文按段显示）</div>
+      <div id="editTransList"></div>
+    </div>
+  </div>
   <div id="editFocusDim" class="hidden" aria-hidden="true">
     <div id="efdTop" class="efd"></div>
     <div id="efdBottom" class="efd"></div>
@@ -4261,7 +4343,7 @@
     btnStyle: DEFAULT_BTN_STYLE, skinOverrides: {}, pageWidth: 1160,
     keys: { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, bookmark: DEFAULT_KEYS.bookmark, ai: DEFAULT_KEYS.ai, voice: DEFAULT_KEYS.voice, files: DEFAULT_KEYS.files, bar: DEFAULT_KEYS.bar, fullscreen: DEFAULT_KEYS.fullscreen, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, focus: DEFAULT_KEYS.focus, home: DEFAULT_KEYS.home },
     tocOpen: true, barCollapsed: false, floatNav: null, floatPos: { prev: { x: 2, y: 58 }, next: { x: 98, y: 58 }, ai: { x: 2, y: 94 } }, focus: false, rail: true,
-    annotations: {}, marked: {}, bookmarks: {}, translations: {}, zhSpans: [], transEls: {}, curTransKey: '', appliedCur: -1,
+    annotations: {}, marked: {}, bookmarks: {}, translations: {}, paraTranslations: {}, paraSelKey: '', readingMode: 'sentence', defaultReadingMode: 'sentence', zhSpans: [], transEls: {}, paraEls: {}, curTransKey: '', appliedCur: -1,
     folders: [], folderOpen: {}, activeFolderId: ''
   };
   var capturing = null;
@@ -4525,18 +4607,20 @@
   }
 
   function renderBtnStyleUI() {
-    var box = $('btnStyleOpts');
-    if (!box) return;
-    box.innerHTML = '';
-    Object.keys(BUTTON_STYLES).forEach(function (id) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'btnstyle-opt' + (state.btnStyle === id ? ' active' : '');
-      b.dataset.btnstyle = id;
-      b.textContent = BUTTON_STYLES[id].name;
-      b.title = BUTTON_STYLES[id].desc;
-      b.addEventListener('click', function () { applyBtnStyle(id, true); b.blur(); });
-      box.appendChild(b);
+    var boxes = [$('btnStyleOpts'), $('setBtnStyleOpts')].filter(function (b) { return !!b; });
+    if (!boxes.length) return;
+    boxes.forEach(function (box) {
+      box.innerHTML = '';
+      Object.keys(BUTTON_STYLES).forEach(function (id) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btnstyle-opt' + (state.btnStyle === id ? ' active' : '');
+        b.dataset.btnstyle = id;
+        b.textContent = BUTTON_STYLES[id].name;
+        b.title = BUTTON_STYLES[id].desc;
+        b.addEventListener('click', function () { applyBtnStyle(id, true); b.blur(); });
+        box.appendChild(b);
+      });
     });
   }
 
@@ -4572,8 +4656,9 @@
   }
 
   function renderSkinDialog() {
-    var grid = $('skinGrid');
-    if (!grid) return;
+    var grids = [$('skinGrid'), $('setSkinGrid')].filter(function (g) { return !!g; });
+    if (!grids.length) return;
+    grids.forEach(function (grid) {
     grid.innerHTML = '';
     Object.keys(SKINS).forEach(function (id) {
       var sk = SKINS[id];
@@ -4603,14 +4688,34 @@
       });
       grid.appendChild(card);
     });
+    });
     renderBtnStyleUI();
   }
 
-  function openSkinDialog() {
+  function setSettingsTab(tab) {
+    if (tab !== 'ai') tab = 'look';
+    var lookOn = tab === 'look';
+    if ($('setTabLook')) { $('setTabLook').classList.toggle('active', lookOn); $('setTabLook').setAttribute('aria-selected', String(lookOn)); }
+    if ($('setTabAi')) { $('setTabAi').classList.toggle('active', !lookOn); $('setTabAi').setAttribute('aria-selected', String(!lookOn)); }
+    if ($('setPaneLook')) $('setPaneLook').classList.toggle('hidden', !lookOn);
+    if ($('setPaneAi')) $('setPaneAi').classList.toggle('hidden', lookOn);
+    if (lookOn) syncSettingsLookUI();
+  }
+  function syncSettingsLookUI() {
+    if ($('setSelFont')) $('setSelFont').value = state.font;
+    if ($('setFontVal')) $('setFontVal').textContent = String(state.fontSize);
+    if ($('setLhVal')) $('setLhVal').textContent = state.lineHeight.toFixed(1);
+    if ($('setPwVal')) $('setPwVal').textContent = String(state.pageWidth);
+    if ($('setDefaultMode')) $('setDefaultMode').value = state.defaultReadingMode === 'para' ? 'para' : 'sentence';
+  }
+  function openSettingsDialog(tab) {
     closeModals();
     renderSkinDialog();
-    skinDialogEl.classList.remove('hidden');
+    syncSettingsLookUI();
+    setSettingsTab(tab || 'look');
+    if (aiDialogEl) aiDialogEl.classList.remove('hidden');
   }
+  function openSkinDialog() { openSettingsDialog('look'); }
 
   /* ================= 快捷键工具 ================= */
   function normalizeKey(e) {
@@ -4739,6 +4844,7 @@
         btnStyle: state.btnStyle, pageWidth: state.pageWidth,
         font: state.font, fontSize: state.fontSize, lineHeight: state.lineHeight,
         showEn: state.showEn, keys: state.keys, tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatPos: state.floatPos, focus: state.focus, rail: state.rail,
+        readingMode: state.defaultReadingMode,
         activeId: state.activeId, updatedAt: state.settingsUpdatedAt
       }));
     } catch (e) {}
@@ -4798,6 +4904,7 @@
     state.floatPos = sanitizeFloatPos(s.floatPos);
     if (typeof s.focus === 'boolean') state.focus = s.focus;
     if (typeof s.rail === 'boolean') state.rail = s.rail;
+    if (s.readingMode === 'para' || s.readingMode === 'sentence') { state.defaultReadingMode = s.readingMode; state.readingMode = s.readingMode; }
     if (typeof s.activeId === 'string') state.activeId = s.activeId;
     if (typeof s.updatedAt === 'number') state.settingsUpdatedAt = s.updatedAt;
     dedupeKeys();
@@ -5051,7 +5158,7 @@
     var out = {};
     if (!obj || typeof obj !== 'object') return out;
     Object.keys(obj).forEach(function (k) {
-      if (!/^[hb]\d+(_\d+)?$/.test(String(k))) return;
+      if (!/^[hbp]\d+(_\d+)?$/.test(String(k))) return;
       var v = obj[k];
       if (typeof v !== 'string') return;
       v = v.trim();
@@ -5239,7 +5346,8 @@
     var updatedAt = Number(raw.updatedAt) || createdAt;
     var sig = (typeof raw.sig === 'string' && raw.sig.indexOf('h:') === 0) ? raw.sig : docSig(blocks);
     var translations = sanitizeTranslations(raw.translations);
-    var doc = { id: id, name: name, createdAt: createdAt, updatedAt: updatedAt, sig: sig, srcBlocks: blocks, cur: cur, annotations: annotations, marked: marked, bookmarks: bookmarks, translations: translations, total: total, sentVersion: 2, srcSel: !!raw.srcSel, folderId: typeof raw.folderId === 'string' ? raw.folderId : '' };
+    var paraTranslations = sanitizeTranslations(raw.paraTranslations);
+    var doc = { id: id, name: name, createdAt: createdAt, updatedAt: updatedAt, sig: sig, srcBlocks: blocks, cur: cur, annotations: annotations, marked: marked, bookmarks: bookmarks, translations: translations, paraTranslations: paraTranslations, total: total, sentVersion: 2, srcSel: !!raw.srcSel, folderId: typeof raw.folderId === 'string' ? raw.folderId : '' };
     if (legacy) upgradeLegacyDocIndices(doc, model, false);
     return doc;
   }
@@ -5866,6 +5974,11 @@
     state.marked = sanitizeMarked(Array.isArray(doc.marked) ? doc.marked : [], model.zhList.length);
     state.bookmarks = sanitizeMarked(Array.isArray(doc.bookmarks) ? doc.bookmarks : [], model.zhList.length);
     state.translations = sanitizeTranslations(doc.translations);
+    state.paraTranslations = sanitizeTranslations(doc.paraTranslations);
+    state.paraSelKey = '';
+    state.readingMode = opts.keepReadingMode
+      ? (state.readingMode === 'para' ? 'para' : 'sentence')
+      : (state.defaultReadingMode === 'para' ? 'para' : 'sentence');
     state.cur = -1;
     if (doc.cur >= model.zhList.length) doc.cur = 0;
     if (state.activeId !== doc.id) {
@@ -5880,6 +5993,7 @@
     try { resetNavSearch(); updateBookmarkButton(); } catch (eNs) {}
     setShowEn(state.showEn, false);
     showReaderView();
+    updateReadingModeUI();
     setBarCollapsed(state.barCollapsed, false);
     window.scrollTo(0, 0);
     setTocOpen(state.tocOpen, false);
@@ -5909,7 +6023,7 @@
       createdAt: now, updatedAt: now, sig: sig,
       srcBlocks: clean,
       cur: clamp(parseInt(startPos, 10) || 0, 0, model.zhList.length - 1),
-      annotations: {}, marked: [], bookmarks: [], translations: {}, total: model.zhList.length, sentVersion: 2, srcSel: docIncludeSource(), folderId: ''
+      annotations: {}, marked: [], bookmarks: [], translations: {}, paraTranslations: {}, total: model.zhList.length, sentVersion: 2, srcSel: docIncludeSource(), folderId: ''
     };
     state.allDocs.push(doc);
     idbPut(doc);
@@ -5936,6 +6050,7 @@
     doc.marked = markedArray();
     doc.bookmarks = bookmarksArray();
     doc.translations = state.translations || {};
+    doc.paraTranslations = state.paraTranslations || {};
     doc.total = state.zhList.length;
     doc.updatedAt = Date.now();
     state.docUpdatedAt = doc.updatedAt;
@@ -6085,18 +6200,201 @@
     return wrap;
   }
 
+  /* ================= 逐段阅读 / 段落译文 ================= */
+  function readingModeIsPara() { return state.readingMode === 'para'; }
+  function joinTextPieces(arr) {
+    var out = '';
+    for (var i = 0; i < (arr || []).length; i++) {
+      var t = String(arr[i] == null ? '' : arr[i]).trim();
+      if (!t) continue;
+      if (!out) out = t;
+      else if (/[\u3000-\u9fff\uff00-\uffef]$/.test(out) || /^[\u3000-\u9fff\uff00-\uffef]/.test(t)) out += t;
+      else out += ' ' + t;
+    }
+    return out;
+  }
+  function paraUnitsFromBlocks(blocks) {
+    var units = [];
+    blocks = blocks || [];
+    for (var b = 0; b < blocks.length; b++) {
+      var blk = blocks[b];
+      if (!blk) continue;
+      if (blk.kind === 'heading') {
+        if (blk.tkey && typeof blk.zhPos === 'number') {
+          units.push({ key: 'p' + b, blockIndex: b, kind: 'heading', positions: [blk.zhPos], keys: [blk.tkey], sourceText: cleanCoreText(blk.text || '').replace(/\s+/g, ' ').trim() });
+        }
+      } else if (blk.kind === 'body') {
+        var positions = [], keys = [], parts = [];
+        var segs = blk.segs || [];
+        for (var s = 0; s < segs.length; s++) {
+          var sg = segs[s];
+          if (!sg || !sg.tkey || typeof sg.zhPos !== 'number') continue;
+          positions.push(sg.zhPos);
+          keys.push(sg.tkey);
+          parts.push(cleanCoreText(sg.core || ''));
+        }
+        if (positions.length) units.push({ key: 'p' + b, blockIndex: b, kind: 'body', positions: positions, keys: keys, sourceText: joinTextPieces(parts) });
+      }
+    }
+    return units;
+  }
+  function aiParaUnits() { return paraUnitsFromBlocks(state.blocks || []); }
+  function paraUnitForBlock(b, units) {
+    units = units || aiParaUnits();
+    for (var i = 0; i < units.length; i++) if (units[i].blockIndex === b) return units[i];
+    return null;
+  }
+  function paraUnitForPosition(pos, units) {
+    if (!(pos >= 0 && state.zhList && state.zhList[pos])) return null;
+    var b = state.zhList[pos].block;
+    return paraUnitForBlock(b, units);
+  }
+  function paraCompleteTextForUnit(u) {
+    if (!u) return null;
+    if (state.paraTranslations && state.paraTranslations[u.key]) {
+      var pt = String(state.paraTranslations[u.key]).replace(/\s+/g, ' ').trim();
+      if (pt) return { text: pt, source: 'para' };
+    }
+    var parts = [];
+    for (var i = 0; i < u.positions.length; i++) {
+      var z = state.zhList[u.positions[i]];
+      var tr = z && z.key && state.translations && state.translations[z.key];
+      if (!tr) return null;
+      var t = String(tr).replace(/\s+/g, ' ').trim();
+      if (!t) return null;
+      parts.push(t);
+    }
+    if (!parts.length) return null;
+    return { text: joinTextPieces(parts), source: 'sentences' };
+  }
+  function paraCompleteTextForBlock(b) {
+    return paraCompleteTextForUnit(paraUnitForBlock(b));
+  }
+  function createParaTransEl(blockIndex, text) {
+    var d = document.createElement('div');
+    d.className = 'blk para-trans';
+    d.dataset.para = 'p' + blockIndex;
+    d.dataset.b = String(blockIndex);
+    d.textContent = text;
+    d.title = '段落译文（点击选中；可复制、让 AI 讲解；高亮与批注仍按句）';
+    return d;
+  }
+  function appendParaTransFrag(frag, b, unit) {
+    var info = paraCompleteTextForUnit(unit);
+    if (!info || !info.text) return;
+    var pe = createParaTransEl(b, info.text);
+    state.paraEls['p' + b] = pe;
+    frag.appendChild(pe);
+  }
+  function updateParaSelectionClasses() {
+    if (!contentEl) return;
+    var list = contentEl.querySelectorAll('.para-trans');
+    for (var i = 0; i < list.length; i++) {
+      var on = !!(readingModeIsPara() && state.paraSelKey && list[i].dataset.para === state.paraSelKey);
+      if (list[i].classList.contains('current') !== on) list[i].classList.toggle('current', on);
+    }
+  }
+  function refreshParaTransBlock(blockIndex) {
+    if (!readingModeIsPara() || !contentEl) return;
+    var src = contentEl.querySelector('.blk[data-b="' + blockIndex + '"]');
+    if (!src) return;
+    var old = contentEl.querySelector('.para-trans[data-para="p' + blockIndex + '"]');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (state.paraEls) delete state.paraEls['p' + blockIndex];
+    var info = paraCompleteTextForBlock(blockIndex);
+    if (!info || !info.text) { updateFocusOverlay(); return; }
+    var anchor = null;
+    try { anchor = transScrollAnchorCapture(); } catch (e0) {}
+    var el = createParaTransEl(blockIndex, info.text);
+    src.parentNode.insertBefore(el, src.nextSibling);
+    if (!state.paraEls) state.paraEls = {};
+    state.paraEls['p' + blockIndex] = el;
+    try { transScrollAnchorRestore(anchor); } catch (e1) {}
+    updateParaSelectionClasses();
+    updateFocusOverlay();
+  }
+  function updateReadingModeUI() {
+    var b = $('btnReadingMode');
+    if (!b) return;
+    var para = readingModeIsPara();
+    b.textContent = para ? '阅读：逐段' : '阅读：逐句';
+    b.title = para ? '当前为逐段阅读（点击切换到逐句阅读；需先停止自动翻译）' : '当前为逐句阅读（点击切换到逐段阅读；需先停止自动翻译）';
+    b.setAttribute('aria-pressed', String(para));
+  }
+  function setReadingMode(mode, opts) {
+    mode = mode === 'para' ? 'para' : 'sentence';
+    if (autoTrans && autoTrans.on) {
+      if (!opts || !opts.silent) toast('请先停止自动翻译，再切换逐句 / 逐段阅读');
+      return false;
+    }
+    if (state.readingMode === mode) { updateReadingModeUI(); return true; }
+    var oldEl = null, oldTop = null;
+    try { oldEl = (contentEl && !readerEl.classList.contains('hidden')) ? currentSelectionEl() : null; if (oldEl) oldTop = oldEl.getBoundingClientRect().top; } catch (e0) {}
+    if (state.docId) { try { persistCurrentDocNow(); } catch (eP) {} }
+    state.readingMode = mode;
+    state.paraSelKey = '';
+    if (contentEl && !readerEl.classList.contains('hidden') && state.blocks && state.blocks.length) {
+      renderContent();
+      state.appliedCur = -1;
+      goTo(state.cur >= 0 ? state.cur : 0, { scroll: false, initial: true });
+      var newEl = currentSelectionEl();
+      if (state.focus) { if (newEl) centerFocusSentence(newEl, true); }
+      else if (newEl && oldTop != null) {
+        try { var d = newEl.getBoundingClientRect().top - oldTop; if (Math.abs(d) > 1) window.scrollBy(0, d); } catch (e1) {}
+      }
+      updateFocusOverlay();
+    }
+    updateReadingModeUI();
+    if (!opts || !opts.silent) toast(state.readingMode === 'para' ? '已切换到逐段阅读（自动翻译将按段落进行）' : '已切换到逐句阅读');
+    return true;
+  }
+  function toggleReadingMode() { setReadingMode(readingModeIsPara() ? 'sentence' : 'para'); }
+
+  function selectParaTranslation(paraKey) {
+    if (!readingModeIsPara() || !paraKey) return;
+    var b = parseInt(String(paraKey).replace(/^p/, ''), 10);
+    if (!(b >= 0)) return;
+    state.paraSelKey = paraKey;
+    state.curTransKey = '';
+    var u = paraUnitForBlock(b);
+    if (u && u.positions.length) state.cur = u.positions[0];
+    applySegClasses();
+    updateProgress();
+    updateTocActive();
+    if (state.focus) { var el = currentSelectionEl(); if (el) centerFocusSentence(el, true); updateFocusOverlay(); }
+  }
+  function setParaTranslation(paraKey, text, opts) {
+    if (!paraKey) return;
+    var t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!state.paraTranslations) state.paraTranslations = {};
+    if (!t) delete state.paraTranslations[paraKey];
+    else state.paraTranslations[paraKey] = t.slice(0, 4000);
+    var b = parseInt(String(paraKey).replace(/^p/, ''), 10);
+    refreshParaTransBlock(b);
+    markCurrentDocDirty('content');
+    if (opts && opts.done) { try { opts.done(); } catch (e) {} }
+  }
+
   function renderContent() {
     contentEl.innerHTML = '';
     contentEl.classList.remove('seg-instant');
     var frag = document.createDocumentFragment();
     var zhSpans = [];
     state.transEls = {};
+    state.paraEls = {};
+    var paraMode = readingModeIsPara();
+    var paraUnitsMap = {};
+    if (paraMode) {
+      var pul = aiParaUnits();
+      for (var pui = 0; pui < pul.length; pui++) paraUnitsMap[pul[pui].blockIndex] = pul[pui];
+    }
     for (var b = 0; b < state.blocks.length; b++) {
       var blk = state.blocks[b];
       if (blk.kind === 'heading') {
         var hd = document.createElement('div');
         hd.className = 'blk heading lv' + Math.min(blk.level, 6);
         hd.dataset.h = String(blk.hIndex);
+        hd.dataset.b = String(b);
         if (typeof blk.zhPos === 'number' && blk.zhPos >= 0) {
           var hspan = document.createElement('span');
           hspan.className = 'seg zh';
@@ -6107,7 +6405,7 @@
           if (state.bookmarks[blk.zhPos]) hspan.classList.add('bookmarked');
           zhSpans[blk.zhPos] = hspan;
           hd.appendChild(hspan);
-          if (blk.tkey && state.translations[blk.tkey]) {
+          if (!paraMode && blk.tkey && state.translations[blk.tkey]) {
             var htel = createTransEl(blk.tkey, state.translations[blk.tkey], blk.zhPos);
             if (state.marked[blk.zhPos]) htel.classList.add('marked');
             if (state.bookmarks[blk.zhPos]) htel.classList.add('bookmarked');
@@ -6119,6 +6417,7 @@
           hd.textContent = blk.text;
         }
         frag.appendChild(hd);
+        if (paraMode) appendParaTransFrag(frag, b, paraUnitsMap[b]);
         continue;
       }
       if (blk.kind === 'image') {
@@ -6158,6 +6457,7 @@
       if (blk.mdStyle === 'quote') pcls += ' md-quote';
       if (blk.mdStyle === 'li') pcls += ' md-li';
       p.className = pcls;
+      p.dataset.b = String(b);
       if (blk.mdStyle === 'li') {
         var dep = parseInt(blk.liDepth, 10) || 0;
         p.style.paddingLeft = (1.6 + dep * 1.4) + 'em';
@@ -6193,7 +6493,7 @@
           zhSpans[seg.zhPos] = span;
         }
         p.appendChild(span);
-        if (seg.tkey && state.translations[seg.tkey]) {
+        if (!paraMode && seg.tkey && state.translations[seg.tkey]) {
           var bpos = (typeof seg.zhPos === 'number' ? seg.zhPos : -1);
           var btel = createTransEl(seg.tkey, state.translations[seg.tkey], bpos);
           if (bpos >= 0) {
@@ -6209,11 +6509,13 @@
         if (seg.trail) p.appendChild(document.createTextNode(seg.trail));
       }
       frag.appendChild(p);
+      if (paraMode) appendParaTransFrag(frag, b, paraUnitsMap[b]);
     }
     contentEl.appendChild(frag);
     state.zhSpans = zhSpans;
     state.appliedCur = -1;
     contentEl.classList.toggle('hide-en', !state.showEn);
+    updateParaSelectionClasses();
   }
 
   function applySegClasses() {
@@ -6229,7 +6531,8 @@
     // 跨度大时临时关闭过渡动画：否则成千上万个句子会同时跑颜色过渡，iPhone 上直接卡死/闪退
     var many = (to - from) > 60;
     if (many) contentEl.classList.add('seg-instant');
-    var curTransKey = state.curTransKey || '';
+    var paraActive = !!(state.paraSelKey && readingModeIsPara());
+    var curTransKey = paraActive ? '' : (state.curTransKey || '');
     for (var i = from; i <= to; i++) {
       var el = spans[i];
       var zEnt = state.zhList[i];
@@ -6237,7 +6540,7 @@
       var transHere = !!(keyI && state.translations[keyI]);
       var transCur = !!(transHere && curTransKey && keyI === curTransKey && i === cur);
       var wantRead = i < cur;
-      var wantCur = (i === cur) && !transCur;
+      var wantCur = (i === cur) && !transCur && !paraActive;
       var wantMark = !!state.marked[i];
       var wantBm = !!state.bookmarks[i];
       if (el) {
@@ -6264,6 +6567,7 @@
       }
     }
     state.appliedCur = cur;
+    updateParaSelectionClasses();
     if (many) {
       requestAnimationFrame(function () {
         requestAnimationFrame(function () { contentEl.classList.remove('seg-instant'); });
@@ -6390,9 +6694,10 @@
     pos = clamp(pos, 0, total - 1);
     // 跳转到链接目标后，如果读者又选中了别的句子，就收起左下角「返回原处」按钮，避免一直干扰阅读
     if (!opts.initial && !opts.keepLinkBack && pos !== prevCur0 && linkBackStack.length) clearLinkBack();
+    if (state.paraSelKey) state.paraSelKey = '';
     state.cur = pos;
     var zSel = state.zhList[pos];
-    var hasTrSel = !!(zSel && zSel.key && state.translations[zSel.key]);
+    var hasTrSel = !readingModeIsPara() && !!(zSel && zSel.key && state.translations[zSel.key]);
     var preferT = opts.preferTrans !== false;
     state.curTransKey = (preferT && hasTrSel) ? zSel.key : '';
     applySegClasses();
@@ -7126,6 +7431,10 @@
 
   function currentSelectionEl() {
     if (!contentEl) return null;
+    if (readingModeIsPara() && state.paraSelKey) {
+      var pe = contentEl.querySelector('.para-trans.current');
+      if (pe) return pe;
+    }
     return contentEl.querySelector('.trans.current') || contentEl.querySelector('.seg.current') || contentEl.querySelector('.seg.zh.current') || null;
   }
 
@@ -7242,6 +7551,7 @@
     $('lhVal').textContent = state.lineHeight.toFixed(1);
     if ($('pwVal')) $('pwVal').textContent = String(state.pageWidth);
     selFontEl.value = state.font;
+    try { syncSettingsLookUI(); } catch (eSetUI) {}
     try { if (editingDoc) { editMetricsReset(); editScheduleOverlays(); } } catch (eEditAp) {}
   }
 
@@ -7921,6 +8231,14 @@
     var hp = curBlock >= 0 ? aiHeadingPathFor(curBlock) : '';
     var pos = state.cur >= 0 ? ('第 ' + (state.cur + 1) + ' / ' + state.zhList.length + ' 句') : '';
     if (selText) return { text: selText.slice(0, 4000), from: 'drag', blockIdx: curBlock, headingPath: hp, posText: pos };
+    if (readingModeIsPara() && state.paraSelKey) {
+      var pB = parseInt(String(state.paraSelKey).replace(/^p/, ''), 10);
+      var pInfo = paraCompleteTextForBlock(pB);
+      if (pInfo && pInfo.text) {
+        var pUnit = paraUnitForBlock(pB);
+        return { text: pInfo.text, from: 'paraTrans', blockIdx: pB, headingPath: pB >= 0 ? aiHeadingPathFor(pB) : '', posText: pUnit && pUnit.positions.length ? ('第 ' + (pUnit.positions[0] + 1) + ' / ' + state.zhList.length + ' 句') : '', translated: true };
+      }
+    }
     if (state.cur >= 0 && state.zhList[state.cur]) {
       var zcur = state.zhList[state.cur];
       var useTr = !!(zcur.key && state.curTransKey === zcur.key && state.translations[zcur.key]);
@@ -9051,18 +9369,46 @@
     var y = parseInt(c.y, 10); if (!(y >= 1 && y <= 30)) y = 3;
     var ctx = parseInt(c.ctx, 10); if (!(ctx >= 0 && ctx <= 20)) ctx = 5;
     var ctxChars = parseInt(c.ctxChars, 10); if (!(ctxChars >= 100 && ctxChars <= 5000)) ctxChars = 500;
-    _autoCfgCache = { x: x, y: y, ctx: ctx, ctxChars: ctxChars };
+    var pc = (c.para && typeof c.para === 'object') ? c.para : {};
+    var px = parseInt(pc.x, 10); if (!(px >= 0 && px <= 20)) px = 2;
+    var py = parseInt(pc.y, 10); if (!(py >= 1 && py <= 20)) py = 1;
+    var pctx = parseInt(pc.ctx, 10); if (!(pctx >= 0 && pctx <= 20)) pctx = 2;
+    var pctxChars = parseInt(pc.ctxChars, 10); if (!(pctxChars >= 100 && pctxChars <= 10000)) pctxChars = 1500;
+    _autoCfgCache = { x: x, y: y, ctx: ctx, ctxChars: ctxChars, para: { x: px, y: py, ctx: pctx, ctxChars: pctxChars } };
     return _autoCfgCache;
   }
   function aiGetAutoCfg() { return _autoCfgCache || aiLoadAutoCfg(); }
+  function aiAutoCfgForMode(mode) {
+    var cfg = aiGetAutoCfg();
+    if (mode === 'para') return cfg.para || { x: 2, y: 1, ctx: 2, ctxChars: 1500 };
+    return { x: cfg.x, y: cfg.y, ctx: cfg.ctx, ctxChars: cfg.ctxChars };
+  }
   function aiSaveAutoCfg(cfg) {
-    var x = parseInt(cfg.x, 10); if (!(x >= 0 && x <= 30)) x = 5;
-    var y = parseInt(cfg.y, 10); if (!(y >= 1 && y <= 30)) y = 3;
-    var ctx = parseInt(cfg.ctx, 10); if (!(ctx >= 0 && ctx <= 20)) ctx = 5;
-    var ctxChars = parseInt(cfg.ctxChars, 10); if (!(ctxChars >= 100 && ctxChars <= 5000)) ctxChars = 500;
-    _autoCfgCache = { x: x, y: y, ctx: ctx, ctxChars: ctxChars };
+    var cur = _autoCfgCache || aiLoadAutoCfg();
+    function num(v, fb) { var n = parseInt(v, 10); return isNaN(n) ? fb : n; }
+    var x = num(cfg.x !== undefined ? cfg.x : cur.x, 5); if (!(x >= 0 && x <= 30)) x = 5;
+    var y = num(cfg.y !== undefined ? cfg.y : cur.y, 3); if (!(y >= 1 && y <= 30)) y = 3;
+    var ctx = num(cfg.ctx !== undefined ? cfg.ctx : cur.ctx, 5); if (!(ctx >= 0 && ctx <= 20)) ctx = 5;
+    var ctxChars = num(cfg.ctxChars !== undefined ? cfg.ctxChars : cur.ctxChars, 500); if (!(ctxChars >= 100 && ctxChars <= 5000)) ctxChars = 500;
+    var pin = (cfg.para && typeof cfg.para === 'object') ? cfg.para : (cur.para || {});
+    var px = num(pin.x, 2); if (!(px >= 0 && px <= 20)) px = 2;
+    var py = num(pin.y, 1); if (!(py >= 1 && py <= 20)) py = 1;
+    var pctx = num(pin.ctx, 2); if (!(pctx >= 0 && pctx <= 20)) pctx = 2;
+    var pctxChars = num(pin.ctxChars, 1500); if (!(pctxChars >= 100 && pctxChars <= 10000)) pctxChars = 1500;
+    _autoCfgCache = { x: x, y: y, ctx: ctx, ctxChars: ctxChars, para: { x: px, y: py, ctx: pctx, ctxChars: pctxChars } };
     try { localStorage.setItem(AUTO_TRANS_LS, JSON.stringify(_autoCfgCache)); } catch (e) {}
     autoTransSyncSettingsUI();
+  }
+  function aiSaveAutoCfgForMode(mode, patch) {
+    var cfg = aiGetAutoCfg();
+    if (mode === 'para') {
+      var pp = cfg.para || { x: 2, y: 1, ctx: 2, ctxChars: 1500 };
+      var np = { x: pp.x, y: pp.y, ctx: pp.ctx, ctxChars: pp.ctxChars };
+      for (var k in patch) if (patch.hasOwnProperty(k)) np[k] = patch[k];
+      aiSaveAutoCfg({ x: cfg.x, y: cfg.y, ctx: cfg.ctx, ctxChars: cfg.ctxChars, para: np });
+    } else {
+      aiSaveAutoCfg({ x: patch.x !== undefined ? patch.x : cfg.x, y: patch.y !== undefined ? patch.y : cfg.y, ctx: patch.ctx !== undefined ? patch.ctx : cfg.ctx, ctxChars: patch.ctxChars !== undefined ? patch.ctxChars : cfg.ctxChars, para: cfg.para });
+    }
   }
 
   function autoProgressShow(label) {
@@ -9188,24 +9534,9 @@
   }
   function aiSetTranslation(key, text) { return insertTranslationSmooth(key, text, { animate: false }); }
 
-  function aiTranslateUserContent(text, pos) {
-    var cfg = aiGetAutoCfg();
-    var n = cfg.ctx | 0;
-    var maxChars = cfg.ctxChars | 0;
-    if (n <= 0 || maxChars <= 0) return text;
-    var zl = state.zhList || [];
-    var pairs = [];
-    for (var i = pos - 1; i >= 0 && pairs.length < n; i--) {
-      var z = zl[i];
-      if (!z || !z.key) continue;
-      var tr = state.translations && state.translations[z.key];
-      if (!tr) continue;
-      var src = cleanCoreText(z.core).replace(/\s+/g, ' ').trim();
-      var dst = String(tr).replace(/\s+/g, ' ').trim();
-      if (!src || !dst) continue;
-      pairs.unshift({ src: src, dst: dst });
-    }
-    if (!pairs.length) return text;
+  function aiWrapTranslateContext(text, pairs, n, maxChars) {
+    n = n | 0; maxChars = maxChars | 0;
+    if (n <= 0 || maxChars <= 0 || !pairs || !pairs.length) return text;
     var picked = [], used = 0;
     for (var j = pairs.length - 1; j >= 0; j--) {
       var p = pairs[j];
@@ -9234,6 +9565,46 @@
     lines.push('【当前待翻译原文】');
     lines.push(text);
     return lines.join('\n');
+  }
+  function aiTranslateUserContent(text, pos) {
+    var cfg = aiAutoCfgForMode('sentence');
+    var n = cfg.ctx | 0;
+    var maxChars = cfg.ctxChars | 0;
+    if (n <= 0 || maxChars <= 0) return text;
+    var zl = state.zhList || [];
+    var pairs = [];
+    for (var i = pos - 1; i >= 0 && pairs.length < n; i--) {
+      var z = zl[i];
+      if (!z || !z.key) continue;
+      var tr = state.translations && state.translations[z.key];
+      if (!tr) continue;
+      var src = cleanCoreText(z.core).replace(/\s+/g, ' ').trim();
+      var dst = String(tr).replace(/\s+/g, ' ').trim();
+      if (!src || !dst) continue;
+      pairs.unshift({ src: src, dst: dst });
+    }
+    return aiWrapTranslateContext(text, pairs, n, maxChars);
+  }
+  function aiTranslateParaUserContent(text, blockIndex) {
+    var cfg = aiAutoCfgForMode('para');
+    var n = cfg.ctx | 0;
+    var maxChars = cfg.ctxChars | 0;
+    if (n <= 0 || maxChars <= 0) return text;
+    var units = aiParaUnits();
+    var ui = -1;
+    for (var i = 0; i < units.length; i++) if (units[i].blockIndex === blockIndex) { ui = i; break; }
+    if (ui < 0) return text;
+    var pairs = [];
+    for (var j = ui - 1; j >= 0 && pairs.length < n; j--) {
+      var u = units[j];
+      var info = paraCompleteTextForUnit(u);
+      if (!info || !info.text) continue;
+      var src = u.sourceText || '';
+      var dstP = String(info.text).replace(/\s+/g, ' ').trim();
+      if (!src || !dstP) continue;
+      pairs.unshift({ src: src, dst: dstP });
+    }
+    return aiWrapTranslateContext(text, pairs, n, maxChars);
   }
   function aiTranslateRawCall(text, onDelta, onDone, onError, ctxPos) {
     var target = aiTranslateTarget();
@@ -9293,11 +9664,57 @@
     if (res && res.error === 'no-key') { clearInterval(singleTransTimer); singleTransTimer = null; autoProgressHide(); }
   }
 
+  function aiTranslateParagraphManual(blockIndex, retranslate) {
+    if (ai.streaming) { toast('AI 正在生成中，请稍候再翻译'); return; }
+    if (autoTrans.on) { toast('自动翻译正在进行中，请先停止自动翻译'); return; }
+    var u = paraUnitForBlock(blockIndex);
+    if (!u) { toast('这一块没有可翻译的段落'); return; }
+    if (!retranslate && paraCompleteTextForUnit(u)) { toast('此段已有译文；要重译请用右键「重新翻译此段」'); return; }
+    var text = u.sourceText || '';
+    if (!text) return;
+    var target = aiTranslateTarget();
+    if (!target.key) { openAiDialog(aiNoKeyMsg('translate'), 'api', 'translate'); return; }
+    if (!target.model) { toast('翻译 API 还没有设置模型'); return; }
+    var seq = ++singleTransSeq;
+    var got = '';
+    if (transAnim.active) transFinishAnim();
+    autoProgressShow((retranslate ? '重新翻译此段' : '翻译此段'));
+    if (singleTransTimer) clearInterval(singleTransTimer);
+    singleTransTimer = setInterval(function () {
+      if (seq !== singleTransSeq) return;
+      var cur = parseFloat(($('autoTransPct') || {}).textContent) || 0;
+      if (cur < 90) autoProgressSet(cur + Math.max(0.5, (90 - cur) * 0.04));
+    }, 120);
+    var userContent = aiTranslateParaUserContent(text, blockIndex);
+    var tg = {};
+    for (var k in target) tg[k] = target[k];
+    tg.noGlobalController = true;
+    var ctrl = aiCallAPI([{ role: 'system', content: aiTranslateSystemPrompt() }, { role: 'user', content: userContent }], tg.model,
+      function (d) { if (seq !== singleTransSeq) return; got += d; var cur = parseFloat(($('autoTransPct') || {}).textContent) || 0; if (cur < 93) autoProgressSet(cur + 1.5); },
+      function () {},
+      function () {
+        if (seq !== singleTransSeq) return;
+        clearInterval(singleTransTimer); singleTransTimer = null;
+        autoProgressSet(100);
+        var tr = String(got || '').replace(/\s+/g, ' ').trim();
+        if (!tr) { autoProgressHide(); toast('翻译没有返回内容，请重试'); return; }
+        setParaTranslation(u.key, tr, { done: function () { autoProgressHide(); toast(retranslate ? '已重新翻译本段' : '已翻译本段并显示在原文下方'); } });
+      },
+      function (err) {
+        if (seq !== singleTransSeq) return;
+        clearInterval(singleTransTimer); singleTransTimer = null;
+        autoProgressHide();
+        toast('翻译失败：' + aiErrorText(err, target.providerName));
+      }, tg);
+  }
+
   /* ---------- 自动翻译引擎 ---------- */
   var autoTrans = {
     on: false, docId: '', busy: false, seq: 0, controller: null,
     roundStart: -1, roundEnd: -1, lastTranslated: -1,
     readCount: 0, lastReadPos: -1, currentPos: -1, timer: null, pct: 0,
+    paraUnits: [], roundStartPara: -1, roundEndPara: -1, lastTranslatedPara: -1,
+    readParaCount: 0, lastReadPara: -1,
     refreshModelSelect: null
   };
   function autoTransUpdateUI() {
@@ -9306,7 +9723,7 @@
       btn.textContent = autoTrans.on ? '停止翻译' : '自动翻译';
       btn.setAttribute('aria-pressed', String(autoTrans.on));
       btn.classList.toggle('active', autoTrans.on);
-      btn.title = autoTrans.on ? '正在自动翻译，点击停止' : '自动翻译（从当前选中的句子开始）';
+      btn.title = autoTrans.on ? '正在自动翻译，点击停止' : ('自动翻译（从当前选中的' + (readingModeIsPara() ? '段落' : '句子') + '开始）');
     }
   }
   function autoTransStop(silent) {
@@ -9322,6 +9739,8 @@
     autoTrans.currentPos = -1;
     autoTrans.roundStart = -1; autoTrans.roundEnd = -1; autoTrans.lastTranslated = -1;
     autoTrans.readCount = 0; autoTrans.lastReadPos = -1;
+    autoTrans.paraUnits = []; autoTrans.roundStartPara = -1; autoTrans.roundEndPara = -1; autoTrans.lastTranslatedPara = -1;
+    autoTrans.readParaCount = 0; autoTrans.lastReadPara = -1;
     autoTransUpdateUI();
     if (was && !silent) toast('已停止自动翻译');
   }
@@ -9338,15 +9757,15 @@
         toast('已翻译到文档末尾，自动翻译结束');
         return;
       }
-      var cfg = aiGetAutoCfg();
+      var cfg = aiAutoCfgForMode('sentence');
       if (autoTrans.readCount >= cfg.y) {
         autoTransStartRound(autoTrans.lastTranslated + 1);
       }
       return;
     }
     var z = state.zhList[pos];
-    if (!z || !z.key) { autoTrans.lastTranslated = pos; autoTransProcessNext(pos + 1); return; }
-    if (state.translations[z.key]) { autoTrans.lastTranslated = pos; autoTransProcessNext(pos + 1); return; }
+    if (!z || !z.key) { autoTrans.lastTranslated = pos; autoTrans.busy = false; autoTransProcessNext(pos + 1); return; }
+    if (state.translations[z.key]) { autoTrans.lastTranslated = pos; autoTrans.busy = false; autoTransProcessNext(pos + 1); return; }
     var target = aiTranslateTarget();
     if (!target.key) { autoTransStop(true); openAiDialog(aiNoKeyMsg('translate'), 'api', 'translate'); return; }
     if (!target.model) { autoTransStop(true); toast('翻译 API 还没有设置模型，自动翻译已停止'); return; }
@@ -9408,7 +9827,7 @@
     if (!autoTrans.on) return;
     var total = state.zhList.length;
     if (start >= total) { autoTransStop(true); toast('已翻译到文档末尾，自动翻译结束'); return; }
-    var cfg = aiGetAutoCfg();
+    var cfg = aiAutoCfgForMode('sentence');
     var count = Math.max(1, (cfg.x | 0) + 1);
     autoTrans.roundStart = start;
     autoTrans.roundEnd = Math.min(total - 1, start + count - 1);
@@ -9416,9 +9835,206 @@
     autoTrans.lastReadPos = state.cur >= 0 ? state.cur : start;
     autoTransProcessNext(start);
   }
+
+  /* ---------- 逐段自动翻译引擎 ---------- */
+  function autoTransFillParaMissing(pi, missing, subIdx, seq) {
+    if (!autoTrans.on || seq !== autoTrans.seq) return;
+    var units = autoTrans.paraUnits || [];
+    var u = units[pi];
+    if (!u) { autoTrans.busy = false; autoTransProcessPara(pi + 1); return; }
+    if (subIdx >= missing.length) {
+      if (autoTrans.timer) { clearInterval(autoTrans.timer); autoTrans.timer = null; }
+      autoProgressHide();
+      autoTrans.busy = false; autoTrans.controller = null;
+      refreshParaTransBlock(u.blockIndex);
+      autoTrans.lastTranslatedPara = pi;
+      autoTransProcessPara(pi + 1);
+      return;
+    }
+    var pos = missing[subIdx];
+    var z = state.zhList[pos];
+    if (!z || !z.key) { autoTransFillParaMissing(pi, missing, subIdx + 1, seq); return; }
+    if (state.translations[z.key]) { autoTransFillParaMissing(pi, missing, subIdx + 1, seq); return; }
+    var text = cleanCoreText(z.core).replace(/\s+/g, ' ').trim();
+    if (!text) { autoTransFillParaMissing(pi, missing, subIdx + 1, seq); return; }
+    var target = aiTranslateTarget();
+    if (!target.key) { autoTransStop(true); openAiDialog(aiNoKeyMsg('translate'), 'api', 'translate'); return; }
+    if (!target.model) { autoTransStop(true); toast('翻译 API 还没有设置模型，自动翻译已停止'); return; }
+    autoProgressShow('自动翻译 第 ' + (pi + 1) + ' / ' + units.length + ' 段');
+    if (autoTrans.timer) clearInterval(autoTrans.timer);
+    autoTrans.timer = setInterval(function () {
+      if (seq !== autoTrans.seq || !autoTrans.on) return;
+      if (autoTrans.pct < 90) autoProgressSet(autoTrans.pct + Math.max(0.5, (90 - autoTrans.pct) * 0.035));
+    }, 120);
+    var userContent = aiTranslateParaUserContent(text, u.blockIndex);
+    var got = '';
+    var tg = {};
+    for (var k in target) tg[k] = target[k];
+    tg.noGlobalController = true;
+    var ctrl = aiCallAPI([{ role: 'system', content: aiTranslateSystemPrompt() }, { role: 'user', content: userContent }], tg.model,
+      function (d) {
+        if (seq !== autoTrans.seq || !autoTrans.on) return;
+        got += d;
+        if (autoTrans.pct < 93) autoProgressSet(autoTrans.pct + 1.2);
+      },
+      function () {},
+      function () {
+        if (seq !== autoTrans.seq || !autoTrans.on) return;
+        if (autoTrans.timer) { clearInterval(autoTrans.timer); autoTrans.timer = null; }
+        autoProgressSet(100);
+        autoTrans.controller = null;
+        var tr = String(got || '').trim();
+        if (tr) {
+          state.translations[z.key] = tr.slice(0, 4000);
+          markCurrentDocDirty('content');
+        }
+        autoTransFillParaMissing(pi, missing, subIdx + 1, seq);
+      },
+      function (err) {
+        if (seq !== autoTrans.seq || !autoTrans.on) return;
+        if (autoTrans.timer) { clearInterval(autoTrans.timer); autoTrans.timer = null; }
+        autoProgressHide();
+        autoTrans.busy = false; autoTrans.controller = null;
+        var aborted = err && (err.name === 'AbortError' || /abort/i.test(String(err.message || '')));
+        if (!aborted) {
+          autoTransStop(true);
+          toast('自动翻译已停止：' + aiErrorText(err, target.providerName));
+        }
+      }, tg);
+    autoTrans.controller = ctrl;
+  }
+  function autoTransProcessPara(pi) {
+    if (!autoTrans.on) return;
+    if (autoTrans.docId !== state.docId) { autoTransStop(true); return; }
+    var units = autoTrans.paraUnits || [];
+    if (!units.length) { autoTransStop(true); return; }
+    if (pi > autoTrans.roundEndPara || pi >= units.length) {
+      autoTrans.busy = false;
+      autoTrans.lastTranslatedPara = Math.min(autoTrans.roundEndPara, units.length - 1);
+      autoTrans.controller = null;
+      if (autoTrans.lastTranslatedPara >= units.length - 1) {
+        autoTransStop(true);
+        toast('已翻译到文档末尾，自动翻译结束');
+        return;
+      }
+      var cfgP = aiAutoCfgForMode('para');
+      if (autoTrans.readParaCount >= cfgP.y) autoTransStartParaRound(autoTrans.lastTranslatedPara + 1);
+      return;
+    }
+    var u = units[pi];
+    if (!u) { autoTrans.lastTranslatedPara = pi; autoTransProcessPara(pi + 1); return; }
+    var complete = paraCompleteTextForUnit(u);
+    if (complete) { autoTrans.lastTranslatedPara = pi; autoTransProcessPara(pi + 1); return; }
+    var missing = [];
+    for (var i = 0; i < u.positions.length; i++) {
+      var z = state.zhList[u.positions[i]];
+      if (z && z.key && !state.translations[z.key]) missing.push(u.positions[i]);
+    }
+    // 一段里已有部分逐句译文：只补齐缺失的句子，全部完整后再显示整段译文
+    if (missing.length > 0 && missing.length < u.positions.length) {
+      autoTrans.busy = true;
+      autoTrans.currentPos = u.positions[0];
+      var seqF = ++autoTrans.seq;
+      autoProgressShow('自动翻译 第 ' + (pi + 1) + ' / ' + units.length + ' 段');
+      autoTransFillParaMissing(pi, missing, 0, seqF);
+      return;
+    }
+    var target = aiTranslateTarget();
+    if (!target.key) { autoTransStop(true); openAiDialog(aiNoKeyMsg('translate'), 'api', 'translate'); return; }
+    if (!target.model) { autoTransStop(true); toast('翻译 API 还没有设置模型，自动翻译已停止'); return; }
+    var text = u.sourceText || '';
+    if (!text) { autoTrans.lastTranslatedPara = pi; autoTransProcessPara(pi + 1); return; }
+    autoTrans.busy = true;
+    autoTrans.currentPos = u.positions[0] || 0;
+    var seq = ++autoTrans.seq;
+    autoProgressShow('自动翻译 第 ' + (pi + 1) + ' / ' + units.length + ' 段');
+    if (autoTrans.timer) clearInterval(autoTrans.timer);
+    autoTrans.timer = setInterval(function () {
+      if (seq !== autoTrans.seq || !autoTrans.on) return;
+      if (autoTrans.pct < 90) autoProgressSet(autoTrans.pct + Math.max(0.5, (90 - autoTrans.pct) * 0.035));
+    }, 120);
+    var userContent = aiTranslateParaUserContent(text, u.blockIndex);
+    var got = '';
+    var tg = {};
+    for (var k in target) tg[k] = target[k];
+    tg.noGlobalController = true;
+    var ctrl = aiCallAPI([{ role: 'system', content: aiTranslateSystemPrompt() }, { role: 'user', content: userContent }], tg.model,
+      function (d) {
+        if (seq !== autoTrans.seq || !autoTrans.on) return;
+        got += d;
+        if (autoTrans.pct < 93) autoProgressSet(autoTrans.pct + 1.2);
+      },
+      function () {},
+      function () {
+        if (seq !== autoTrans.seq || !autoTrans.on) return;
+        if (autoTrans.timer) { clearInterval(autoTrans.timer); autoTrans.timer = null; }
+        autoProgressSet(100);
+        autoTrans.controller = null;
+        var tr = String(got || '').replace(/\s+/g, ' ').trim();
+        if (!tr) { autoProgressHide(); autoTransProcessPara(pi + 1); return; }
+        setParaTranslation(u.key, tr, { done: function () {
+          if (seq !== autoTrans.seq || !autoTrans.on) return;
+          autoTrans.busy = false;
+          autoProgressHide();
+          autoTrans.lastTranslatedPara = pi;
+          autoTransProcessPara(pi + 1);
+        } });
+      },
+      function (err) {
+        if (seq !== autoTrans.seq || !autoTrans.on) return;
+        if (autoTrans.timer) { clearInterval(autoTrans.timer); autoTrans.timer = null; }
+        autoProgressHide();
+        autoTrans.busy = false; autoTrans.controller = null;
+        var aborted = err && (err.name === 'AbortError' || /abort/i.test(String(err.message || '')));
+        if (!aborted) {
+          autoTransStop(true);
+          toast('自动翻译已停止：' + aiErrorText(err, target.providerName));
+        }
+      }, tg);
+    autoTrans.controller = ctrl;
+  }
+  function autoTransStartParaRound(start) {
+    if (!autoTrans.on) return;
+    var units = autoTrans.paraUnits || [];
+    if (start >= units.length) { autoTransStop(true); toast('已翻译到文档末尾，自动翻译结束'); return; }
+    var cfg = aiAutoCfgForMode('para');
+    var count = Math.max(1, (cfg.x | 0) + 1);
+    autoTrans.roundStartPara = start;
+    autoTrans.roundEndPara = Math.min(units.length - 1, start + count - 1);
+    autoTrans.readParaCount = 0;
+    autoTrans.lastReadPara = units[start] ? units[start].blockIndex : -1;
+    autoTransProcessPara(start);
+  }
+  function autoTransStartPara(pos, silent) {
+    if (readerEl.classList.contains('hidden') || !state.docId) { if (!silent) toast('请先打开一本书'); return false; }
+    var target = aiTranslateTarget();
+    if (!target.key) { openAiDialog(aiNoKeyMsg('translate'), 'api', 'translate'); return false; }
+    var units = aiParaUnits();
+    if (!units.length) { if (!silent) toast('当前文档没有可翻译的段落'); return false; }
+    var block = (pos >= 0 && state.zhList[pos]) ? state.zhList[pos].block : -1;
+    var startIdx = -1;
+    for (var i = 0; i < units.length; i++) if (units[i].blockIndex === block) { startIdx = i; break; }
+    if (startIdx < 0) for (var j = 0; j < units.length; j++) if (units[j].blockIndex > block) { startIdx = j; break; }
+    if (startIdx < 0) startIdx = 0;
+    if (autoTrans.on) autoTransStop(true);
+    autoTrans.on = true;
+    autoTrans.docId = state.docId;
+    autoTrans.seq++;
+    autoTrans.busy = false;
+    autoTrans.controller = null;
+    autoTrans.paraUnits = units;
+    autoTrans.lastTranslatedPara = startIdx - 1;
+    autoTrans.lastReadPara = units[startIdx] ? units[startIdx].blockIndex : -1;
+    autoTrans.readParaCount = 0;
+    autoTransUpdateUI();
+    autoTransStartParaRound(startIdx);
+    if (!silent) toast('已开始逐段自动翻译（点「停止翻译」可停止）');
+    return true;
+  }
   function autoTransStart(pos, silent) {
     if (readerEl.classList.contains('hidden') || !state.docId) { if (!silent) toast('请先打开一本书'); return false; }
     if (!(pos >= 0 && pos < state.zhList.length)) { if (!silent) toast('请先选中一个句子'); return false; }
+    if (readingModeIsPara()) return autoTransStartPara(pos, silent);
     var target = aiTranslateTarget();
     if (!target.key) { openAiDialog(aiNoKeyMsg('translate'), 'api', 'translate'); return false; }
     if (autoTrans.on) autoTransStop(true);
@@ -9427,6 +10043,7 @@
     autoTrans.seq++;
     autoTrans.busy = false;
     autoTrans.controller = null;
+    autoTrans.paraUnits = [];
     autoTrans.lastTranslated = pos - 1;
     autoTrans.lastReadPos = state.cur >= 0 ? state.cur : pos;
     autoTrans.readCount = 0;
@@ -9449,9 +10066,26 @@
   }
   function autoTransOnRead(pos, prevPos) {
     if (!autoTrans.on || autoTrans.docId !== state.docId) return;
+    if (readingModeIsPara()) {
+      var units = autoTrans.paraUnits || [];
+      var z = state.zhList[pos];
+      if (!z || !units.length) return;
+      var pi = -1;
+      for (var i = 0; i < units.length; i++) if (units[i].blockIndex === z.block) { pi = i; break; }
+      if (pi < 0) return;
+      if (autoTrans.lastReadPara < 0) autoTrans.lastReadPara = pi;
+      if (pi > autoTrans.lastReadPara) autoTrans.readParaCount += Math.min(10, pi - autoTrans.lastReadPara);
+      autoTrans.lastReadPara = Math.max(autoTrans.lastReadPara, pi);
+      var cfgP = aiAutoCfgForMode('para');
+      if (autoTrans.readParaCount >= cfgP.y && !autoTrans.busy) {
+        var startP = autoTrans.lastTranslatedPara + 1;
+        if (startP >= 0 && startP < units.length) autoTransStartParaRound(startP);
+      }
+      return;
+    }
     if (pos > autoTrans.lastReadPos) autoTrans.readCount += Math.min(10, pos - autoTrans.lastReadPos);
     autoTrans.lastReadPos = Math.max(autoTrans.lastReadPos, pos);
-    var cfg = aiGetAutoCfg();
+    var cfg = aiAutoCfgForMode('sentence');
     if (autoTrans.readCount >= cfg.y && !autoTrans.busy) {
       var start = autoTrans.lastTranslated + 1;
       if (start >= 0 && start < state.zhList.length) autoTransStartRound(start);
@@ -9481,16 +10115,28 @@
     var hint = $('autoSetHint');
     if (hint) {
       var tg = aiChoiceTarget(cur);
-      var acfg = aiGetAutoCfg();
-      hint.textContent = '当前翻译使用：' + AI_API_SCOPE_NAME[tg.profile] + ' · ' + tg.providerName + ' · ' + (tg.model || '未设置模型') + (tg.key ? '' : '（未填写 Key，开启自动翻译时会提示去填写）') + '。当前上下文：前 ' + acfg.ctx + ' 句、最多 ' + acfg.ctxChars + ' 字。默认建议：每轮 6 句（X=5）、阅读 3 句后继续下一轮。';
+      var paraMode = readingModeIsPara();
+      var acfg = aiAutoCfgForMode(paraMode ? 'para' : 'sentence');
+      hint.textContent = '当前翻译使用：' + AI_API_SCOPE_NAME[tg.profile] + ' · ' + tg.providerName + ' · ' + (tg.model || '未设置模型') + (tg.key ? '' : '（未填写 Key，开启自动翻译时会提示去填写）') + '。' +
+        (paraMode ? ('当前为逐段模式：上下文前 ' + acfg.ctx + ' 段、最多 ' + acfg.ctxChars + ' 字；每轮 ' + ((acfg.x | 0) + 1) + ' 段、阅读 ' + acfg.y + ' 段后继续。')
+                  : ('当前为逐句模式：上下文前 ' + acfg.ctx + ' 句、最多 ' + acfg.ctxChars + ' 字；每轮 ' + ((acfg.x | 0) + 1) + ' 句、阅读 ' + acfg.y + ' 句后继续。'));
     }
   }
   function autoTransSyncSettingsUI() {
-    var cfg = aiGetAutoCfg();
-    if ($('autoSetX')) $('autoSetX').value = cfg.x;
-    if ($('autoSetY')) $('autoSetY').value = cfg.y;
+    var paraMode = readingModeIsPara();
+    var cfg = aiAutoCfgForMode(paraMode ? 'para' : 'sentence');
+    var unit = paraMode ? '段' : '句';
+    if ($('autoSetDesc')) $('autoSetDesc').textContent = paraMode
+      ? '当前为逐段阅读：开启「自动翻译」后，会从当前选中的句子所在自然段开始逐段翻译；你每阅读 Y 段，就会自动从上一轮最后一段的下一段开始继续下一轮，直到你点击「停止翻译」或离开当前文档。'
+      : '开启「自动翻译」后，会从当前选中的句子开始逐句翻译并插入译文；你每阅读 Y 句，就会自动从上一轮最后一句的下一句开始继续下一轮，直到你点击「停止翻译」或离开当前文档（正在翻译中的句子会作废）。';
+    if ($('autoSetXLabel')) $('autoSetXLabel').textContent = paraMode ? '每轮翻译：起始段之后再翻译 X 段（共 X+1 段）' : '每轮翻译：起始句之后再翻译 X 句（共 X+1 句）';
+    if ($('autoSetYLabel')) $('autoSetYLabel').textContent = '阅读 Y ' + unit + '后，自动开始下一轮翻译';
+    if ($('autoSetCtxLabel')) $('autoSetCtxLabel').textContent = paraMode ? '翻译上下文：附带前面已翻译的段数（默认 2；设 0 则不带上下文）' : '翻译上下文：附带前面已翻译的句数（默认 5；设 0 则不带上下文）';
+    if ($('autoSetCtxCharsLabel')) $('autoSetCtxCharsLabel').textContent = paraMode ? '上下文最多附带字数（默认 1500；控制 API 费用）' : '上下文最多附带字数（默认 500；控制 API 费用）';
+    if ($('autoSetX')) { $('autoSetX').max = paraMode ? '20' : '30'; $('autoSetX').value = cfg.x; }
+    if ($('autoSetY')) { $('autoSetY').max = paraMode ? '20' : '30'; $('autoSetY').value = cfg.y; }
     if ($('autoSetCtx')) $('autoSetCtx').value = cfg.ctx;
-    if ($('autoSetCtxChars')) $('autoSetCtxChars').value = cfg.ctxChars;
+    if ($('autoSetCtxChars')) { $('autoSetCtxChars').max = paraMode ? '10000' : '5000'; $('autoSetCtxChars').value = cfg.ctxChars; }
     autoTransRenderModelSelect();
   }
   function openAutoTransDialog() {
@@ -9505,22 +10151,25 @@
     bindButton($('autoTransClose'), closeModals);
     bindButton($('autoSetDone'), closeModals);
     dlg.addEventListener('click', function (e) { if (e.target === dlg) closeModals(); });
+    function curMode() { return readingModeIsPara() ? 'para' : 'sentence'; }
     if ($('autoSetX')) $('autoSetX').addEventListener('change', function () {
-      var cfg = aiGetAutoCfg(); aiSaveAutoCfg({ x: this.value, y: cfg.y, ctx: cfg.ctx, ctxChars: cfg.ctxChars });
-      toast('每轮将翻译 1 + ' + aiGetAutoCfg().x + ' 句');
+      var m = curMode(); aiSaveAutoCfgForMode(m, { x: this.value });
+      var c = aiAutoCfgForMode(m);
+      toast('每轮将翻译 1 + ' + c.x + (m === 'para' ? ' 段' : ' 句'));
     });
     if ($('autoSetY')) $('autoSetY').addEventListener('change', function () {
-      var cfg = aiGetAutoCfg(); aiSaveAutoCfg({ x: cfg.x, y: this.value, ctx: cfg.ctx, ctxChars: cfg.ctxChars });
-      toast('每阅读 ' + aiGetAutoCfg().y + ' 句后将自动继续下一轮');
+      var m = curMode(); aiSaveAutoCfgForMode(m, { y: this.value });
+      var c = aiAutoCfgForMode(m);
+      toast('每阅读 ' + c.y + (m === 'para' ? ' 段' : ' 句') + '后将自动继续下一轮');
     });
     if ($('autoSetCtx')) $('autoSetCtx').addEventListener('change', function () {
-      var cfg = aiGetAutoCfg(); aiSaveAutoCfg({ x: cfg.x, y: cfg.y, ctx: this.value, ctxChars: cfg.ctxChars });
-      var c = aiGetAutoCfg();
-      toast(c.ctx > 0 ? ('翻译上下文：将附带前 ' + c.ctx + ' 句已翻译内容') : '翻译上下文已关闭');
+      var m = curMode(); aiSaveAutoCfgForMode(m, { ctx: this.value });
+      var c = aiAutoCfgForMode(m);
+      toast(c.ctx > 0 ? ('翻译上下文：将附带前 ' + c.ctx + (m === 'para' ? ' 段' : ' 句') + '已翻译内容') : '翻译上下文已关闭');
     });
     if ($('autoSetCtxChars')) $('autoSetCtxChars').addEventListener('change', function () {
-      var cfg = aiGetAutoCfg(); aiSaveAutoCfg({ x: cfg.x, y: cfg.y, ctx: cfg.ctx, ctxChars: this.value });
-      toast('上下文最多附带 ' + aiGetAutoCfg().ctxChars + ' 字');
+      var m = curMode(); aiSaveAutoCfgForMode(m, { ctxChars: this.value });
+      toast('上下文最多附带 ' + aiAutoCfgForMode(m).ctxChars + ' 字');
     });
     if ($('autoSetModel')) $('autoSetModel').addEventListener('change', function () {
       var v = String(this.value || '').split('|');
@@ -10237,7 +10886,7 @@
     try { persistCurrentDocNow(); } catch (e) {}
     var doc = findDoc(state.docId);
     if (!doc) return;
-    try { openDocRecord(doc, { scroll: false, keepModals: true }); } catch (e2) {}
+    try { openDocRecord(doc, { scroll: false, keepModals: true, keepReadingMode: true }); } catch (e2) {}
     toast(on ? '已开启：方向键和鼠标可以选中原文了' : '已关闭：只选中中文句子');
   }
   function aiInitFromStorage() {
@@ -10255,6 +10904,9 @@
   function openAiDialog(msg, tab, apiScope) {
     closeModals();
     if (apiScope && AI_API_SCOPES.indexOf(apiScope) >= 0) aiApiScope = apiScope;
+    renderSkinDialog();
+    syncSettingsLookUI();
+    setSettingsTab('ai');
     aiSetApiScope(aiApiScope);
     setAiKeyMsg(msg || '');
     if ($('aiPromptEnabled')) $('aiPromptEnabled').checked = aiPromptEnabled();
@@ -10557,7 +11209,7 @@
             var doc = {
               id: uid(), name: uniqueDocName(rec.name || snippetName(clean)),
               createdAt: now, updatedAt: now, sig: sig, srcBlocks: clean,
-              cur: 0, annotations: {}, marked: [], bookmarks: [], translations: {}, total: model.zhList.length, sentVersion: 2, srcSel: false, folderId: ''
+              cur: 0, annotations: {}, marked: [], bookmarks: [], translations: {}, paraTranslations: {}, total: model.zhList.length, sentVersion: 2, srcSel: false, folderId: ''
             };
             state.allDocs.push(doc);
             idbPut(doc);
@@ -11105,6 +11757,65 @@
     ta.scrollTop = Math.max(0, Math.min(maxS, Math.round(mid - ta.clientHeight / 2)));
   }
 
+  function editCollectTransEntries() {
+    var entries = [];
+    var blocks = state.blocks || [];
+    for (var b = 0; b < blocks.length; b++) {
+      var blk = blocks[b];
+      if (!blk) continue;
+      var pkey = 'p' + b;
+      if (blk.kind === 'heading') {
+        if (!blk.tkey) continue;
+        var hcore = cleanCoreText(blk.text || '').replace(/\s+/g, ' ').trim();
+        if (state.paraTranslations && state.paraTranslations[pkey]) {
+          entries.push({ kind: 'para', key: pkey, text: String(state.paraTranslations[pkey]), core: hcore, srcIndex: blk.srcIndex, segIdx: 1, blockIndex: b, label: '标题译文（整段）' });
+        } else if (state.translations && state.translations[blk.tkey]) {
+          entries.push({ kind: 'sentence', key: blk.tkey, text: String(state.translations[blk.tkey]), core: hcore, srcIndex: blk.srcIndex, segIdx: 1, blockIndex: b, label: '标题译文' });
+        }
+      } else if (blk.kind === 'body') {
+        var unit = paraUnitForBlock(b);
+        if (state.paraTranslations && state.paraTranslations[pkey]) {
+          var pcore = unit ? cleanCoreText(unit.sourceText || '').replace(/\s+/g, ' ').trim() : '';
+          entries.push({ kind: 'para', key: pkey, text: String(state.paraTranslations[pkey]), core: pcore, srcIndex: blk.srcIndex, segIdx: 1, blockIndex: b, label: '段落译文（整段）' });
+        } else {
+          var segs = blk.segs || [];
+          for (var si = 0; si < segs.length; si++) {
+            var sg = segs[si];
+            if (!sg || !sg.tkey || !(state.translations && state.translations[sg.tkey])) continue;
+            entries.push({ kind: 'sentence', key: sg.tkey, text: String(state.translations[sg.tkey]), core: cleanCoreText(sg.core || '').replace(/\s+/g, ' ').trim(), srcIndex: blk.srcIndex, segIdx: si + 1, blockIndex: b, label: '句译文' });
+          }
+        }
+      }
+    }
+    return entries;
+  }
+  function editRenderTransPane() {
+    var pane = $('editTransPane'), list = $('editTransList');
+    editTransEntries = editCollectTransEntries();
+    if (!list) return;
+    list.innerHTML = '';
+    if (!editTransEntries.length) { if (pane) pane.classList.add('hidden'); return; }
+    if (pane) pane.classList.remove('hidden');
+    for (var i = 0; i < editTransEntries.length; i++) {
+      var ent = editTransEntries[i];
+      var item = document.createElement('div');
+      item.className = 'edit-trans-item';
+      var src = document.createElement('div');
+      src.className = 'edit-trans-src';
+      var snip = ent.core.length > 70 ? (ent.core.slice(0, 70) + '…') : ent.core;
+      src.textContent = ent.label + ' · ' + (snip || '（无原文预览）');
+      var ta = document.createElement('textarea');
+      ta.className = 'edit-trans-input';
+      ta.dataset.idx = String(i);
+      ta.spellcheck = false;
+      ta.rows = ent.kind === 'para' ? Math.min(5, Math.max(2, Math.ceil(String(ent.text).length / 46))) : 1;
+      ta.value = ent.text;
+      item.appendChild(src);
+      item.appendChild(ta);
+      list.appendChild(item);
+    }
+  }
+
   function updateEditButton() {
     var b = $('btnEditDoc');
     if (!b) return;
@@ -11127,10 +11838,12 @@
       if (se0) { var rr0 = se0.getBoundingClientRect(); preTop = rr0.top; preCenter = rr0.top + rr0.height / 2; }
     } catch (ePre) {}
     editingDoc = true;
-    editOriginalText = editBuildBilingualText();
+    editBlockBases = {};
+    editOriginalText = srcBlocksToMarkdown(state.srcBlocks);
     var ta = $('editText');
     ta.value = editOriginalText;
     editMetricsReset();
+    try { editRenderTransPane(); } catch (eTP) {}
     editFocusRange = null; editFocusFollowCaret = false;
     $('editPane').classList.remove('hidden');
     document.body.classList.add('edit-on');
@@ -11178,6 +11891,8 @@
     editOriginalText = '';
     editFocusRange = null; editFocusFollowCaret = false;
     editBlockBases = {}; editTransEntries = [];
+    var etp = $('editTransPane'); if (etp) etp.classList.add('hidden');
+    var etl = $('editTransList'); if (etl) etl.innerHTML = '';
     editMetricsReset();
     updateBarHeight();
     updateEditButton();
@@ -11209,15 +11924,22 @@
   function saveEditMode() {
     if (!editingDoc) return;
     var text = $('editText').value;
-    if (text === editOriginalText) {
+    var transInputs = Array.prototype.slice.call(document.querySelectorAll('#editTransList .edit-trans-input'));
+    var transChanged = false;
+    for (var ti0 = 0; ti0 < editTransEntries.length; ti0++) {
+      var ent0 = editTransEntries[ti0];
+      var inp0 = transInputs[ti0];
+      var nowVal = inp0 ? String(inp0.value || '').trim() : '';
+      if (nowVal !== String(ent0.text || '').trim()) { transChanged = true; break; }
+    }
+    if (text === editOriginalText && !transChanged) {
       leaveEditUI();
       restoreReadingAfterEdit();
       toast('已退出编辑（内容未改动）');
       return;
     }
-    var editParsed = editParseBilingualText(text);
     var clean = null;
-    try { clean = sanitizeSrcBlocks(parseMarkdownBlocks(editParsed.text)); } catch (e) { clean = null; }
+    try { clean = sanitizeSrcBlocks(parseMarkdownBlocks(text)); } catch (e) { clean = null; }
     if (!clean) { toast('没有读到可用文字，未保存'); return; }
     var model = null;
     try { model = buildDocument(clean, docIncludeSource()); } catch (e2) { model = null; }
@@ -11270,7 +11992,7 @@
       for (var k = 0; k < arr.length; k++) if (!usedBm[arr[k]]) { usedBm[arr[k]] = 1; remapBookmarks.push(arr[k]); break; }
     });
     remapBookmarks.sort(function (a, b) { return a - b; });
-    // 译文按“原句文字”重新定位到新段落结构中的 tkey
+    // 译文按“原句/原段文字”重新定位到新结构；编辑区下方译文若清空即删除
     function collectSegTextMap(blocks) {
       var map = {}, list = [];
       for (var bi = 0; bi < blocks.length; bi++) {
@@ -11292,41 +12014,60 @@
       var nk = newSegMap.list[nt], nv = newSegMap.map[nk];
       (newByText[nv] || (newByText[nv] = [])).push(nk);
     }
+    var newParaUnits = paraUnitsFromBlocks(model.blocks || []);
+    var newParaByText = {};
+    for (var pn = 0; pn < newParaUnits.length; pn++) {
+      var pv = cleanCoreText(newParaUnits[pn].sourceText || '').replace(/\s+/g, ' ').trim();
+      (newParaByText[pv] || (newParaByText[pv] = [])).push(newParaUnits[pn].key);
+    }
     var newBlocksBySrc = {};
     for (var nbi = 0; nbi < (model.blocks || []).length; nbi++) {
       var nblk = model.blocks[nbi];
-      if (nblk && typeof nblk.srcIndex === 'number') newBlocksBySrc[nblk.srcIndex] = nblk;
+      if (nblk && typeof nblk.srcIndex === 'number') newBlocksBySrc[nblk.srcIndex] = { blk: nblk, index: nbi };
     }
-    // 译文的唯一来源就是编辑框里的【译文 N】行：改了就更新，删行/清空就删除译文
-    var newTrans = {}, usedNewTr = {};
-    var markers = editParsed.markers || [];
-    for (var tmi = 0; tmi < markers.length; tmi++) {
-      var mk = markers[tmi];
-      var txNew = String(mk.text || '').trim();
+    var newTrans = {}, usedNewTr = {}, newPara = {}, usedNewPara = {};
+    for (var tmi = 0; tmi < editTransEntries.length; tmi++) {
+      var ent = editTransEntries[tmi];
+      var inp = transInputs[tmi];
+      var txNew = inp ? String(inp.value || '').trim() : '';
       if (!txNew) continue;
-      var ent = editTransEntries[tmi] || null;
-      if (!ent) continue;
-      var targetKey = '';
-      var ocNew = cleanCoreText(ent.core || '').replace(/\s+/g, ' ').trim();
-      var arrNT = newByText[ocNew];
-      if (arrNT) {
-        for (var atn = 0; atn < arrNT.length; atn++) {
-          if (!usedNewTr[arrNT[atn]]) { targetKey = arrNT[atn]; break; }
+      if (ent.kind === 'para') {
+        var targetP = '';
+        var ocP = cleanCoreText(ent.core || '').replace(/\s+/g, ' ').trim();
+        var arrP = newParaByText[ocP];
+        if (arrP) {
+          for (var ap = 0; ap < arrP.length; ap++) if (!usedNewPara[arrP[ap]]) { targetP = arrP[ap]; break; }
         }
-      }
-      if (!targetKey) {
-        var nblk2 = newBlocksBySrc[ent.srcIndex];
-        if (nblk2) {
-          if (nblk2.kind === 'heading' && nblk2.tkey && !usedNewTr[nblk2.tkey]) targetKey = nblk2.tkey;
-          else if (nblk2.kind === 'body' && nblk2.segs) {
-            var sgIdxN = (ent.segIdx || mk.num || 1) - 1;
-            if (sgIdxN < 0) sgIdxN = 0;
-            var sgNew = nblk2.segs[sgIdxN];
-            if (sgNew && sgNew.tkey && !usedNewTr[sgNew.tkey]) targetKey = sgNew.tkey;
+        if (!targetP) {
+          var ms = newBlocksBySrc[ent.srcIndex];
+          if (ms && ms.blk) {
+            var kp = 'p' + ms.index;
+            if (!usedNewPara[kp]) targetP = kp;
           }
         }
+        if (targetP) { usedNewPara[targetP] = 1; newPara[targetP] = txNew.slice(0, 4000); }
+      } else {
+        var targetKey = '';
+        var ocNew = cleanCoreText(ent.core || '').replace(/\s+/g, ' ').trim();
+        var arrNT = newByText[ocNew];
+        if (arrNT) {
+          for (var atn = 0; atn < arrNT.length; atn++) if (!usedNewTr[arrNT[atn]]) { targetKey = arrNT[atn]; break; }
+        }
+        if (!targetKey) {
+          var ms2 = newBlocksBySrc[ent.srcIndex];
+          var nblk2 = ms2 ? ms2.blk : null;
+          if (nblk2) {
+            if (nblk2.kind === 'heading' && nblk2.tkey && !usedNewTr[nblk2.tkey]) targetKey = nblk2.tkey;
+            else if (nblk2.kind === 'body' && nblk2.segs) {
+              var sgIdxN = (ent.segIdx || 1) - 1;
+              if (sgIdxN < 0) sgIdxN = 0;
+              var sgNew = nblk2.segs[sgIdxN];
+              if (sgNew && sgNew.tkey && !usedNewTr[sgNew.tkey]) targetKey = sgNew.tkey;
+            }
+          }
+        }
+        if (targetKey) { usedNewTr[targetKey] = 1; newTrans[targetKey] = txNew.slice(0, 4000); }
       }
-      if (targetKey) { usedNewTr[targetKey] = 1; newTrans[targetKey] = txNew.slice(0, 4000); }
     }
     var oldCur = state.cur;
     var oldCurCore = (oldCur >= 0 && oldZh[oldCur]) ? cleanCoreText(oldZh[oldCur].core) : '';
@@ -11340,6 +12081,7 @@
     doc.marked = remapMarked;
     doc.bookmarks = remapBookmarks;
     doc.translations = newTrans;
+    doc.paraTranslations = newPara;
     doc.cur = newCur;
     doc.sentVersion = 2;
     doc.srcSel = docIncludeSource();
@@ -11350,12 +12092,14 @@
     state.bookmarks = {};
     for (var bmi = 0; bmi < remapBookmarks.length; bmi++) state.bookmarks[remapBookmarks[bmi]] = 1;
     state.translations = newTrans;
+    state.paraTranslations = newPara;
+    state.paraSelKey = '';
     state.docUpdatedAt = now;
     state.docDirty = false;
     idbPut(doc);
     try { docIndexRebuild(doc); } catch (e) {}
     leaveEditUI();
-    try { openDocRecord(doc, { scroll: true }); } catch (e3) {}
+    try { openDocRecord(doc, { scroll: true, keepReadingMode: true }); } catch (e3) {}
     restoreReadingAfterEdit();
     if (lostAnn) toast('已保存修改；有 ' + lostAnn + ' 条批注因所在原句被改动无法定位，已移除');
     else toast('已保存修改，文档与 AI 检索索引已更新');
@@ -11560,7 +12304,9 @@
         var htr = transOf(b.tkey);
         if (htr) htr = deco(b.zhPos, htr, true);
         var hsrc = isMd ? (new Array(lv + 1).join('#') + ' ' + htxt) : htxt;
-        parts.push(htr ? (hsrc + '\n' + htr) : hsrc);
+        var hpara = (inclTrans && state.paraTranslations && state.paraTranslations['p' + bi]) ? String(state.paraTranslations['p' + bi]).replace(/\s+/g, ' ').trim() : '';
+        if (hpara) parts.push(hsrc + '\n' + hpara);
+        else parts.push(htr ? (hsrc + '\n' + htr) : hsrc);
       } else if (b.kind === 'code') {
         parts.push(isMd ? ('```' + (b.lang || '') + '\n' + String(b.text || '') + '\n```') : String(b.text || ''));
       } else if (b.kind === 'hr') {
@@ -11569,11 +12315,12 @@
         parts.push(String(b.text || ''));
       } else if (b.kind === 'body') {
         var segs = b.segs || [];
+        var pText = (inclTrans && state.paraTranslations && state.paraTranslations['p' + bi]) ? String(state.paraTranslations['p' + bi]).replace(/\s+/g, ' ').trim() : '';
         var hasTr = false;
         if (inclTrans) {
           for (var hti = 0; hti < segs.length; hti++) if (transOf(segs[hti].tkey)) { hasTr = true; break; }
         }
-        if (hasTr) {
+        if (hasTr && !pText) {
           var ind = '', mk = '';
           if (b.mdStyle === 'li') {
             var depT = parseInt(b.liDepth, 10) || 0;
@@ -11628,6 +12375,7 @@
             for (var q = 0; q < qlines.length; q++) qlines[q] = '> ' + qlines[q];
             sOut = qlines.join('\n');
           }
+          if (pText) sOut = sOut + (isMd ? '  \n' : '\n') + pText;
           parts.push(sOut);
         }
       }
@@ -11726,7 +12474,7 @@
       if (!text) return '';
       var style = {};
       if (st) for (var sk in st) style[sk] = st[sk];
-      if (isTrans) { style.color = accent; if (!style.size) style.size = 20; }
+      /* 导出文档不额外使用异色：译文保持与正文同色 */
       if (inclMarks && typeof idx === 'number' && idx >= 0 && marked[idx]) style.highlight = true;
       var out = runX(text, style);
       if (inclMarks && !isTrans && typeof idx === 'number' && idx >= 0) {
@@ -11747,8 +12495,9 @@
         var hsz = lv === 1 ? 36 : (lv === 2 ? 32 : (lv === 3 ? 28 : 24));
         var htxt = mdPlain(b.text || '');
         bodyXml.push(paraX(decoRun(htxt, b.zhPos, false, { bold: true, size: hsz }), spacing(120, 240)));
-        var htr = transOf(b.tkey);
-        if (htr) bodyXml.push(paraX(decoRun(htr, b.zhPos, true, {}), spacing(200)));
+        var hparaX = (inclTrans && state.paraTranslations && state.paraTranslations['p' + bi]) ? String(state.paraTranslations['p' + bi]).replace(/\s+/g, ' ').trim() : '';
+        var htr = hparaX || transOf(b.tkey);
+        if (htr) bodyXml.push(paraX(decoRun(htr, hparaX ? -1 : b.zhPos, true, {}), spacing(200)));
       } else if (b.kind === 'code') {
         bodyXml.push(paraX(runX(String(b.text || ''), { mono: true }), spacing(120)));
       } else if (b.kind === 'hr') {
@@ -11757,9 +12506,10 @@
         bodyXml.push(paraX(runX(String(b.text || ''), { mono: true }), spacing(120)));
       } else if (b.kind === 'body') {
         var segs = b.segs || [];
+        var pTextX = (inclTrans && state.paraTranslations && state.paraTranslations['p' + bi]) ? String(state.paraTranslations['p' + bi]).replace(/\s+/g, ' ').trim() : '';
         var hasTr = false;
         if (inclTrans) for (var hti = 0; hti < segs.length; hti++) if (transOf(segs[hti].tkey)) { hasTr = true; break; }
-        if (hasTr) {
+        if (hasTr && !pTextX) {
           for (var k2 = 0; k2 < segs.length; k2++) {
             var sg2 = segs[k2];
             var runs = '';
@@ -11789,7 +12539,12 @@
             var sg3 = segs[k3];
             runs2 += decoRun((sg3.lead || '') + mdPlain(sg3.core, sg3.links) + (sg3.trail || ''), sg3.zhPos, false, null);
           }
-          bodyXml.push(paraX(runs2, spacing(140)));
+          if (pTextX) {
+            bodyXml.push(paraX(runs2, spacing(80)));
+            bodyXml.push(paraX(runX(pTextX, {}), spacing(160)));
+          } else {
+            bodyXml.push(paraX(runs2, spacing(140)));
+          }
         }
       }
     }
@@ -11865,7 +12620,7 @@
     };
   }
   function exportHasAnyTranslation() {
-    try { return !!(state.translations && Object.keys(state.translations).length); } catch (e) { return false; }
+    try { return !!((state.translations && Object.keys(state.translations).length) || (state.paraTranslations && Object.keys(state.paraTranslations).length)); } catch (e) { return false; }
   }
   function updateExportHint() {
     var el = $('exportHint');
@@ -12443,7 +13198,7 @@
       name: uniqueDocName(name || snippetName(clean)),
       createdAt: now, updatedAt: now, sig: sig,
       srcBlocks: clean,
-      cur: 0, annotations: {}, marked: [], bookmarks: [], translations: {}, total: model.zhList.length, sentVersion: 2, srcSel: docIncludeSource(), folderId: folderId || ''
+      cur: 0, annotations: {}, marked: [], bookmarks: [], translations: {}, paraTranslations: {}, total: model.zhList.length, sentVersion: 2, srcSel: docIncludeSource(), folderId: folderId || ''
     };
     state.allDocs.push(doc);
     idbPut(doc);
@@ -12519,6 +13274,17 @@
 
   /* ================= 复制当前句 ================= */
   function copyCurrent() {
+    if (readingModeIsPara() && state.paraSelKey) {
+      var pB = parseInt(String(state.paraSelKey).replace(/^p/, ''), 10);
+      var pInfo = paraCompleteTextForBlock(pB);
+      if (pInfo && pInfo.text) {
+        var pDone = function (ok) { toast(ok ? '已复制段落译文' : '复制失败'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(pInfo.text).then(function () { pDone(true); }, function () { fallbackCopy(pInfo.text, pDone); });
+        } else fallbackCopy(pInfo.text, pDone);
+        return;
+      }
+    }
     if (state.cur < 0 || !state.zhList.length) return;
     var zc = state.zhList[state.cur];
     var isTrCur = !!(zc && zc.key && state.curTransKey === zc.key && state.translations[zc.key]);
@@ -12583,7 +13349,8 @@
       font: state.font, fontSize: state.fontSize, lineHeight: state.lineHeight,
       showEn: state.showEn,
       keys: { prev: state.keys.prev, next: state.keys.next, mark: state.keys.mark, bookmark: state.keys.bookmark, ai: state.keys.ai, voice: state.keys.voice, files: state.keys.files, bar: state.keys.bar, fullscreen: state.keys.fullscreen, en: state.keys.en, ann: state.keys.ann, toc: state.keys.toc, focus: state.keys.focus, home: state.keys.home },
-      tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatPos: state.floatPos, focus: state.focus, rail: state.rail
+      tocOpen: state.tocOpen, barCollapsed: state.barCollapsed, floatNav: state.floatNav, floatPos: state.floatPos, focus: state.focus, rail: state.rail,
+      readingMode: state.defaultReadingMode
     };
   }
 
@@ -12603,7 +13370,7 @@
           return {
             id: d.id, name: d.name, createdAt: d.createdAt, updatedAt: d.updatedAt,
             sig: d.sig, srcBlocks: d.srcBlocks, cur: d.cur,
-            annotations: d.annotations, marked: d.marked, bookmarks: d.bookmarks || [], translations: d.translations || {}, total: d.total, sentVersion: 2, srcSel: !!d.srcSel,
+            annotations: d.annotations, marked: d.marked, bookmarks: d.bookmarks || [], translations: d.translations || {}, paraTranslations: d.paraTranslations || {}, total: d.total, sentVersion: 2, srcSel: !!d.srcSel,
             folderId: d.folderId || ''
           };
         }),
@@ -12703,7 +13470,7 @@
           if (prevSel !== u.selectSource) { try { applySelectSourceToggle(); } catch (eSS) {} }
         }
         if (raw.autoTransCfg && typeof raw.autoTransCfg === 'object') {
-          aiSaveAutoCfg({ x: raw.autoTransCfg.x, y: raw.autoTransCfg.y, ctx: raw.autoTransCfg.ctx, ctxChars: raw.autoTransCfg.ctxChars });
+          aiSaveAutoCfg({ x: raw.autoTransCfg.x, y: raw.autoTransCfg.y, ctx: raw.autoTransCfg.ctx, ctxChars: raw.autoTransCfg.ctxChars, para: raw.autoTransCfg.para });
         }
       } catch (eAiRestore) {}
       var chatChanged = aiImportChatsData(raw.aiChats);
@@ -12748,6 +13515,7 @@
         if (s.floatPos && typeof s.floatPos === 'object') state.floatPos = sanitizeFloatPos(s.floatPos);
         if (typeof s.focus === 'boolean') state.focus = s.focus;
         if (typeof s.rail === 'boolean') state.rail = s.rail;
+        if (s.readingMode === 'para' || s.readingMode === 'sentence') { state.defaultReadingMode = s.readingMode; state.readingMode = s.readingMode; }
       }
       state.font = resolveFont(state.font);
       applyTheme();
@@ -12989,6 +13757,22 @@
     if (t.closest('#content')) {
       var selText = '';
       try { var s2 = window.getSelection ? window.getSelection() : null; if (s2 && !s2.isCollapsed) selText = String(s2).trim(); } catch (e1) {}
+      var paraHitCtx = t.closest('.para-trans');
+      if (paraHitCtx) {
+        var pkeyCtx = paraHitCtx.dataset.para || '';
+        var pbCtx = parseInt(String(pkeyCtx).replace(/^p/, ''), 10);
+        var pinfoCtx = paraCompleteTextForBlock(pbCtx);
+        var ptextCtx = pinfoCtx ? pinfoCtx.text : paraHitCtx.textContent;
+        var pItems = [];
+        pItems.push({ label: '复制段落译文', kbd: '⌘C', act: function () { ctxCopyText(ptextCtx); } });
+        pItems.push({ label: '讲解本段译文', act: function () { ctxOpenAiWithQuote({ text: ptextCtx, from: 'paraTrans', blockIdx: pbCtx, headingPath: aiHeadingPathFor(pbCtx), posText: '' }, 'explain'); } });
+        pItems.push({ label: '用语言助手解析本段译文', act: function () { ctxOpenAiWithQuote({ text: ptextCtx, from: 'paraTrans', blockIdx: pbCtx, headingPath: aiHeadingPathFor(pbCtx), posText: '' }, 'lang'); } });
+        pItems.push({ sep: true });
+        pItems.push({ label: '从此段开始自动翻译', act: function () { var u0 = paraUnitForBlock(pbCtx); if (u0 && u0.positions.length) autoTransStartAt(u0.positions[0]); } });
+        pItems.push({ label: '重新翻译此段', act: function () { aiTranslateParagraphManual(pbCtx, true); } });
+        ctxShowMenu(e, pItems);
+        return;
+      }
       var trHitCtx = t.closest('.trans');
       var seg = t.closest('.seg[data-i]');
       var sidx = -1, asTransCtx = false;
@@ -13014,9 +13798,16 @@
         var bmed = !!state.bookmarks[sidx];
         items3.push({ label: bmed ? '移除书签' : '添加书签', act: function () { goTo(sidx, { scroll: false }); if (!!state.bookmarks[sidx] === bmed) toggleBookmark(); } });
         items3.push({ label: '添加 / 编辑批注', act: function () { goTo(sidx, { scroll: false }); openAnnDialog(sidx); } });
-        items3.push({ label: '从此句开始自动翻译', act: function () { autoTransStartAt(sidx); } });
-        items3.push({ label: '翻译此句', act: function () { aiTranslateSentence(sidx, 'normal'); } });
-        items3.push({ label: '重新翻译此句', act: function () { aiTranslateSentence(sidx, 'retranslate'); } });
+        if (readingModeIsPara()) {
+          var pBlockCtx = state.zhList[sidx].block;
+          items3.push({ label: '从此段开始自动翻译', act: function () { autoTransStartAt(sidx); } });
+          items3.push({ label: '翻译此段', act: function () { aiTranslateParagraphManual(pBlockCtx, false); } });
+          items3.push({ label: '重新翻译此段', act: function () { aiTranslateParagraphManual(pBlockCtx, true); } });
+        } else {
+          items3.push({ label: '从此句开始自动翻译', act: function () { autoTransStartAt(sidx); } });
+          items3.push({ label: '翻译此句', act: function () { aiTranslateSentence(sidx, 'normal'); } });
+          items3.push({ label: '重新翻译此句', act: function () { aiTranslateSentence(sidx, 'retranslate'); } });
+        }
         items3.push({ label: '开始编辑', act: function () { goTo(sidx, { scroll: false }); enterEditMode(); } });
         items3.push({ label: '复制此句', act: function () {
           var zc = state.zhList[sidx];
@@ -13618,6 +14409,23 @@
   bindButton($('btnSkin'), openSkinDialog);
   bindButton($('btnFocus'), function () { setFocus(!state.focus); });
   bindButton($('btnSkinHome'), openSkinDialog);
+  if ($('btnReadingMode')) bindButton($('btnReadingMode'), toggleReadingMode);
+  if ($('setTabLook')) bindButton($('setTabLook'), function () { setSettingsTab('look'); });
+  if ($('setTabAi')) bindButton($('setTabAi'), function () { setSettingsTab('ai'); });
+  if ($('setSelFont')) $('setSelFont').addEventListener('change', function () { setFont(this.value, true); syncSettingsLookUI(); });
+  if ($('setFontDown')) bindButton($('setFontDown'), function () { setFontSize(state.fontSize - 1); syncSettingsLookUI(); });
+  if ($('setFontUp')) bindButton($('setFontUp'), function () { setFontSize(state.fontSize + 1); syncSettingsLookUI(); });
+  if ($('setLhDown')) bindButton($('setLhDown'), function () { setLineHeight(state.lineHeight - 0.1); syncSettingsLookUI(); });
+  if ($('setLhUp')) bindButton($('setLhUp'), function () { setLineHeight(state.lineHeight + 0.1); syncSettingsLookUI(); });
+  if ($('setPwDown')) bindButton($('setPwDown'), function () { setPageWidth(state.pageWidth - 60); syncSettingsLookUI(); });
+  if ($('setPwUp')) bindButton($('setPwUp'), function () { setPageWidth(state.pageWidth + 60); syncSettingsLookUI(); });
+  if ($('setDefaultMode')) $('setDefaultMode').addEventListener('change', function () {
+    state.defaultReadingMode = this.value === 'para' ? 'para' : 'sentence';
+    touchSettings();
+    if (readerEl.classList.contains('hidden')) state.readingMode = state.defaultReadingMode;
+    updateReadingModeUI();
+    toast('默认阅读模式已设为：' + (state.defaultReadingMode === 'para' ? '逐段阅读' : '逐句阅读'));
+  });
   bindButton($('skinClose'), closeModals);
   bindButton($('skinDone'), closeModals);
   skinDialogEl.addEventListener('click', function (e) {
@@ -13703,6 +14511,13 @@
     var imgHit = target && target.closest ? target.closest('.blk-img') : null;
     if (imgHit) {
       openImageViewer(imgHit.getAttribute('src'), imgHit.getAttribute('alt') || '');
+      return;
+    }
+    // 点击段落译文：整段选中（可复制 / AI 讲解）
+    var paraHit = target && target.closest ? target.closest('.para-trans') : null;
+    if (paraHit) {
+      var pk = paraHit.dataset.para;
+      if (pk) selectParaTranslation(pk);
       return;
     }
     // 点击正文里的超链接（如 EPUB 注释链接）：跳到目标位置
@@ -13925,7 +14740,7 @@
           srcBlocks: blocks,
           cur: clamp(parseInt(saved.cur, 10) || 0, 0, model.zhList.length - 1),
           annotations: sanitizeAnnotations(saved.ann || saved.annotations, model.zhList.length),
-          marked: mk, bookmarks: [], translations: {}, total: model.zhList.length, sentVersion: 2, srcSel: false, folderId: ''
+          marked: mk, bookmarks: [], translations: {}, paraTranslations: {}, total: model.zhList.length, sentVersion: 2, srcSel: false, folderId: ''
         };
         state.allDocs.push(doc);
         state.activeId = doc.id;
