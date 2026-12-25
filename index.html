@@ -1477,7 +1477,7 @@
   #aiSetFontSize{width:100%}
   #aiSetSelectSource{margin-top:4px}
   /* 译文（原句后） */
-  .trans{color:var(--accent);font-size:.93em;margin-left:.4em;border-left:2px solid var(--accent);padding-left:.35em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .trans{color:var(--accent);font-size:.93em;margin-left:.4em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
   /* 双语原文可选时的选中/高亮样式 */
   .seg.en[data-i]{cursor:pointer;color:var(--zh);font-size:1em}
   .seg.en[data-i]:hover{background:var(--hover)}
@@ -10803,6 +10803,10 @@
 
   function enterEditMode() {
     if (readerEl.classList.contains('hidden') || editingDoc) return;
+    if (autoTrans && autoTrans.on) {
+      toast('请先停止自动翻译，再进入编辑模式');
+      return;
+    }
     try { persistCurrentDocNow(); } catch (e) {}
     try { closeAiPanel(true); } catch (e) {}
     // 记住阅读模式中当前句的屏幕位置，进入编辑后对齐，避免画面跳动
