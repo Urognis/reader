@@ -737,9 +737,11 @@
   .backup-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .export-opts{margin:10px 0 2px}
   .export-opt-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--text)}
-  .export-radio{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
-  .export-radio input{margin:0}
-  #exportHint{margin:6px 0 0;font-size:12px;color:var(--en)}
+  .export-opt-row + .export-opt-row{margin-top:9px}
+  .export-opt-row select{min-height:34px;padding:5px 10px;font-size:14px;min-width:190px}
+  .export-radio,.export-check{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:14px;color:var(--text)}
+  .export-radio input,.export-check input{margin:0;width:16px;height:16px;accent-color:var(--accent)}
+  #exportHint{margin:7px 0 0;font-size:12px;color:var(--en);line-height:1.6}
   .install-hint{
     margin-top:10px;font-size:12px;line-height:1.75;letter-spacing:.02em;color:var(--text);
     background:var(--accent-weak);border-left:3px solid var(--accent);border-radius:3px;padding:8px 11px;
@@ -1682,8 +1684,8 @@
             <li><b>双语原文可选：</b>在 AI 设置 →「外观与阅读」里可开启（默认关闭）「双语阅读时可选中原文」；开启后方向键和鼠标可以选中英文等原文句子（而不只是中文译文）。</li>
             <li>右键菜单还提供「添加书签」「从此句开始自动翻译」「翻译此句」「重新翻译此句」「开始编辑」等操作；批注、高亮、书签与译文都只保存在阅读器自己的数据里，不会修改上传的源文件。</li>
             <li>标题和正文一样，可以点击选中、用 ↑/↓ 切换到、按 M 高亮、按 A 批注，也可以用 AI 讲解。</li>
-            <li>「编辑」按钮可修改正文文字（删除、输入、复制粘贴、撤销等）；保存后自动重新分句并更新 AI 检索索引。Markdown 文件直接编辑 Markdown 源文并重新渲染。</li>
-            <li>「导出」按钮可把当前文档导出为 Markdown（.md）或纯文本（.txt）：可选「含高亮与批注」（高亮写作 ==文字== 或【高亮】…【/高亮】，批注以〔批注：内容〕附在句后），也可选「不含高亮与批注」只导出干净原文。</li>
+            <li>「编辑」按钮可修改正文文字（删除、输入、复制粘贴、撤销等）；编辑视图会同时显示译文（每个段落下方的「【译文 N】…」行），可直接修改或删除译文，保存后阅读器内的译文同步更新并由自动重新分句、更新 AI 检索索引。Markdown 文件直接编辑 Markdown 源文并重新渲染。</li>
+            <li>「导出」按钮可选择格式 <b>Word（.docx）/ Markdown（.md）/ 纯文本（.txt）</b>，并独立勾选是否「保留译文」、是否「保留高亮与批注」。保留译文时按「原句 + 译文」成对输出；Markdown 高亮写作 ==文字==、批注以〔批注：内容〕附在句后，纯文本高亮写作【高亮】…【/高亮】，Word 版高亮用黄色底纹、译文用主题色。</li>
             <li>全应用使用自定义右键菜单：选中文字后可复制、讲解、用语言助手解析；编辑框可剪切/复制/粘贴/撤销；AI 回答上可复制、保存为笔记、重新生成。</li>
             <li>在阅读器里的<b>批注、高亮</b>只保存在阅读器自己的数据里，<b>不会修改你上传的源文件</b>；编辑模式保存的修改也只作用于阅读器内的副本。</li>
             <li>从 AI 回答保存的「笔记」单独放在主页「笔记」区，可编辑、可被 AI 检索，不并入「我的文件」。</li>
@@ -2050,18 +2052,24 @@
       <h2 id="exportTitle">导出文档</h2>
       <button id="exportClose" class="mini" title="关闭">×</button>
     </div>
-    <p class="sheet-desc">把当前文档导出成文件：可以只导出干净的原文，也可以把你在阅读器里做的高亮与批注一起导出（不会修改你上传的源文件）。</p>
+    <p class="sheet-desc">把当前文档导出成文件：选择格式，并勾选要保留的内容（不会修改你上传的源文件）。</p>
     <div class="export-opts">
       <div class="export-opt-row">
-        <span class="opt-label">格式</span>
-        <label class="export-radio"><input type="radio" name="exportFormat" value="md" checked> Markdown（.md）</label>
-        <label class="export-radio"><input type="radio" name="exportFormat" value="txt"> 纯文本（.txt）</label>
+        <label class="opt-label" for="exportFormatSelect">格式</label>
+        <select id="exportFormatSelect">
+          <option value="docx">Word 文档（.docx）</option>
+          <option value="md">Markdown（.md）</option>
+          <option value="txt">纯文本（.txt）</option>
+        </select>
       </div>
-      <p class="sheet-desc" id="exportHint">Markdown 版：高亮写作 ==文字==，批注以〔批注：内容〕附在句后。</p>
+      <div class="export-opt-row">
+        <label class="export-check"><input type="checkbox" id="exportIncludeTrans" checked> 保留译文</label>
+        <label class="export-check"><input type="checkbox" id="exportIncludeMarks" checked> 保留高亮与批注</label>
+      </div>
+      <p class="sheet-desc" id="exportHint"></p>
     </div>
     <div class="backup-row">
-      <button id="btnExportAnnotated" type="button" class="primary">导出（含高亮与批注）</button>
-      <button id="btnExportPlain" type="button">导出（不含高亮与批注）</button>
+      <button id="btnExportGo" type="button" class="primary">导出文件</button>
     </div>
     <div id="exportMsg" class="msg hidden" role="status"></div>
     <div class="sheet-foot">
@@ -10576,7 +10584,8 @@
       var pt = srcBlockToMarkdown(blocks[i]);
       if (pt !== null) pre.push(pt);
     }
-    var base = pre.length ? pre.join('\n\n').length + 2 : 0;
+    var plainBase = pre.length ? pre.join('\n\n').length + 2 : 0;
+    var base = (editBlockBases && typeof editBlockBases[sbi] === 'number') ? editBlockBases[sbi] : plainBase;
     var bsrc = blocks[sbi];
     if (blk && blk.kind === 'heading') {
       var lv = Math.max(1, Math.min(6, parseInt(bsrc.level, 10) || 1));
@@ -10619,14 +10628,74 @@
       }
     }
     var st0 = base;
-    try { st0 = editTextOffsetForZh(zhPos); } catch (e) { st0 = base; }
+    try { st0 = editTextOffsetForZh(zhPos) + (base - plainBase); } catch (e) { st0 = base; }
     return { start: st0, end: st0 };
+  }
+
+  // 编辑视图 = Markdown 原文 + 每个段落/标题后的译文行（【译文 N】…），保存时再拆回原文与译文
+  function editBuildBilingualText() {
+    var blocks = state.srcBlocks || [];
+    var out = '';
+    editBlockBases = {};
+    editTransEntries = [];
+    var bySrc = {};
+    for (var bi = 0; bi < (state.blocks || []).length; bi++) {
+      var mb = state.blocks[bi];
+      if (mb && typeof mb.srcIndex === 'number') (bySrc[mb.srcIndex] || (bySrc[mb.srcIndex] = [])).push(mb);
+    }
+    for (var si = 0; si < blocks.length; si++) {
+      var md = srcBlockToMarkdown(blocks[si]);
+      if (md === null) continue;
+      if (out) out += '\n\n';
+      editBlockBases[si] = out.length;
+      out += md;
+      var mbs = bySrc[si] || [];
+      var lines = [];
+      for (var mi = 0; mi < mbs.length; mi++) {
+        var mb2 = mbs[mi];
+        if (mb2.kind === 'heading') {
+          var tk = mb2.tkey;
+          if (tk && state.translations && state.translations[tk]) {
+            var tt = String(state.translations[tk]).replace(/\s+/g, ' ').trim();
+            if (tt) {
+              lines.push('【译文 1】' + tt);
+              editTransEntries.push({ key: tk, core: mb2.text || '', srcIndex: si, segIdx: 1, kind: 'heading' });
+            }
+          }
+        } else if (mb2.kind === 'body') {
+          var segs = mb2.segs || [];
+          for (var sgi = 0; sgi < segs.length; sgi++) {
+            var sg = segs[sgi];
+            if (!sg || !sg.tkey || !(state.translations && state.translations[sg.tkey])) continue;
+            var tx = String(state.translations[sg.tkey]).replace(/\s+/g, ' ').trim();
+            if (!tx) continue;
+            lines.push('【译文 ' + (sgi + 1) + '】' + tx);
+            editTransEntries.push({ key: sg.tkey, core: sg.core || '', srcIndex: si, segIdx: sgi + 1, kind: 'body' });
+          }
+        }
+      }
+      if (lines.length) out += '\n' + lines.join('\n');
+    }
+    return out;
+  }
+  function editParseBilingualText(raw) {
+    var lines = String(raw == null ? '' : raw).replace(/\r\n?/g, '\n').split('\n');
+    var kept = [], markers = [];
+    for (var i = 0; i < lines.length; i++) {
+      var m = lines[i].match(/^【译文(?:\s*(\d+))?】\s*(.*)$/);
+      if (m) {
+        markers.push({ num: parseInt(m[1], 10) || 1, text: String(m[2] || '').replace(/\s+$/, '') });
+      } else kept.push(lines[i]);
+    }
+    return { text: kept.join('\n'), markers: markers };
   }
 
   /* ---------- 编辑模式的排版对齐、明显光标与聚焦亮带 ---------- */
   var editMetrics = { text: null, cw: 0, lh: 0, fontKey: '', lines: [], counts: [], tops: [], total: 0, cache: Object.create(null) };
   var editFocusRange = null;
   var editFocusFollowCaret = false;
+  var editBlockBases = {};
+  var editTransEntries = [];
   var editPointCache = { key: '', x: 0, y: 0, h: 0 };
   var editOverlayRaf = 0;
   var editMirrorEl = null;
@@ -10816,7 +10885,7 @@
       if (se0) { var rr0 = se0.getBoundingClientRect(); preTop = rr0.top; preCenter = rr0.top + rr0.height / 2; }
     } catch (ePre) {}
     editingDoc = true;
-    editOriginalText = srcBlocksToMarkdown(state.srcBlocks);
+    editOriginalText = editBuildBilingualText();
     var ta = $('editText');
     ta.value = editOriginalText;
     editMetricsReset();
@@ -10832,7 +10901,7 @@
     var curPos0 = state.cur >= 0 ? state.cur : 0;
     var range = null;
     try { range = editTextRangeForZh(curPos0); } catch (eR) { range = null; }
-    if (!range) { var st = 0; try { st = editTextOffsetForZh(curPos0); } catch (eO) {} range = { start: st, end: st }; }
+    if (!range) range = { start: 0, end: 0 };
     range.start = Math.max(0, Math.min(editOriginalText.length, range.start));
     range.end = Math.max(range.start, Math.min(editOriginalText.length, range.end));
     editFocusRange = range;
@@ -10866,6 +10935,7 @@
     var cr = $('editCaret'); if (cr) cr.classList.remove('show');
     editOriginalText = '';
     editFocusRange = null; editFocusFollowCaret = false;
+    editBlockBases = {}; editTransEntries = [];
     editMetricsReset();
     updateBarHeight();
     updateEditButton();
@@ -10903,8 +10973,9 @@
       toast('已退出编辑（内容未改动）');
       return;
     }
+    var editParsed = editParseBilingualText(text);
     var clean = null;
-    try { clean = sanitizeSrcBlocks(parseMarkdownBlocks(text)); } catch (e) { clean = null; }
+    try { clean = sanitizeSrcBlocks(parseMarkdownBlocks(editParsed.text)); } catch (e) { clean = null; }
     if (!clean) { toast('没有读到可用文字，未保存'); return; }
     var model = null;
     try { model = buildDocument(clean, docIncludeSource()); } catch (e2) { model = null; }
@@ -10973,25 +11044,48 @@
       }
       return { map: map, list: list };
     }
-    var oldSegMap = collectSegTextMap(state.blocks || []);
     var newSegMap = collectSegTextMap(model.blocks || []);
     var newByText = {};
     for (var nt = 0; nt < newSegMap.list.length; nt++) {
       var nk = newSegMap.list[nt], nv = newSegMap.map[nk];
       (newByText[nv] || (newByText[nv] = [])).push(nk);
     }
-    var usedTr = {}, remapTrans = {};
-    Object.keys(oldTrans).forEach(function (ok) {
-      var txtT = oldTrans[ok];
-      if (!txtT) return;
-      var ov = oldSegMap.map[ok];
-      if (ov == null) return;
-      var arrT = newByText[ov];
-      if (!arrT) return;
-      for (var kt = 0; kt < arrT.length; kt++) {
-        if (!usedTr[arrT[kt]]) { usedTr[arrT[kt]] = 1; remapTrans[arrT[kt]] = txtT; break; }
+    var newBlocksBySrc = {};
+    for (var nbi = 0; nbi < (model.blocks || []).length; nbi++) {
+      var nblk = model.blocks[nbi];
+      if (nblk && typeof nblk.srcIndex === 'number') newBlocksBySrc[nblk.srcIndex] = nblk;
+    }
+    // 译文的唯一来源就是编辑框里的【译文 N】行：改了就更新，删行/清空就删除译文
+    var newTrans = {}, usedNewTr = {};
+    var markers = editParsed.markers || [];
+    for (var tmi = 0; tmi < markers.length; tmi++) {
+      var mk = markers[tmi];
+      var txNew = String(mk.text || '').trim();
+      if (!txNew) continue;
+      var ent = editTransEntries[tmi] || null;
+      if (!ent) continue;
+      var targetKey = '';
+      var ocNew = cleanCoreText(ent.core || '').replace(/\s+/g, ' ').trim();
+      var arrNT = newByText[ocNew];
+      if (arrNT) {
+        for (var atn = 0; atn < arrNT.length; atn++) {
+          if (!usedNewTr[arrNT[atn]]) { targetKey = arrNT[atn]; break; }
+        }
       }
-    });
+      if (!targetKey) {
+        var nblk2 = newBlocksBySrc[ent.srcIndex];
+        if (nblk2) {
+          if (nblk2.kind === 'heading' && nblk2.tkey && !usedNewTr[nblk2.tkey]) targetKey = nblk2.tkey;
+          else if (nblk2.kind === 'body' && nblk2.segs) {
+            var sgIdxN = (ent.segIdx || mk.num || 1) - 1;
+            if (sgIdxN < 0) sgIdxN = 0;
+            var sgNew = nblk2.segs[sgIdxN];
+            if (sgNew && sgNew.tkey && !usedNewTr[sgNew.tkey]) targetKey = sgNew.tkey;
+          }
+        }
+      }
+      if (targetKey) { usedNewTr[targetKey] = 1; newTrans[targetKey] = txNew.slice(0, 4000); }
+    }
     var oldCur = state.cur;
     var oldCurCore = (oldCur >= 0 && oldZh[oldCur]) ? cleanCoreText(oldZh[oldCur].core) : '';
     var newCur = 0;
@@ -11003,7 +11097,7 @@
     doc.annotations = remapAnn;
     doc.marked = remapMarked;
     doc.bookmarks = remapBookmarks;
-    doc.translations = remapTrans;
+    doc.translations = newTrans;
     doc.cur = newCur;
     doc.sentVersion = 2;
     doc.srcSel = docIncludeSource();
@@ -11013,7 +11107,7 @@
     for (var mi = 0; mi < remapMarked.length; mi++) state.marked[remapMarked[mi]] = 1;
     state.bookmarks = {};
     for (var bmi = 0; bmi < remapBookmarks.length; bmi++) state.bookmarks[remapBookmarks[bmi]] = 1;
-    state.translations = remapTrans;
+    state.translations = newTrans;
     state.docUpdatedAt = now;
     state.docDirty = false;
     idbPut(doc);
@@ -11189,19 +11283,28 @@
     return parts.join('\n\n');
   }
 
-  function exportAnnotatedText(fmt) {
-    var isMd = fmt !== 'txt';
+  function buildExportText(fmt, opts) {
+    opts = opts || {};
+    var isMd = fmt === 'md';
+    var inclMarks = opts.includeMarks !== false;
+    var inclTrans = !!opts.includeTrans;
     var marked = state.marked || {};
     var anns = state.annotations || {};
-    function deco(idx, txt) {
+    function deco(idx, txt, isTrans) {
       var out = txt;
-      if (typeof idx === 'number' && idx >= 0) {
+      if (inclMarks && typeof idx === 'number' && idx >= 0) {
         if (marked[idx]) out = isMd ? ('==' + out + '==') : ('【高亮】' + out + '【/高亮】');
-        var ann = anns[idx];
-        if (ann && ann.text && ann.text.trim()) out += '〔批注：' + ann.text.replace(/\s+/g, ' ').trim() + '〕';
+        if (!isTrans) {
+          var ann = anns[idx];
+          if (ann && ann.text && ann.text.trim()) out += '〔批注：' + ann.text.replace(/\s+/g, ' ').trim() + '〕';
+        }
       }
       return out;
     }
+    function transOf(tkey) {
+      return (inclTrans && tkey && state.translations && state.translations[tkey]) ? String(state.translations[tkey]).replace(/\s+/g, ' ').trim() : '';
+    }
+    function conv(core, links) { return isMd ? markedToMarkdown(core, links) : mdPlain(core, links); }
     var parts = [];
     var blocks = state.blocks || [];
     for (var bi = 0; bi < blocks.length; bi++) {
@@ -11212,7 +11315,10 @@
       } else if (b.kind === 'heading') {
         var lv = Math.max(1, Math.min(6, parseInt(b.level, 10) || 1));
         var htxt = deco(b.zhPos, b.text || '');
-        parts.push(isMd ? (new Array(lv + 1).join('#') + ' ' + htxt) : htxt);
+        var htr = transOf(b.tkey);
+        if (htr) htr = deco(b.zhPos, htr, true);
+        var hsrc = isMd ? (new Array(lv + 1).join('#') + ' ' + htxt) : htxt;
+        parts.push(htr ? (hsrc + '\n' + htr) : hsrc);
       } else if (b.kind === 'code') {
         parts.push(isMd ? ('```' + (b.lang || '') + '\n' + String(b.text || '') + '\n```') : String(b.text || ''));
       } else if (b.kind === 'hr') {
@@ -11221,37 +11327,250 @@
         parts.push(String(b.text || ''));
       } else if (b.kind === 'body') {
         var segs = b.segs || [];
-        var s = '';
-        for (var k = 0; k < segs.length; k++) {
-          var sg = segs[k];
-          if (sg.lead) s += sg.lead;
-          var t = isMd ? markedToMarkdown(sg.core, sg.links) : mdPlain(sg.core, sg.links);
-          if (typeof sg.zhPos === 'number') t = deco(sg.zhPos, t);
-          s += t;
-          if (sg.trail) s += sg.trail;
+        var hasTr = false;
+        if (inclTrans) {
+          for (var hti = 0; hti < segs.length; hti++) if (transOf(segs[hti].tkey)) { hasTr = true; break; }
         }
-        if (b.mdStyle === 'li') {
-          var dep = parseInt(b.liDepth, 10) || 0;
-          var ind = '';
-          for (var d = 0; d < dep; d++) ind += '  ';
-          if (isMd) {
-            var marker = b.liOrdered ? (b.liMarker || '1.') : '-';
-            if (b.liMarker === '☑') s = '[x] ' + s;
-            else if (b.liMarker === '☐') s = '[ ] ' + s;
-            s = ind + marker + ' ' + s;
-          } else {
-            var tmk = b.liOrdered ? (b.liMarker || '1.') : (b.liMarker === '☑' ? '☑' : b.liMarker === '☐' ? '☐' : '•');
-            s = ind + tmk + ' ' + s;
+        if (hasTr) {
+          var ind = '', mk = '';
+          if (b.mdStyle === 'li') {
+            var depT = parseInt(b.liDepth, 10) || 0;
+            for (var dT = 0; dT < depT; dT++) ind += '  ';
+            if (isMd) {
+              mk = b.liOrdered ? (b.liMarker || '1.') : '-';
+              if (b.liMarker === '☑') mk = '[x]';
+              else if (b.liMarker === '☐') mk = '[ ]';
+            } else {
+              mk = b.liOrdered ? (b.liMarker || '1.') : (b.liMarker === '☑' ? '☑' : b.liMarker === '☐' ? '☐' : '•');
+            }
           }
-        } else if (isMd && b.mdStyle === 'quote') {
-          var qlines = s.split('\n');
-          for (var q = 0; q < qlines.length; q++) qlines[q] = '> ' + qlines[q];
-          s = qlines.join('\n');
+          var quoteMd = isMd && b.mdStyle === 'quote';
+          for (var k2 = 0; k2 < segs.length; k2++) {
+            var sg2 = segs[k2];
+            var srcLine = (sg2.lead || '') + conv(sg2.core, sg2.links) + (sg2.trail || '');
+            if (typeof sg2.zhPos === 'number') srcLine = deco(sg2.zhPos, srcLine);
+            var trLine = transOf(sg2.tkey);
+            if (trLine && typeof sg2.zhPos === 'number') trLine = deco(sg2.zhPos, trLine, true);
+            var prefix = '';
+            if (b.mdStyle === 'li') prefix = ind + mk + ' ';
+            if (quoteMd) prefix = '> ';
+            var pairTxt = prefix + srcLine;
+            if (trLine) pairTxt += (isMd ? '  \n' : '\n') + (quoteMd ? '> ' : '') + trLine;
+            parts.push(pairTxt);
+          }
+        } else {
+          var sOut = '';
+          for (var k = 0; k < segs.length; k++) {
+            var sg = segs[k];
+            if (sg.lead) sOut += sg.lead;
+            var t = conv(sg.core, sg.links);
+            if (typeof sg.zhPos === 'number') t = deco(sg.zhPos, t);
+            sOut += t;
+            if (sg.trail) sOut += sg.trail;
+          }
+          if (b.mdStyle === 'li') {
+            var dep = parseInt(b.liDepth, 10) || 0;
+            var ind2 = '';
+            for (var d = 0; d < dep; d++) ind2 += '  ';
+            if (isMd) {
+              var marker = b.liOrdered ? (b.liMarker || '1.') : '-';
+              if (b.liMarker === '☑') sOut = '[x] ' + sOut;
+              else if (b.liMarker === '☐') sOut = '[ ] ' + sOut;
+              sOut = ind2 + marker + ' ' + sOut;
+            } else {
+              var tmk = b.liOrdered ? (b.liMarker || '1.') : (b.liMarker === '☑' ? '☑' : b.liMarker === '☐' ? '☐' : '•');
+              sOut = ind2 + tmk + ' ' + sOut;
+            }
+          } else if (isMd && b.mdStyle === 'quote') {
+            var qlines = sOut.split('\n');
+            for (var q = 0; q < qlines.length; q++) qlines[q] = '> ' + qlines[q];
+            sOut = qlines.join('\n');
+          }
+          parts.push(sOut);
         }
-        parts.push(s);
       }
     }
     return parts.join('\n\n');
+  }
+
+  function exportAccentHex() {
+    try {
+      var v = String(window.getComputedStyle(document.documentElement).getPropertyValue('--accent') || '').trim();
+      var m = v.match(/^#([0-9a-fA-F]{6})$/);
+      if (m) return m[1].toUpperCase();
+      m = v.match(/^#([0-9a-fA-F]{3})$/);
+      if (m) return (m[1].charAt(0) + m[1].charAt(0) + m[1].charAt(1) + m[1].charAt(1) + m[1].charAt(2) + m[1].charAt(2)).toUpperCase();
+    } catch (e) {}
+    return '1F5A8A';
+  }
+  function exportXmlEsc(x) {
+    return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function exportCrc32(bytes) {
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) {
+      crc ^= bytes[i];
+      for (var k = 0; k < 8; k++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xEDB88320 : 0);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function exportMakeZip(entries) {
+    var enc = new TextEncoder();
+    var parts = [], central = [], offset = 0;
+    function push16(arr, v) { arr.push(v & 0xFF, (v >>> 8) & 0xFF); }
+    function push32(arr, v) { arr.push(v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF); }
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      var name = enc.encode(e.name);
+      var data = (typeof e.data === 'string') ? enc.encode(e.data) : e.data;
+      var crc = exportCrc32(data);
+      var lh = [];
+      push32(lh, 0x04034b50); push16(lh, 20); push16(lh, 0x0800); push16(lh, 0);
+      push16(lh, 0); push16(lh, 0); push32(lh, crc); push32(lh, data.length); push32(lh, data.length);
+      push16(lh, name.length); push16(lh, 0);
+      var lhBytes = new Uint8Array(lh);
+      parts.push(lhBytes, name, data);
+      var ch = [];
+      push32(ch, 0x02014b50); push16(ch, 20); push16(ch, 20); push16(ch, 0x0800); push16(ch, 0);
+      push16(ch, 0); push16(ch, 0); push32(ch, crc); push32(ch, data.length); push32(ch, data.length);
+      push16(ch, name.length); push16(ch, 0); push16(ch, 0); push16(ch, 0); push16(ch, 0);
+      push32(ch, 0); push32(ch, offset);
+      central.push(new Uint8Array(ch), name);
+      offset += lhBytes.length + name.length + data.length;
+    }
+    var cdSize = 0;
+    for (var c = 0; c < central.length; c++) cdSize += central[c].length;
+    var eo = [];
+    push32(eo, 0x06054b50); push16(eo, 0); push16(eo, 0); push16(eo, entries.length); push16(eo, entries.length);
+    push32(eo, cdSize); push32(eo, offset); push16(eo, 0);
+    return new Blob(parts.concat(central, [new Uint8Array(eo)]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  }
+  function buildExportDocx(opts) {
+    opts = opts || {};
+    var inclMarks = opts.includeMarks !== false;
+    var inclTrans = !!opts.includeTrans;
+    var marked = state.marked || {};
+    var anns = state.annotations || {};
+    var accent = exportAccentHex();
+    function runX(text, st) {
+      st = st || {};
+      text = String(text == null ? '' : text);
+      if (!text) return '';
+      var rpr = '';
+      if (st.bold) rpr += '<w:b/><w:bCs/>';
+      if (st.italic) rpr += '<w:i/><w:iCs/>';
+      if (st.size) rpr += '<w:sz w:val="' + st.size + '"/><w:szCs w:val="' + st.size + '"/>';
+      if (st.color) rpr += '<w:color w:val="' + st.color + '"/>';
+      if (st.mono) rpr += '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:eastAsia="Consolas"/><w:sz w:val="20"/><w:szCs w:val="20"/>';
+      if (st.highlight) rpr += '<w:highlight w:val="yellow"/>';
+      var chunks = text.split('\n');
+      var inner = '';
+      for (var i = 0; i < chunks.length; i++) {
+        if (i) inner += '<w:br/>';
+        inner += '<w:t xml:space="preserve">' + exportXmlEsc(chunks[i]) + '</w:t>';
+      }
+      return '<w:r>' + (rpr ? '<w:rPr>' + rpr + '</w:rPr>' : '') + inner + '</w:r>';
+    }
+    function paraX(runs, pr) {
+      return '<w:p>' + (pr ? '<w:pPr>' + pr + '</w:pPr>' : '') + runs + '</w:p>';
+    }
+    function spacing(after, before) {
+      return '<w:spacing' + (before != null ? ' w:before="' + before + '"' : '') + ' w:after="' + after + '"/>';
+    }
+    function transOf(tkey) {
+      return (inclTrans && tkey && state.translations && state.translations[tkey]) ? String(state.translations[tkey]).replace(/\s+/g, ' ').trim() : '';
+    }
+    function decoRun(text, idx, isTrans, st) {
+      if (!text) return '';
+      var style = {};
+      if (st) for (var sk in st) style[sk] = st[sk];
+      if (isTrans) { style.color = accent; if (!style.size) style.size = 20; }
+      if (inclMarks && typeof idx === 'number' && idx >= 0 && marked[idx]) style.highlight = true;
+      var out = runX(text, style);
+      if (inclMarks && !isTrans && typeof idx === 'number' && idx >= 0) {
+        var ann = anns[idx];
+        if (ann && ann.text && ann.text.trim()) out += runX('〔批注：' + ann.text.replace(/\s+/g, ' ').trim() + '〕', { italic: true, color: '666666', size: 18 });
+      }
+      return out;
+    }
+    var bodyXml = [];
+    var blocks = state.blocks || [];
+    for (var bi = 0; bi < blocks.length; bi++) {
+      var b = blocks[bi];
+      if (!b) continue;
+      if (b.kind === 'image') {
+        bodyXml.push(paraX(runX(b.alt ? '[图片：' + b.alt + ']' : '[图片]', { italic: true, color: '666666' }), spacing(120)));
+      } else if (b.kind === 'heading') {
+        var lv = Math.max(1, Math.min(6, parseInt(b.level, 10) || 1));
+        var hsz = lv === 1 ? 36 : (lv === 2 ? 32 : (lv === 3 ? 28 : 24));
+        var htxt = mdPlain(b.text || '');
+        bodyXml.push(paraX(decoRun(htxt, b.zhPos, false, { bold: true, size: hsz }), spacing(120, 240)));
+        var htr = transOf(b.tkey);
+        if (htr) bodyXml.push(paraX(decoRun(htr, b.zhPos, true, {}), spacing(200)));
+      } else if (b.kind === 'code') {
+        bodyXml.push(paraX(runX(String(b.text || ''), { mono: true }), spacing(120)));
+      } else if (b.kind === 'hr') {
+        bodyXml.push(paraX(runX('———', { color: '888888' }), '<w:jc w:val="center"/><w:spacing w:after="120"/>'));
+      } else if (b.kind === 'table') {
+        bodyXml.push(paraX(runX(String(b.text || ''), { mono: true }), spacing(120)));
+      } else if (b.kind === 'body') {
+        var segs = b.segs || [];
+        var hasTr = false;
+        if (inclTrans) for (var hti = 0; hti < segs.length; hti++) if (transOf(segs[hti].tkey)) { hasTr = true; break; }
+        if (hasTr) {
+          for (var k2 = 0; k2 < segs.length; k2++) {
+            var sg2 = segs[k2];
+            var runs = '';
+            if (b.mdStyle === 'li' && k2 === 0) {
+              var dep2 = parseInt(b.liDepth, 10) || 0;
+              var indS = '';
+              for (var d2 = 0; d2 < dep2; d2++) indS += '    ';
+              var mk2 = b.liOrdered ? (b.liMarker || '1.') : (b.liMarker === '☑' ? '☑' : b.liMarker === '☐' ? '☐' : '•');
+              runs += runX(indS + mk2 + ' ', {});
+            }
+            var srcTxt = (sg2.lead || '') + mdPlain(sg2.core, sg2.links) + (sg2.trail || '');
+            runs += decoRun(srcTxt, sg2.zhPos, false, null);
+            var trTxt = transOf(sg2.tkey);
+            if (trTxt) runs += '<w:br/>' + decoRun(trTxt, sg2.zhPos, true, null);
+            bodyXml.push(paraX(runs, spacing(160)));
+          }
+        } else {
+          var runs2 = '';
+          if (b.mdStyle === 'li') {
+            var dep3 = parseInt(b.liDepth, 10) || 0;
+            var ind3 = '';
+            for (var d3 = 0; d3 < dep3; d3++) ind3 += '    ';
+            var mk3 = b.liOrdered ? (b.liMarker || '1.') : (b.liMarker === '☑' ? '☑' : b.liMarker === '☐' ? '☐' : '•');
+            runs2 += runX(ind3 + mk3 + ' ', {});
+          }
+          for (var k3 = 0; k3 < segs.length; k3++) {
+            var sg3 = segs[k3];
+            runs2 += decoRun((sg3.lead || '') + mdPlain(sg3.core, sg3.links) + (sg3.trail || ''), sg3.zhPos, false, null);
+          }
+          bodyXml.push(paraX(runs2, spacing(140)));
+        }
+      }
+    }
+    var docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<w:body>' + bodyXml.join('') +
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>' +
+      '</w:body></w:document>';
+    var ctXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+      '</Types>';
+    var relsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+      '</Relationships>';
+    return exportMakeZip([
+      { name: '[Content_Types].xml', data: ctXml },
+      { name: '_rels/.rels', data: relsXml },
+      { name: 'word/document.xml', data: docXml }
+    ]);
   }
 
   function exportSafeBaseName() {
@@ -11259,8 +11578,7 @@
     return n || '文档';
   }
 
-  function saveTextFile(fname, text, mime) {
-    var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+  function saveBlobFile(fname, blob) {
     if (window.ReaderAndroid && typeof window.ReaderAndroid.saveFile === 'function') {
       var fr = new FileReader();
       fr.onload = function () {
@@ -11280,6 +11598,9 @@
     a.click();
     setTimeout(function () { try { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {} }, 1500);
   }
+  function saveTextFile(fname, text, mime) {
+    saveBlobFile(fname, new Blob([text], { type: mime || 'text/plain;charset=utf-8' }));
+  }
 
   function setExportMsg(msg) {
     var el = $('exportMsg');
@@ -11289,18 +11610,37 @@
   }
 
   function exportSelectedFormat() {
-    var radios = document.querySelectorAll('input[name="exportFormat"]');
-    var fmt = 'md';
-    for (var i = 0; i < radios.length; i++) if (radios[i].checked) fmt = radios[i].value;
-    return fmt === 'txt' ? 'txt' : 'md';
+    var el = $('exportFormatSelect');
+    var v = el ? String(el.value || '') : 'md';
+    if (v === 'docx' || v === 'txt' || v === 'md') return v;
+    return 'md';
   }
-
+  function exportSelectedOptions() {
+    return {
+      format: exportSelectedFormat(),
+      includeTrans: !!($('exportIncludeTrans') && $('exportIncludeTrans').checked),
+      includeMarks: !!($('exportIncludeMarks') && $('exportIncludeMarks').checked)
+    };
+  }
+  function exportHasAnyTranslation() {
+    try { return !!(state.translations && Object.keys(state.translations).length); } catch (e) { return false; }
+  }
   function updateExportHint() {
     var el = $('exportHint');
     if (!el) return;
-    el.textContent = exportSelectedFormat() === 'txt'
-      ? '纯文本版：高亮写作【高亮】文字【/高亮】，批注以〔批注：内容〕附在句后。'
-      : 'Markdown 版：高亮写作 ==文字==，批注以〔批注：内容〕附在句后。';
+    var o = exportSelectedOptions();
+    var fmtName = o.format === 'docx' ? 'Word 版' : (o.format === 'md' ? 'Markdown 版' : '纯文本版');
+    var bits = [];
+    if (o.includeTrans) {
+      if (!exportHasAnyTranslation()) bits.push('当前文档还没有译文，导出时不会多出译文行');
+      else bits.push(o.format === 'docx' ? '保留译文：每句原文下方紧跟译文（主题色）' : '保留译文：每句原文下方紧跟一行译文，句与句之间空一行');
+    } else bits.push('不导出译文');
+    if (o.includeMarks) {
+      if (o.format === 'docx') bits.push('高亮以黄色底纹标注，批注附在句后');
+      else if (o.format === 'md') bits.push('高亮写作 ==文字==，批注以〔批注：内容〕附在句后');
+      else bits.push('高亮写作【高亮】文字【/高亮】，批注以〔批注：内容〕附在句后');
+    } else bits.push('不含高亮与批注');
+    el.textContent = fmtName + '：' + bits.join('；') + '。';
   }
 
   function openExportDialog() {
@@ -11312,15 +11652,37 @@
     if (exportDialogEl) exportDialogEl.classList.remove('hidden');
   }
 
-  function exportDocFile(includeMarks) {
+  function exportSuffixName(o) {
+    var bits = [];
+    if (o.includeTrans) bits.push('含译文');
+    if (o.includeMarks) bits.push('含高亮批注');
+    if (!bits.length) return '（纯原文）';
+    return '（' + bits.join('+') + '）';
+  }
+
+  function exportDocFile() {
     if (editingDoc) { toast('请先保存或取消编辑，再导出'); return; }
     if (!state.docId || !state.blocks || !state.blocks.length) { toast('当前没有可导出的文档'); return; }
-    var fmt = exportSelectedFormat();
-    var isMd = fmt === 'md';
-    var text = includeMarks ? exportAnnotatedText(fmt) : (isMd ? srcBlocksToMarkdown(state.srcBlocks) : srcBlocksToPlainText(state.srcBlocks));
+    var o = exportSelectedOptions();
+    var suffix = exportSuffixName(o);
+    if (o.format === 'docx') {
+      try {
+        var blob = buildExportDocx(o);
+        var fnameD = exportSafeBaseName() + suffix + '.docx';
+        saveBlobFile(fnameD, blob);
+        setExportMsg('已导出：' + fnameD);
+        toast('已导出：' + fnameD);
+      } catch (eDocx) {
+        setExportMsg('导出 Word 失败：' + (eDocx && eDocx.message ? eDocx.message : String(eDocx)));
+      }
+      return;
+    }
+    var isMd = o.format === 'md';
+    var anyOpt = o.includeTrans || o.includeMarks;
+    var text = anyOpt ? buildExportText(o.format, o) : (isMd ? srcBlocksToMarkdown(state.srcBlocks) : srcBlocksToPlainText(state.srcBlocks));
     if (!text || !text.replace(/\s+/g, '')) { setExportMsg('没有可导出的内容'); toast('没有可导出的内容'); return; }
     text = text.replace(/\s+$/, '') + '\n';
-    var fname = exportSafeBaseName() + (includeMarks ? '（含高亮批注）' : '（纯原文）') + (isMd ? '.md' : '.txt');
+    var fname = exportSafeBaseName() + suffix + (isMd ? '.md' : '.txt');
     saveTextFile(fname, text, isMd ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8');
     setExportMsg('已导出：' + fname);
     toast('已导出：' + fname);
@@ -13010,10 +13372,10 @@
   exportDialogEl.addEventListener('click', function (e) {
     if (e.target === exportDialogEl) closeModals();
   });
-  bindButton($('btnExportAnnotated'), function () { exportDocFile(true); });
-  bindButton($('btnExportPlain'), function () { exportDocFile(false); });
-  var exportFmtRadios = document.querySelectorAll('input[name="exportFormat"]');
-  for (var efi = 0; efi < exportFmtRadios.length; efi++) exportFmtRadios[efi].addEventListener('change', updateExportHint);
+  bindButton($('btnExportGo'), exportDocFile);
+  if ($('exportFormatSelect')) $('exportFormatSelect').addEventListener('change', updateExportHint);
+  if ($('exportIncludeTrans')) $('exportIncludeTrans').addEventListener('change', updateExportHint);
+  if ($('exportIncludeMarks')) $('exportIncludeMarks').addEventListener('change', updateExportHint);
   bindButton($('btnBackupExport'), exportLiteBackup);
   bindButton($('btnBackupImport'), function () {
     $('backupFileInput').value = '';
