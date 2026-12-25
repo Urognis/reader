@@ -1467,7 +1467,7 @@
   /* 译文（原句后） */
   .trans{color:var(--accent);font-size:.93em;margin-left:.4em;border-left:2px solid var(--accent);padding-left:.35em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
   /* 双语原文可选时的选中/高亮样式 */
-  .seg.en[data-i]{cursor:pointer}
+  .seg.en[data-i]{cursor:pointer;color:var(--zh);font-size:1em}
   .seg.en[data-i]:hover{background:var(--hover)}
   .seg.en[data-i].read{color:var(--zh-read)}
   .seg.en[data-i].current{background:var(--accent-weak);color:var(--zh);box-shadow:0 0 0 2px var(--accent);border-radius:3px}
@@ -3150,9 +3150,11 @@
         for (var si2 = 0; si2 < mb2.segs.length; si2++) {
           var sg2 = mb2.segs[si2];
           var zp2 = model.zhList.length;
+          var wasZh2 = !!sg2.zh;
+          if (!wasZh2) sg2.origEn = true;
           sg2.zh = true;
           sg2.zhPos = zp2;
-          model.zhList.push({ core: sg2.core, block: bi2, headingIdx: curH2, key: sg2.tkey });
+          model.zhList.push({ core: sg2.core, block: bi2, headingIdx: curH2, key: sg2.tkey, source: !wasZh2 });
           if (curH2 >= 0 && model.headings[curH2].zhStart < 0) model.headings[curH2].zhStart = zp2;
         }
       }
@@ -5993,7 +5995,8 @@
         var seg = segs[s];
         if (seg.lead) p.appendChild(document.createTextNode(seg.lead));
         var span = document.createElement('span');
-        span.className = 'seg ' + (seg.zh ? 'zh' : 'en');
+        var segIsEn = (!seg.zh || !!seg.origEn);
+        span.className = 'seg ' + (segIsEn ? 'en' : 'zh');
         fillSegSpan(span, cores ? cores[s] : seg.core, seg.links);
         if (seg.tkey) span.dataset.key = seg.tkey;
         if (typeof seg.zhPos === 'number') {
@@ -6556,7 +6559,7 @@
     if (h.zhStart >= 0) goTo(h.zhStart, { scroll: false });
     updateBarHeight();
     var headEl = contentEl.querySelector('.blk.heading[data-h="' + idx + '"]');
-    var target = headEl || (h.zhStart >= 0 ? contentEl.querySelector('.seg.zh[data-i="' + h.zhStart + '"]') : null);
+    var target = headEl || (h.zhStart >= 0 ? contentEl.querySelector('.seg[data-i="' + h.zhStart + '"]') : null);
     if (!target) return;
     var vh = window.innerHeight;
     var topBound = toolbarEl.getBoundingClientRect().bottom + 16;
@@ -6783,7 +6786,7 @@
     }
     // 只在「打开目录」时把当前句滚进视野；关闭目录不再强行滚回当前句（避免跳回旧位置）
     if (actual && !opts.noScroll && state.cur >= 0) {
-      var el = contentEl.querySelector('.seg.zh.current');
+      var el = currentSelectionEl();
       if (el) {
         requestAnimationFrame(function () {
           if (!readerEl.classList.contains('hidden')) ensureVisible(el);
@@ -6932,10 +6935,15 @@
     document.documentElement.style.setProperty('--focus-dim', lum > 0.22 ? 'rgba(16,14,10,.42)' : 'rgba(0,0,0,.62)');
   }
 
+  function currentSelectionEl() {
+    if (!contentEl) return null;
+    return contentEl.querySelector('.trans.current') || contentEl.querySelector('.seg.current') || contentEl.querySelector('.seg.zh.current') || null;
+  }
+
   function updateFocusOverlay() {
     var wrap = $('focusDim');
     if (!wrap) return;
-    var el = (state.focus && !readerEl.classList.contains('hidden')) ? contentEl.querySelector('.seg.zh.current') : null;
+    var el = (state.focus && !readerEl.classList.contains('hidden')) ? currentSelectionEl() : null;
     if (!el) { wrap.classList.add('hidden'); return; }
     var r = el.getBoundingClientRect();
     var vh = window.innerHeight || 700;
@@ -6970,7 +6978,7 @@
     }
     updateFocusDimColor();
     if (state.focus && !readerEl.classList.contains('hidden')) {
-      var el = contentEl.querySelector('.seg.zh.current');
+      var el = currentSelectionEl();
       if (el) centerFocusSentence(el);
     }
     updateFocusOverlay();
@@ -7061,6 +7069,7 @@
     state.showEn = !!show;
     contentEl.classList.toggle('hide-en', !state.showEn);
     $('btnEn').setAttribute('aria-pressed', String(state.showEn));
+    try { if (state.focus) { var ce = currentSelectionEl(); if (ce) centerFocusSentence(ce); updateFocusOverlay(); } } catch (eF) {}
     if (persist !== false) {
       touchSettings();
       toast(state.showEn ? '已显示原文' : '已隐藏原文');
@@ -8869,6 +8878,7 @@
       state.curTransKey = finishedKey;
     }
     try { applySegClasses(); } catch (eCls) {}
+    if (state.focus) { try { var ceT = currentSelectionEl(); if (ceT) centerFocusSentence(ceT); updateFocusOverlay(); } catch (eFT) {} }
     autoProgressHide();
     transScrollAnchorRestore(anchor);
     if (cb) { try { cb(); } catch (e) {} }
@@ -10462,7 +10472,7 @@
       for (var s = 0; s < blk.segs.length; s++) {
         var sg = blk.segs[s];
         if (sg.lead) inBlock += String(sg.lead).length;
-        if (sg.zh && sg.zhPos === zhPos) { target = inBlock; break; }
+        if (typeof sg.zhPos === 'number' && sg.zhPos === zhPos) { target = inBlock; break; }
         inBlock += markedToMarkdown(sg.core, sg.links).length;
         if (sg.trail) inBlock += String(sg.trail).length;
       }
@@ -10868,7 +10878,7 @@
           var sg = segs[k];
           if (sg.lead) s += sg.lead;
           var t = isMd ? markedToMarkdown(sg.core, sg.links) : mdPlain(sg.core, sg.links);
-          if (sg.zh && typeof sg.zhPos === 'number') t = deco(sg.zhPos, t);
+          if (typeof sg.zhPos === 'number') t = deco(sg.zhPos, t);
           s += t;
           if (sg.trail) s += sg.trail;
         }
