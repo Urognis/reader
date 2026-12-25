@@ -1535,7 +1535,7 @@
   .auto-trans-fill{display:block;height:100%;width:0;background:var(--accent);transition:width .12s linear}
   .auto-trans-pct{min-width:34px;text-align:right;font-variant-numeric:tabular-nums;color:var(--en)}
   .ai-api-scopes{display:flex;gap:4px;margin:0 0 8px}
-  #autoSetX,#autoSetY{width:120px}
+  #autoSetX,#autoSetY,#autoSetCtx,#autoSetCtxChars{width:140px}
   #autoSetModel{width:100%}
   @media (max-width:760px){ .auto-trans-bar{right:10px;bottom:12px;font-size:11px;padding:5px 9px} .auto-trans-track{width:56px} }
 
@@ -1720,7 +1720,7 @@
     <button id="btnTocSlim" class="slim-btn" type="button" title="打开或收起导航（目录 / 书签 / 搜索）">导航 (<span id="tocSlimKbd">T</span>)</button>
     <button id="btnAiSlim" class="slim-btn" type="button" title="呼出 / 收起 AI 助手">AI (<span id="aiSlimKbd">空格</span>)</button>
     <button id="btnAutoTrans" class="slim-btn" type="button" aria-pressed="false" title="自动翻译（从当前选中的句子开始）">自动翻译</button>
-    <button id="btnAutoTransSet" class="slim-btn slim-icon-btn" type="button" title="自动翻译设置（每轮句数 / 阅读触发句数 / 翻译模型）">⚙</button>
+    <button id="btnAutoTransSet" class="slim-btn slim-icon-btn" type="button" title="自动翻译设置（每轮句数 / 阅读触发句数 / 翻译上下文 / 翻译模型）">⚙</button>
     <span id="progress">0 / 0</span>
     <span class="slim-spacer"></span>
     <button id="btnFocus" class="slim-btn" aria-pressed="false" title="聚焦模式：当前句居中，其余部分变暗">聚焦 (<span id="focusSlimKbd">F</span>)</button>
@@ -2132,7 +2132,7 @@
             <li>AI 面板右上角「设置」里管理所有 AI 选项：<b>助手</b>页可新建/删除自定义助手、编辑名称/顺序/预设提示词（默认提供「讲解」「语言助手」，也可删除或恢复默认）；<b>外观与阅读</b>页可改 AI 面板字体与字号（独立于阅读版面）、默认回答深度、以及「双语阅读时可选中原文」；<b>API 设置</b>页分别配置<b>全局 API / 问答 API / 翻译 API</b>，问答与翻译 API 留空的项会自动继承全局 API。模型菜单和翻译模型设置都可以跨 API 选择任意已配置的模型。</li>
             <li>AI 面板只保留基础功能：助手切换列表、新对话、历史、上一轮/下一轮、输入框、语音、模型快速切换、发送、设置。点底部「模型」按钮可快速切换标准/深度模型，菜单里还有「恢复 AI 窗口默认大小」；拖动 AI 窗口的四边或四角可自由调整大小。</li>
             <li>AI 流式输出时，如果你向上滚动查看前面的内容，不会再被强制拉到底部；滑回底部后会自动继续跟随。</li>
-            <li><b>自动翻译：</b>顶部最上方有「自动翻译」按钮和 ⚙ 设置（按 Tab 收起工具栏后仍可见）。先填好翻译 API 或全局 API 的 Key，选中一句后点「自动翻译 / 右键 → 从此句开始自动翻译」，会逐句翻译选中句及其后 X 句，译文带逐字动画插到原句后面（插入时保持当前阅读位置不跳动）；你每阅读 Y 句，会自动从上一轮最后一句的下一句继续下一轮，直到点「停止翻译」或离开当前文档（翻译中的句子作废）。⚙ 可设 X（默认 5，共 X+1 句）、Y（默认 3）以及跨 API 的翻译模型。右下角有小进度条，正在翻译的句子在进度条满后逐字插入译文。译文也可以像原句一样被选中、复制、高亮、批注和 AI 讲解；存在译文时用 ↑/↓ 或点击时默认优先选中译文（点击原句仍可选中原句）。</li>
+            <li><b>自动翻译：</b>顶部最上方有「自动翻译」按钮和 ⚙ 设置（按 Tab 收起工具栏后仍可见）。先填好翻译 API 或全局 API 的 Key，选中一句后点「自动翻译 / 右键 → 从此句开始自动翻译」，会逐句翻译选中句及其后 X 句，译文带逐字动画插到原句后面（插入时保持当前阅读位置不跳动）；你每阅读 Y 句，会自动从上一轮最后一句的下一句继续下一轮，直到点「停止翻译」或离开当前文档（翻译中的句子作废）。⚙ 可设 X（默认 5，共 X+1 句）、Y（默认 3）、跨 API 的翻译模型，以及翻译上下文（默认附带前 5 句已翻译内容、最多 500 字，用于统一术语与译名，可自行调小或设为 0 关闭以控制费用）。右下角有小进度条，正在翻译的句子在进度条满后逐字插入译文。译文也可以像原句一样被选中、复制、高亮、批注和 AI 讲解；存在译文时用 ↑/↓ 或点击时默认优先选中译文（点击原句仍可选中原句）。</li>
             <li><b>右键翻译：</b>选中句子后右键有「从此句开始自动翻译」「翻译此句」「重新翻译此句」「开始编辑」；翻译使用翻译 API 所选模型，只输出译文并插入原句后面。</li>
           </ol>
           <h3>三、阅读、编辑与文件</h3>
@@ -2314,6 +2314,14 @@
     <div class="ai-key-row">
       <label for="autoSetY">阅读 Y 句后，自动开始下一轮翻译</label>
       <input id="autoSetY" type="number" min="1" max="30" step="1" value="3">
+    </div>
+    <div class="ai-key-row">
+      <label for="autoSetCtx">翻译上下文：附带前面已翻译的句数（默认 5；设 0 则不带上下文）</label>
+      <input id="autoSetCtx" type="number" min="0" max="20" step="1" value="5">
+    </div>
+    <div class="ai-key-row">
+      <label for="autoSetCtxChars">上下文最多附带字数（默认 500；控制 API 费用）</label>
+      <input id="autoSetCtxChars" type="number" min="100" max="5000" step="50" value="500">
     </div>
     <div class="ai-key-row">
       <label for="autoSetModel">翻译模型（可跨 API 选择任意已配置的模型）</label>
@@ -8053,6 +8061,7 @@
       '5. 人名、书名、术语用通行的中文译名；必要时在中文后用（）附原文，如「指称（reference）」。不确定的专名可保留原文。',
       '6. 代码、公式、网址、纯希腊语/拉丁语引文、参考文献条目保持原样，不翻译。',
       '7. 如果原文本身就是中文，原样返回，不要改写。',
+      '8. 如果用户消息包含【前文对照】与【当前待翻译原文】，前文只用于统一术语、人名、称谓与语气，不要重复翻译或输出前文；只输出【当前待翻译原文】的中文译文，并优先沿用前文中已有的译名。',
       '',
       '批量翻译格式：',
       '- 输入每行以 [[编号]] 开头时，逐行输出「[[编号]] 译文」，一行一条；编号、顺序必须与输入完全一致，不输出原文、不合并、不遗漏，不加任何其他内容。',
@@ -9040,14 +9049,18 @@
     if (!c || typeof c !== 'object') c = {};
     var x = parseInt(c.x, 10); if (!(x >= 0 && x <= 30)) x = 5;
     var y = parseInt(c.y, 10); if (!(y >= 1 && y <= 30)) y = 3;
-    _autoCfgCache = { x: x, y: y };
+    var ctx = parseInt(c.ctx, 10); if (!(ctx >= 0 && ctx <= 20)) ctx = 5;
+    var ctxChars = parseInt(c.ctxChars, 10); if (!(ctxChars >= 100 && ctxChars <= 5000)) ctxChars = 500;
+    _autoCfgCache = { x: x, y: y, ctx: ctx, ctxChars: ctxChars };
     return _autoCfgCache;
   }
   function aiGetAutoCfg() { return _autoCfgCache || aiLoadAutoCfg(); }
   function aiSaveAutoCfg(cfg) {
     var x = parseInt(cfg.x, 10); if (!(x >= 0 && x <= 30)) x = 5;
     var y = parseInt(cfg.y, 10); if (!(y >= 1 && y <= 30)) y = 3;
-    _autoCfgCache = { x: x, y: y };
+    var ctx = parseInt(cfg.ctx, 10); if (!(ctx >= 0 && ctx <= 20)) ctx = 5;
+    var ctxChars = parseInt(cfg.ctxChars, 10); if (!(ctxChars >= 100 && ctxChars <= 5000)) ctxChars = 500;
+    _autoCfgCache = { x: x, y: y, ctx: ctx, ctxChars: ctxChars };
     try { localStorage.setItem(AUTO_TRANS_LS, JSON.stringify(_autoCfgCache)); } catch (e) {}
     autoTransSyncSettingsUI();
   }
@@ -9175,14 +9188,62 @@
   }
   function aiSetTranslation(key, text) { return insertTranslationSmooth(key, text, { animate: false }); }
 
-  function aiTranslateRawCall(text, onDelta, onDone, onError) {
+  function aiTranslateUserContent(text, pos) {
+    var cfg = aiGetAutoCfg();
+    var n = cfg.ctx | 0;
+    var maxChars = cfg.ctxChars | 0;
+    if (n <= 0 || maxChars <= 0) return text;
+    var zl = state.zhList || [];
+    var pairs = [];
+    for (var i = pos - 1; i >= 0 && pairs.length < n; i--) {
+      var z = zl[i];
+      if (!z || !z.key) continue;
+      var tr = state.translations && state.translations[z.key];
+      if (!tr) continue;
+      var src = cleanCoreText(z.core).replace(/\s+/g, ' ').trim();
+      var dst = String(tr).replace(/\s+/g, ' ').trim();
+      if (!src || !dst) continue;
+      pairs.unshift({ src: src, dst: dst });
+    }
+    if (!pairs.length) return text;
+    var picked = [], used = 0;
+    for (var j = pairs.length - 1; j >= 0; j--) {
+      var p = pairs[j];
+      var cost = p.src.length + p.dst.length;
+      if (used + cost <= maxChars) {
+        picked.unshift(p);
+        used += cost;
+      } else if (!picked.length) {
+        var avail = Math.max(2, maxChars);
+        var srcLen = Math.max(1, Math.floor(avail * 0.45));
+        picked.unshift({ src: p.src.slice(0, srcLen), dst: p.dst.slice(0, Math.max(1, avail - srcLen)) });
+        used = avail;
+      } else {
+        break;
+      }
+      if (used >= maxChars) break;
+    }
+    if (!picked.length) return text;
+    var lines = ['【前文对照（仅用于保持术语、人名、称谓的前后统一，不要重复翻译，也不要输出这部分）】'];
+    for (var k = 0; k < picked.length; k++) {
+      lines.push('原文：' + picked[k].src);
+      lines.push('译文：' + picked[k].dst);
+      if (k < picked.length - 1) lines.push('');
+    }
+    lines.push('');
+    lines.push('【当前待翻译原文】');
+    lines.push(text);
+    return lines.join('\n');
+  }
+  function aiTranslateRawCall(text, onDelta, onDone, onError, ctxPos) {
     var target = aiTranslateTarget();
     if (!target.key) { openAiDialog(aiNoKeyMsg('translate'), 'api', 'translate'); return { error: 'no-key', target: target }; }
     if (!target.model) { toast('翻译 API 还没有设置模型，请到「AI 设置 → API 设置」或自动翻译设置中选择'); return { error: 'no-model', target: target }; }
     var tg = {};
     for (var k in target) tg[k] = target[k];
     tg.noGlobalController = true;
-    var ctrl = aiCallAPI([{ role: 'system', content: aiTranslateSystemPrompt() }, { role: 'user', content: text }], tg.model,
+    var userContent = (typeof ctxPos === 'number') ? aiTranslateUserContent(text, ctxPos) : text;
+    var ctrl = aiCallAPI([{ role: 'system', content: aiTranslateSystemPrompt() }, { role: 'user', content: userContent }], tg.model,
       function (d) { onDelta(d); }, function () {},
       function () { onDone(); },
       function (err) { onError(err); }, tg);
@@ -9228,7 +9289,7 @@
         clearInterval(singleTransTimer); singleTransTimer = null;
         autoProgressHide();
         toast('翻译失败：' + aiErrorText(err, target.providerName));
-      });
+      }, idx);
     if (res && res.error === 'no-key') { clearInterval(singleTransTimer); singleTransTimer = null; autoProgressHide(); }
   }
 
@@ -9299,11 +9360,13 @@
       if (autoTrans.pct < 90) autoProgressSet(autoTrans.pct + Math.max(0.5, (90 - autoTrans.pct) * 0.035));
     }, 120);
     var text = cleanCoreText(z.core).replace(/\s+/g, ' ').trim();
+    if (!text) { autoTrans.lastTranslated = pos; autoTrans.busy = false; autoTransProcessNext(pos + 1); return; }
+    var userContent = aiTranslateUserContent(text, pos);
     var got = '';
     var tg = {};
     for (var k in target) tg[k] = target[k];
     tg.noGlobalController = true;
-    var ctrl = aiCallAPI([{ role: 'system', content: aiTranslateSystemPrompt() }, { role: 'user', content: text }], tg.model,
+    var ctrl = aiCallAPI([{ role: 'system', content: aiTranslateSystemPrompt() }, { role: 'user', content: userContent }], tg.model,
       function (d) {
         if (seq !== autoTrans.seq || !autoTrans.on) return;
         got += d;
@@ -9418,13 +9481,16 @@
     var hint = $('autoSetHint');
     if (hint) {
       var tg = aiChoiceTarget(cur);
-      hint.textContent = '当前翻译使用：' + AI_API_SCOPE_NAME[tg.profile] + ' · ' + tg.providerName + ' · ' + (tg.model || '未设置模型') + (tg.key ? '' : '（未填写 Key，开启自动翻译时会提示去填写）') + '。默认建议：每轮 6 句（X=5）、阅读 3 句后继续下一轮。';
+      var acfg = aiGetAutoCfg();
+      hint.textContent = '当前翻译使用：' + AI_API_SCOPE_NAME[tg.profile] + ' · ' + tg.providerName + ' · ' + (tg.model || '未设置模型') + (tg.key ? '' : '（未填写 Key，开启自动翻译时会提示去填写）') + '。当前上下文：前 ' + acfg.ctx + ' 句、最多 ' + acfg.ctxChars + ' 字。默认建议：每轮 6 句（X=5）、阅读 3 句后继续下一轮。';
     }
   }
   function autoTransSyncSettingsUI() {
     var cfg = aiGetAutoCfg();
     if ($('autoSetX')) $('autoSetX').value = cfg.x;
     if ($('autoSetY')) $('autoSetY').value = cfg.y;
+    if ($('autoSetCtx')) $('autoSetCtx').value = cfg.ctx;
+    if ($('autoSetCtxChars')) $('autoSetCtxChars').value = cfg.ctxChars;
     autoTransRenderModelSelect();
   }
   function openAutoTransDialog() {
@@ -9440,12 +9506,21 @@
     bindButton($('autoSetDone'), closeModals);
     dlg.addEventListener('click', function (e) { if (e.target === dlg) closeModals(); });
     if ($('autoSetX')) $('autoSetX').addEventListener('change', function () {
-      var cfg = aiGetAutoCfg(); aiSaveAutoCfg({ x: this.value, y: cfg.y });
+      var cfg = aiGetAutoCfg(); aiSaveAutoCfg({ x: this.value, y: cfg.y, ctx: cfg.ctx, ctxChars: cfg.ctxChars });
       toast('每轮将翻译 1 + ' + aiGetAutoCfg().x + ' 句');
     });
     if ($('autoSetY')) $('autoSetY').addEventListener('change', function () {
-      var cfg = aiGetAutoCfg(); aiSaveAutoCfg({ x: cfg.x, y: this.value });
+      var cfg = aiGetAutoCfg(); aiSaveAutoCfg({ x: cfg.x, y: this.value, ctx: cfg.ctx, ctxChars: cfg.ctxChars });
       toast('每阅读 ' + aiGetAutoCfg().y + ' 句后将自动继续下一轮');
+    });
+    if ($('autoSetCtx')) $('autoSetCtx').addEventListener('change', function () {
+      var cfg = aiGetAutoCfg(); aiSaveAutoCfg({ x: cfg.x, y: cfg.y, ctx: this.value, ctxChars: cfg.ctxChars });
+      var c = aiGetAutoCfg();
+      toast(c.ctx > 0 ? ('翻译上下文：将附带前 ' + c.ctx + ' 句已翻译内容') : '翻译上下文已关闭');
+    });
+    if ($('autoSetCtxChars')) $('autoSetCtxChars').addEventListener('change', function () {
+      var cfg = aiGetAutoCfg(); aiSaveAutoCfg({ x: cfg.x, y: cfg.y, ctx: cfg.ctx, ctxChars: this.value });
+      toast('上下文最多附带 ' + aiGetAutoCfg().ctxChars + ' 字');
     });
     if ($('autoSetModel')) $('autoSetModel').addEventListener('change', function () {
       var v = String(this.value || '').split('|');
@@ -12628,7 +12703,7 @@
           if (prevSel !== u.selectSource) { try { applySelectSourceToggle(); } catch (eSS) {} }
         }
         if (raw.autoTransCfg && typeof raw.autoTransCfg === 'object') {
-          aiSaveAutoCfg({ x: raw.autoTransCfg.x, y: raw.autoTransCfg.y });
+          aiSaveAutoCfg({ x: raw.autoTransCfg.x, y: raw.autoTransCfg.y, ctx: raw.autoTransCfg.ctx, ctxChars: raw.autoTransCfg.ctxChars });
         }
       } catch (eAiRestore) {}
       var chatChanged = aiImportChatsData(raw.aiChats);
