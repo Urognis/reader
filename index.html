@@ -1504,6 +1504,75 @@
   #autoSetX,#autoSetY{width:120px}
   #autoSetModel{width:100%}
   @media (max-width:760px){ .auto-trans-bar{right:10px;bottom:12px;font-size:11px;padding:5px 9px} .auto-trans-track{width:56px} }
+
+  /* 译文可选中样式 */
+  .trans{cursor:pointer}
+  .trans:hover{background:var(--hover)}
+  .trans.read{opacity:.8}
+  .trans.current{background:var(--accent-weak);color:var(--zh);box-shadow:0 0 0 2px var(--accent);border-radius:3px}
+  .trans.current:hover{background:var(--accent-weak);color:var(--zh)}
+  .trans.marked{background:var(--hl);color:var(--hl-text);border-radius:3px}
+  .trans.marked:hover{background:var(--hl);color:var(--hl-text)}
+  .trans.marked.current{background:var(--hl);color:var(--hl-text);box-shadow:0 0 0 2px var(--accent)}
+
+  /* ================= 文件夹系统 ================= */
+  .folder-item .folder-open{padding-left:14px}
+  .folder-arrow{display:inline-flex;align-items:center;justify-content:center;width:13px;flex:0 0 auto;color:var(--en);font-size:11px;line-height:1}
+  .folder-open .folder-ico{color:var(--accent)}
+  .doc-move,.doc-folder-act{display:inline-flex;align-items:center;justify-content:center;width:40px;flex:0 0 auto;border:0;border-left:1px solid var(--border);background:transparent;color:var(--en);cursor:pointer;padding:0;border-radius:0;font-size:12px;letter-spacing:0;transition:background-color .12s ease,color .12s ease;min-height:0;box-shadow:none}
+  .doc-move:hover,.doc-folder-act:hover{background:var(--hover);color:var(--accent)}
+  .doc-move:active,.doc-folder-act:active{transform:none}
+  .fd-folder-row,.fd-doc-row{display:flex;align-items:stretch;border-bottom:1px solid var(--border)}
+  .fd-folder-open{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px;text-align:left;border:0;background:transparent;color:var(--text);cursor:pointer;padding:9px 8px 9px 12px;font-family:var(--ui-font);font-size:13.5px;line-height:1.45;border-radius:0;min-height:42px;box-shadow:none}
+  .fd-folder-open:hover{background:var(--hover)}
+  .fd-folder-open:active{transform:none}
+  .fd-folder-arrow{flex:0 0 auto;width:11px;color:var(--en);font-size:10px}
+  .fd-folder-ico{flex:0 0 auto;color:var(--accent);display:inline-flex}
+  .fd-folder-name{font-weight:600;word-break:break-word}
+  .fd-folder-count{font-size:11px;color:var(--en);margin-left:5px;white-space:nowrap}
+  .fd-folder-add{flex:0 0 auto;width:34px;border:0;border-left:1px solid var(--border);background:transparent;color:var(--en);cursor:pointer;font-size:15px;line-height:1;padding:0;border-radius:0;min-height:0;box-shadow:none}
+  .fd-folder-add:hover{background:var(--hover);color:var(--accent)}
+  .fd-doc-row .fd-item{flex:1 1 auto;min-width:0;border-bottom:0 !important;border-radius:0 !important}
+  .fd-move{flex:0 0 auto;width:36px;border:0;border-left:1px solid var(--border);background:transparent;color:var(--en);cursor:pointer;font-size:12px;padding:0;border-radius:0;min-height:0;box-shadow:none}
+  .fd-move:hover{background:var(--hover);color:var(--accent)}
+  #moveFolderSelect{width:100%}
+  @media (max-width:760px){ .doc-move,.doc-folder-act{width:44px;min-height:48px;font-size:13px} .fd-folder-open{min-height:46px;font-size:14.5px} .fd-folder-add,.fd-move{width:42px} }
+
+  #aiPanel .ai-folder-label{font-size:calc(var(--ai-fs,14px) * .82);color:var(--en);margin-left:auto;white-space:nowrap}
+  #aiPanel .ai-folder-sel{max-width:150px;min-width:70px;font-family:inherit;font-size:calc(var(--ai-fs,14px) * .84);padding:3px 5px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text)}
+  @media (max-width:760px){ #aiPanel .ai-folder-sel{max-width:120px} }
+
+  /* ================= 关闭按钮根治：按下不位移，保证一次点击/触摸即可关闭 ================= */
+  .modal .sheet-head .mini,
+  .modal .sheet-head .mini:hover,
+  .modal .sheet-head .mini:active,
+  .modal .sheet-head .mini:focus,
+  .modal .sheet-head .mini:focus-visible{
+    transform:translateY(-50%) !important;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #toc .toc-head.nav-head .mini,
+  #toc .toc-head.nav-head .mini:hover,
+  #toc .toc-head.nav-head .mini:active,
+  #toc .toc-head.nav-head .mini:focus{
+    transform:none !important;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #aiPanel .ai-close:active,
+  #fileDrawerClose:active,
+  #imgvClose:active,
+  #btnTocClose:active{
+    transform:none !important;
+  }
+  #aiPanel .ai-close,
+  #fileDrawerClose,
+  #imgvClose,
+  #btnTocClose{
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
 </style>
 </head>
 <body>
@@ -1536,11 +1605,12 @@
         <span id="libCount" class="hint"></span>
       </div>
       <div id="uploadBar" class="upload-bar">
-        <button id="btnFile" class="primary upload-btn" title="读取文本 (.txt / .md) / Word (.docx) / EPUB / MOBI 文件（可多选）">上传文件</button>
+        <button id="btnFile" class="primary upload-btn" title="读取文本 / Word / EPUB / MOBI / TEI XML / TLG Beta Code / ZIP 压缩包（可多选）">上传文件</button>
         <button id="btnDir" class="mini upload-btn-dir" title="选择一个文件夹，自动递归导入其中所有支持的文件（含子文件夹）">上传文件夹</button>
-        <input type="file" id="fileInput" class="vh-input" multiple tabindex="-1" aria-hidden="true" accept=".txt,.md,.markdown,.mdown,.mkd,.docx,.epub,.mobi,.azw,.azw3,.prc,text/plain,text/markdown,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+        <button id="btnNewFolder" class="mini" title="新建文件夹（可把文件移动到文件夹里）">新建文件夹</button>
+        <input type="file" id="fileInput" class="vh-input" multiple tabindex="-1" aria-hidden="true" accept=".txt,.md,.markdown,.mdown,.mkd,.docx,.epub,.mobi,.azw,.azw3,.prc,.xml,.tei,.tlg,.beta,.betacode,.zip,text/plain,text/markdown,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/zip">
         <input type="file" id="dirInput" class="vh-input" webkitdirectory directory multiple tabindex="-1" aria-hidden="true">
-        <span class="upload-hint">支持 .txt / .md / .docx / .epub / .mobi：上传的文件既可逐句阅读，也会自动作为 AI 讲解的参考；可拖文件到本页面</span>
+        <span class="upload-hint">支持 .txt / .md / .docx / .epub / .mobi、TEI XML（Perseus / First1KGreek / OGL）、TLG Beta Code（.tlg/.beta）以及 .zip 压缩包（自动按目录建文件夹）；可拖文件到本页面</span>
       </div>
       <div class="lib-tools hidden">
         <div class="lib-search-wrap">
@@ -1570,7 +1640,8 @@
         <div class="guide-body">
           <h3>一、快速上手</h3>
           <ol>
-            <li>在「我的文件」点「上传文件」选择一个或多个文件，或点「上传文件夹」递归导入整个文件夹。支持 <code>.txt / .md / .markdown / .docx / .epub / .mobi</code>（旧版 .doc 请在 Word 里另存为 .docx）。</li>
+            <li>在「我的文件」点「上传文件」选择一个或多个文件，或点「上传文件夹」递归导入整个文件夹。支持 <code>.txt / .md / .markdown / .docx / .epub / .mobi</code>，以及 <b>.zip 压缩包</b>（自动按压缩包内目录建文件夹，并先建一个与压缩包同名的大文件夹）、<b>TEI XML</b>（Perseus / First1KGreek / Open Greek and Latin 等，.xml/.tei）和 <b>TLG Beta Code</b>（.tlg/.beta/.betacode，自动转成 Unicode 希腊文）。旧版 .doc 请在 Word 里另存为 .docx。</li>
+            <li><b>文件夹：</b>主页和左侧「文件」抽屉都支持文件夹：点「新建文件夹」创建，文件夹行可展开/收起、＋建子文件夹、改名、删除（空文件夹才可删）；文件行的文件夹图标按钮可把文件「移动到文件夹」。压缩包导入会自动创建对应的嵌套文件夹。</li>
             <li>上传后的文件会出现在「我的文件」，点开即可逐句阅读；所有文件同时自动作为 AI 讲解的参考（只读原文正文，不包含你的批注和高亮）。</li>
             <li>阅读时点击某句选中它，或用 <kbd>↑</kbd>/<kbd>↓</kbd> 切句；按 <kbd>空格</kbd> 呼出 AI 助手，再按 <kbd>Enter</kbd> 讲解，或先在输入框写问题/要求再发送。</li>
             <li>按 <kbd>M</kbd> 高亮、<kbd>K</kbd> 书签、<kbd>A</kbd> 批注、<kbd>T</kbd> 导航（目录 / 书签 / 搜索）、<kbd>F</kbd> 聚焦、<kbd>H</kbd> 返回主页、<kbd>B</kbd> 打开左侧文件列表、<kbd>Tab</kbd> 收起/展开顶栏、<kbd>F11</kbd> 全屏；<kbd>Ctrl</kbd>+<kbd>F</kbd>（macOS 为 <kbd>⌘</kbd>+<kbd>F</kbd>）搜索本书。</li>
@@ -1583,10 +1654,11 @@
             <li><b>Google Gemini：</b>打开 <code>https://aistudio.google.com/app/apikey</code> → 登录 Google 账号 → Get API key / Create API key → 复制 <code>AIza...</code>；服务商选「Google Gemini」，保存。该接口有免费额度，也可在设置里改模型名。</li>
             <li><b>Anthropic Claude：</b>打开 <code>https://console.anthropic.com/</code> → API Keys → Create Key → 复制 <code>sk-ant-...</code>；服务商选「Anthropic Claude」，保存。</li>
             <li><b>自定义（OpenAI 兼容接口）：</b>任何兼容 <code>/v1/chat/completions</code> 的服务（自建代理、OpenRouter、其他云厂商的兼容模式等）都可以：服务商选「自定义」，填写完整的 API 接口地址、API Key、快速/标准模型名与深度模型名，保存即可。若提示网络/跨域（CORS）错误，请换用允许浏览器直连的服务商，或填写支持跨域的代理地址。</li>
+            <li>AI 面板「历史」右边的「参考」下拉框可选择<b>只根据某个文件夹内的文件回答</b>（含其子文件夹，不引用其他文件夹与笔记）；选择「全部文件」则使用整个文件库。未选择或文件夹内没有命中时 AI 会如实说明。</li>
             <li>AI 面板右上角「设置」里管理所有 AI 选项：<b>助手</b>页可新建/删除自定义助手、编辑名称/顺序/预设提示词（默认提供「讲解」「语言助手」，也可删除或恢复默认）；<b>外观与阅读</b>页可改 AI 面板字体与字号（独立于阅读版面）、默认回答深度、以及「双语阅读时可选中原文」；<b>API 设置</b>页分别配置<b>全局 API / 问答 API / 翻译 API</b>，问答与翻译 API 留空的项会自动继承全局 API。模型菜单和翻译模型设置都可以跨 API 选择任意已配置的模型。</li>
             <li>AI 面板只保留基础功能：助手切换列表、新对话、历史、上一轮/下一轮、输入框、语音、模型快速切换、发送、设置。点底部「模型」按钮可快速切换标准/深度模型，菜单里还有「恢复 AI 窗口默认大小」；拖动 AI 窗口的四边或四角可自由调整大小。</li>
             <li>AI 流式输出时，如果你向上滚动查看前面的内容，不会再被强制拉到底部；滑回底部后会自动继续跟随。</li>
-            <li><b>自动翻译：</b>顶部最上方有「自动翻译」按钮和 ⚙ 设置（按 Tab 收起工具栏后仍可见）。先填好翻译 API 或全局 API 的 Key，选中一句后点「自动翻译 / 右键 → 从此句开始自动翻译」，会逐句翻译选中句及其后 X 句，译文带逐字动画插到原句后面（插入时保持当前阅读位置不跳动）；你每阅读 Y 句，会自动从上一轮最后一句的下一句继续下一轮，直到点「停止翻译」或离开当前文档（翻译中的句子作废）。⚙ 可设 X（默认 5，共 X+1 句）、Y（默认 3）以及跨 API 的翻译模型。右下角有小进度条，正在翻译的句子在进度条满后逐字插入译文。</li>
+            <li><b>自动翻译：</b>顶部最上方有「自动翻译」按钮和 ⚙ 设置（按 Tab 收起工具栏后仍可见）。先填好翻译 API 或全局 API 的 Key，选中一句后点「自动翻译 / 右键 → 从此句开始自动翻译」，会逐句翻译选中句及其后 X 句，译文带逐字动画插到原句后面（插入时保持当前阅读位置不跳动）；你每阅读 Y 句，会自动从上一轮最后一句的下一句继续下一轮，直到点「停止翻译」或离开当前文档（翻译中的句子作废）。⚙ 可设 X（默认 5，共 X+1 句）、Y（默认 3）以及跨 API 的翻译模型。右下角有小进度条，正在翻译的句子在进度条满后逐字插入译文。译文也可以像原句一样被选中、复制、高亮、批注和 AI 讲解；存在译文时用 ↑/↓ 或点击时默认优先选中译文（点击原句仍可选中原句）。</li>
             <li><b>右键翻译：</b>选中句子后右键有「从此句开始自动翻译」「翻译此句」「重新翻译此句」「开始编辑」；翻译使用翻译 API 所选模型，只输出译文并插入原句后面。</li>
           </ol>
           <h3>三、阅读、编辑与文件</h3>
@@ -2079,6 +2151,26 @@
   </div>
 </div>
 
+<!-- 移动到文件夹 -->
+<div id="moveDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="moveTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="moveTitle">移动到文件夹</h2>
+      <button id="moveClose" class="mini" title="关闭">×</button>
+    </div>
+    <p id="moveDocName" class="sheet-desc"></p>
+    <div class="ai-key-row">
+      <label for="moveFolderSelect">目标文件夹</label>
+      <select id="moveFolderSelect"></select>
+    </div>
+    <div class="sheet-foot">
+      <span class="spacer"></span>
+      <button id="moveCancel" type="button">取消</button>
+      <button id="moveConfirm" type="button" class="primary">移动</button>
+    </div>
+  </div>
+</div>
+
 <!-- 自动翻译设置 -->
 <div id="autoTransDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="autoTransTitle">
   <div class="sheet">
@@ -2137,6 +2229,10 @@
     <div class="ai-sub-row">
       <button id="aiNewThread" type="button" class="mini ai-head-btn" title="开始一段新的对话（当前对话会保留在历史里）">＋ 新对话</button>
       <button id="aiHistoryBtn" type="button" class="mini ai-head-btn" title="查看这本书的历史对话">历史 <span id="aiHistoryCount"></span></button>
+      <label for="aiFolderScope" class="ai-folder-label" title="只根据所选文件夹内的文件回答">参考</label>
+      <select id="aiFolderScope" class="ai-folder-sel" title="AI 回答只参考所选文件夹内的文件（含子文件夹）">
+        <option value="">全部文件</option>
+      </select>
     </div>
     <div class="ai-round-bar">
       <button id="aiPrevRound" type="button" class="mini ai-round-btn" title="跳到上一轮对话">▲ 上一轮</button>
@@ -2215,6 +2311,7 @@
   <div class="fd-head">
     <span class="fd-title">我的文件</span>
     <span id="fdCount" class="fd-count"></span>
+    <button id="fdNewFolder" type="button" class="mini" title="新建文件夹">＋文件夹</button>
     <button id="fileDrawerClose" type="button" class="mini" title="关闭">×</button>
   </div>
   <div id="fileDrawerList" class="fd-list"></div>
@@ -4027,7 +4124,8 @@
     btnStyle: DEFAULT_BTN_STYLE, skinOverrides: {}, pageWidth: 1160,
     keys: { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, bookmark: DEFAULT_KEYS.bookmark, ai: DEFAULT_KEYS.ai, voice: DEFAULT_KEYS.voice, files: DEFAULT_KEYS.files, bar: DEFAULT_KEYS.bar, fullscreen: DEFAULT_KEYS.fullscreen, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, focus: DEFAULT_KEYS.focus, home: DEFAULT_KEYS.home },
     tocOpen: true, barCollapsed: false, floatNav: null, floatPos: { prev: { x: 2, y: 58 }, next: { x: 98, y: 58 }, ai: { x: 2, y: 94 } }, focus: false, rail: true,
-    annotations: {}, marked: {}, bookmarks: {}, translations: {}, zhSpans: [], appliedCur: -1
+    annotations: {}, marked: {}, bookmarks: {}, translations: {}, zhSpans: [], transEls: {}, curTransKey: '', appliedCur: -1,
+    folders: [], folderOpen: {}, activeFolderId: ''
   };
   var capturing = null;
   var editingZh = -1;
@@ -4067,6 +4165,7 @@
   var backupDialogEl = $('backupDialog');
   var exportDialogEl = $('exportDialog');
   var autoTransDialogEl = $('autoTransDialog');
+  var moveDialogEl = $('moveDialog');
   var aiPanelEl = $('aiPanel');
   var aiDialogEl = $('aiDialog');
   var noteDialogEl = $('noteDialog');
@@ -4825,13 +4924,19 @@
     return out;
   }
 
-  function createTransEl(key, text) {
+  function createTransEl(key, text, zhPos) {
     var el = document.createElement('span');
     el.className = 'trans';
     el.dataset.key = key;
+    if (typeof zhPos === 'number' && zhPos >= 0) el.dataset.i = String(zhPos);
     el.textContent = text;
-    el.title = '译文（由翻译助手插入）';
+    el.title = '译文（点击选中；右键可操作）';
     return el;
+  }
+  function findZhPosByKey(key) {
+    var zl = state.zhList || [];
+    for (var i = 0; i < zl.length; i++) if (zl[i] && zl[i].key === key) return i;
+    return -1;
   }
 
   function sanitizeAnnotations(obj, total) {
@@ -4997,7 +5102,7 @@
     var updatedAt = Number(raw.updatedAt) || createdAt;
     var sig = (typeof raw.sig === 'string' && raw.sig.indexOf('h:') === 0) ? raw.sig : docSig(blocks);
     var translations = sanitizeTranslations(raw.translations);
-    var doc = { id: id, name: name, createdAt: createdAt, updatedAt: updatedAt, sig: sig, srcBlocks: blocks, cur: cur, annotations: annotations, marked: marked, bookmarks: bookmarks, translations: translations, total: total, sentVersion: 2, srcSel: !!raw.srcSel };
+    var doc = { id: id, name: name, createdAt: createdAt, updatedAt: updatedAt, sig: sig, srcBlocks: blocks, cur: cur, annotations: annotations, marked: marked, bookmarks: bookmarks, translations: translations, total: total, sentVersion: 2, srcSel: !!raw.srcSel, folderId: typeof raw.folderId === 'string' ? raw.folderId : '' };
     if (legacy) upgradeLegacyDocIndices(doc, model, false);
     return doc;
   }
@@ -5056,17 +5161,386 @@
     return text;
   }
 
+  /* ================= 文件夹系统 ================= */
+  var FOLDERS_LS = 'reader-folders-v1';
+  function foldersLoad() {
+    var arr = [];
+    try { arr = JSON.parse(localStorage.getItem(FOLDERS_LS) || '[]'); } catch (e) { arr = []; }
+    if (!Array.isArray(arr)) arr = [];
+    var out = [], seen = {};
+    for (var i = 0; i < arr.length; i++) {
+      var f = arr[i];
+      if (!f || typeof f !== 'object' || typeof f.id !== 'string' || !f.id || seen[f.id]) continue;
+      seen[f.id] = 1;
+      out.push({
+        id: f.id,
+        name: typeof f.name === 'string' && f.name.trim() ? f.name.trim().slice(0, 80) : '未命名文件夹',
+        parentId: typeof f.parentId === 'string' ? f.parentId : '',
+        createdAt: Number(f.createdAt) || Date.now()
+      });
+    }
+    // 清理孤儿 parentId
+    var ids = {};
+    out.forEach(function (x) { ids[x.id] = 1; });
+    out.forEach(function (x) { if (x.parentId && !ids[x.parentId]) x.parentId = ''; });
+    return out;
+  }
+  function foldersSave() {
+    try { localStorage.setItem(FOLDERS_LS, JSON.stringify(state.folders || [])); } catch (e) {}
+  }
+  function folderById(id) {
+    if (!id) return null;
+    var fs = state.folders || [];
+    for (var i = 0; i < fs.length; i++) if (fs[i].id === id) return fs[i];
+    return null;
+  }
+  function folderChildren(parentId) {
+    var fs = state.folders || [], out = [];
+    for (var i = 0; i < fs.length; i++) if ((fs[i].parentId || '') === (parentId || '')) out.push(fs[i]);
+    return out;
+  }
+  function folderDepth(id) {
+    var d = 0, cur = folderById(id), guard = 0;
+    while (cur && guard++ < 100) { d++; cur = folderById(cur.parentId); }
+    return d;
+  }
+  function folderPathNames(id) {
+    var names = [], cur = folderById(id), guard = 0;
+    while (cur && guard++ < 100) { names.unshift(cur.name); cur = folderById(cur.parentId); }
+    return names.join(' / ');
+  }
+  function folderTreeFlat() {
+    var out = [];
+    function walk(parentId, depth) {
+      var kids = folderChildren(parentId);
+      kids.forEach(function (f) {
+        out.push({ id: f.id, name: f.name, depth: depth, path: folderPathNames(f.id) });
+        walk(f.id, depth + 1);
+      });
+    }
+    walk('', 0);
+    return out;
+  }
+  function folderDescendantIds(rootId) {
+    var set = {};
+    if (!rootId) return set;
+    set[rootId] = 1;
+    var changed = true, guard = 0;
+    while (changed && guard++ < 100) {
+      changed = false;
+      (state.folders || []).forEach(function (f) {
+        if (!set[f.id] && f.parentId && set[f.parentId]) { set[f.id] = 1; changed = true; }
+      });
+    }
+    return set;
+  }
+  function folderCounts(id) {
+    var set = folderDescendantIds(id);
+    var docs = 0;
+    (state.allDocs || []).forEach(function (d) { if (d && set[d.folderId]) docs++; });
+    var subs = 0;
+    (state.folders || []).forEach(function (f) { if (f && set[f.id] && f.id !== id) subs++; });
+    return { docs: docs, subs: subs };
+  }
+  function docsInFolder(folderId) {
+    return (state.allDocs || []).filter(function (d) { return d && (d.folderId || '') === (folderId || ''); })
+      .sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+  }
+  function uniqueFolderName(name, parentId) {
+    name = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 80) || '未命名文件夹';
+    var used = {};
+    folderChildren(parentId).forEach(function (f) { used[f.name] = 1; });
+    if (!used[name]) return name;
+    var i = 2;
+    while (used[name + ' (' + i + ')']) i++;
+    return name + ' (' + i + ')';
+  }
+  function createFolder(name, parentId, silent) {
+    name = String(name || '').trim();
+    if (!name) return null;
+    if (parentId && !folderById(parentId)) parentId = '';
+    var f = { id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: uniqueFolderName(name, parentId), parentId: parentId || '', createdAt: Date.now() };
+    state.folders.push(f);
+    if (state.folderOpen) state.folderOpen[f.id] = true;
+    if (parentId) state.folderOpen[parentId] = true;
+    foldersSave();
+    if (!silent) { refreshFoldersUI(); toast('已新建文件夹「' + f.name + '」'); }
+    return f;
+  }
+  function renameFolder(id, name) {
+    var f = folderById(id);
+    if (!f) return false;
+    name = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+    if (!name) { toast('文件夹名称不能为空'); return false; }
+    f.name = uniqueFolderName(name, f.parentId);
+    // 避免把自己算进占用：uniqueFolderName 会包含自身，如果没改名返回原名
+    if (f.name !== name && folderChildren(f.parentId).some(function (x) { return x.id !== f.id && x.name === name; })) { /* 保留唯一化结果 */ }
+    else f.name = name;
+    foldersSave();
+    refreshFoldersUI();
+    toast('文件夹已重命名为「' + f.name + '」');
+    return true;
+  }
+  function deleteFolderSafe(id) {
+    var f = folderById(id);
+    if (!f) return;
+    var hasSub = folderChildren(id).length > 0;
+    var hasDocs = (state.allDocs || []).some(function (d) { return d && d.folderId === id; });
+    if (hasSub || hasDocs) { toast('文件夹里还有文件或子文件夹，请先移出后再删除'); return; }
+    state.folders = state.folders.filter(function (x) { return x.id !== id; });
+    foldersSave();
+    refreshFoldersUI();
+    toast('已删除文件夹');
+  }
+  function mergeFoldersFromList(list) {
+    if (!Array.isArray(list)) return;
+    var seen = {};
+    (state.folders || []).forEach(function (f) { seen[f.id] = 1; });
+    list.forEach(function (f) {
+      if (!f || typeof f !== 'object' || typeof f.id !== 'string' || !f.id || seen[f.id]) return;
+      seen[f.id] = 1;
+      state.folders.push({
+        id: f.id,
+        name: typeof f.name === 'string' && f.name.trim() ? f.name.trim().slice(0, 80) : '未命名文件夹',
+        parentId: typeof f.parentId === 'string' ? f.parentId : '',
+        createdAt: Number(f.createdAt) || Date.now()
+      });
+    });
+    var ids = {};
+    state.folders.forEach(function (x) { ids[x.id] = 1; });
+    state.folders.forEach(function (x) { if (x.parentId && !ids[x.parentId]) x.parentId = ''; });
+    foldersSave();
+  }
+  function refreshFoldersUI() {
+    try { renderLibrary(); } catch (e1) {}
+    try { renderFileDrawer(); } catch (e2) {}
+    try { refreshAiFolderScopeOptions(); } catch (e3) {}
+  }
+  function toggleFolderOpen(id) {
+    if (!state.folderOpen) state.folderOpen = {};
+    var cur = state.folderOpen[id] !== false;
+    state.folderOpen[id] = !cur;
+    refreshFoldersUI();
+  }
+  function promptNewFolder(parentId) {
+    var def = '';
+    var name = window.prompt(parentId ? '在「' + (folderById(parentId) ? folderById(parentId).name : '') + '」里新建子文件夹：' : '新建文件夹名称：', def);
+    if (name == null) return;
+    name = String(name).trim();
+    if (!name) { toast('名称不能为空'); return; }
+    createFolder(name, parentId || '');
+  }
+  function promptRenameFolder(id) {
+    var f = folderById(id);
+    if (!f) return;
+    var name = window.prompt('重命名文件夹：', f.name);
+    if (name == null) return;
+    renameFolder(id, name);
+  }
+  function moveDocToFolder(docId, folderId) {
+    var d = findDoc(docId);
+    if (!d) return;
+    if (folderId && !folderById(folderId)) folderId = '';
+    d.folderId = folderId || '';
+    idbPut(d);
+    refreshFoldersUI();
+    var f = folderById(folderId);
+    toast(f ? ('已移动到「' + f.name + '」') : '已移动到根目录');
+  }
+  var moveDocId = '';
+  function openMoveDialog(docId) {
+    var d = findDoc(docId);
+    if (!d) return;
+    closeModals();
+    moveDocId = docId;
+    var nm = $('moveDocName');
+    if (nm) nm.textContent = '文件：' + (d.name || '未命名') + '（当前在 ' + (folderById(d.folderId) ? '「' + folderPathNames(d.folderId) + '」' : '根目录') + '）';
+    var sel = $('moveFolderSelect');
+    if (sel) {
+      sel.innerHTML = '';
+      var o0 = document.createElement('option');
+      o0.value = ''; o0.textContent = '根目录（不放入文件夹）';
+      sel.appendChild(o0);
+      folderTreeFlat().forEach(function (f) {
+        var o = document.createElement('option');
+        o.value = f.id;
+        o.textContent = (f.depth ? new Array(f.depth + 1).join('　') : '') + '📁 ' + f.path;
+        sel.appendChild(o);
+      });
+      sel.value = d.folderId || '';
+    }
+    var dlg = $('moveDialog');
+    if (dlg) dlg.classList.remove('hidden');
+  }
+  function confirmMoveDialog() {
+    if (!moveDocId) { closeModals(); return; }
+    var sel = $('moveFolderSelect');
+    var target = sel ? sel.value : '';
+    var id = moveDocId;
+    moveDocId = '';
+    closeModals();
+    moveDocToFolder(id, target);
+  }
+  function docFolderMeta(d) {
+    var f = d && d.folderId ? folderById(d.folderId) : null;
+    return f ? ('📁 ' + folderPathNames(f.id) + ' · ') : '';
+  }
+
+  var FOLDER_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6.5A2 2 0 0 1 5 4.5h4.2l2 2.2H19a2 2 0 0 1 2 2v9.3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.4 10h17.2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+
+  function buildHomeDocItem(d, depth, showFolderPath) {
+    var item = document.createElement('div');
+    item.className = 'doc-item' + (d.id === state.activeId ? ' active-doc' : '');
+    item.setAttribute('role', 'listitem');
+    var open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'doc-open';
+    open.title = '打开继续阅读';
+    if (depth > 0) open.style.paddingLeft = (14 + depth * 18) + 'px';
+    var ico = document.createElement('span');
+    ico.className = 'doc-ico';
+    ico.innerHTML = DOC_SVG;
+    var main = document.createElement('span');
+    main.className = 'doc-main';
+    var titleLine = document.createElement('span');
+    titleLine.className = 'doc-title-line';
+    var nm = document.createElement('span');
+    nm.className = 'doc-name';
+    nm.textContent = d.name;
+    titleLine.appendChild(nm);
+    if (d.id === state.activeId) {
+      var badge = document.createElement('span');
+      badge.className = 'doc-badge';
+      badge.textContent = '阅读中';
+      titleLine.appendChild(badge);
+    }
+    var meta = document.createElement('span');
+    meta.className = 'doc-meta';
+    var total = typeof d.total === 'number' && d.total > 0 ? d.total : 0;
+    var prog = total ? (Math.min((d.cur || 0) + 1, total) + ' / ' + total + ' 句') : '—';
+    var annCount = 0;
+    for (var k in d.annotations) if (d.annotations[k]) annCount++;
+    var mkCount = Array.isArray(d.marked) ? d.marked.length : 0;
+    meta.textContent = (showFolderPath ? docFolderMeta(d) : '') + '进度 ' + prog + ' · 批注 ' + annCount + ' · 高亮 ' + mkCount + ' · ' + fmtWhen(d.updatedAt || d.createdAt);
+    main.appendChild(titleLine);
+    main.appendChild(meta);
+    open.appendChild(ico);
+    open.appendChild(main);
+    open.addEventListener('click', function () {
+      closeModals();
+      var doc = findDoc(d.id) || d;
+      openDocRecord(doc);
+      open.blur();
+    });
+    var mv = document.createElement('button');
+    mv.type = 'button';
+    mv.className = 'doc-move';
+    mv.title = '移动到文件夹';
+    mv.setAttribute('aria-label', '移动到文件夹');
+    mv.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6.5A2 2 0 0 1 5 4.5h4l2 2.2h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 11v6M9.2 14.2 12 17l2.8-2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    mv.addEventListener('click', function (ev) { ev.stopPropagation(); openMoveDialog(d.id); mv.blur(); });
+    var ren = document.createElement('button');
+    ren.type = 'button';
+    ren.className = 'doc-rename';
+    ren.title = '重命名';
+    ren.setAttribute('aria-label', '重命名文件');
+    ren.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-4.2L15.6 5.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19 4 20z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.8 7l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    ren.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      openRenameDialog(d.id);
+      ren.blur();
+    });
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'doc-del';
+    del.textContent = '删除';
+    del.title = '从文件库删除（不影响你原来的文件）';
+    del.addEventListener('click', function () {
+      if (!del.classList.contains('armed')) {
+        del.classList.add('armed');
+        del.textContent = '再点确认';
+        setTimeout(function () {
+          if (del.isConnected && del.classList.contains('armed')) {
+            del.classList.remove('armed');
+            del.textContent = '删除';
+          }
+        }, 3000);
+        return;
+      }
+      deleteDoc(d.id);
+      del.blur();
+    });
+    item.appendChild(open);
+    item.appendChild(mv);
+    item.appendChild(ren);
+    item.appendChild(del);
+    return item;
+  }
+
+  function buildHomeFolderRow(f, depth, list) {
+    var row = document.createElement('div');
+    row.className = 'doc-item folder-item';
+    row.setAttribute('role', 'listitem');
+    var open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'doc-open folder-open';
+    open.title = '展开 / 收起文件夹';
+    open.style.paddingLeft = (14 + depth * 18) + 'px';
+    var arrow = document.createElement('span');
+    arrow.className = 'folder-arrow';
+    var isOpen = state.folderOpen[f.id] !== false;
+    arrow.textContent = isOpen ? '▾' : '▸';
+    var ico = document.createElement('span');
+    ico.className = 'doc-ico folder-ico';
+    if (depth > 0) ico.style.marginLeft = '10px';
+    ico.innerHTML = FOLDER_SVG;
+    var main = document.createElement('span');
+    main.className = 'doc-main';
+    var titleLine = document.createElement('span');
+    titleLine.className = 'doc-title-line';
+    var nm = document.createElement('span');
+    nm.className = 'doc-name';
+    nm.textContent = f.name;
+    titleLine.appendChild(nm);
+    var meta = document.createElement('span');
+    meta.className = 'doc-meta';
+    var c = folderCounts(f.id);
+    meta.textContent = '文件夹 · ' + c.docs + ' 个文件' + (c.subs ? (' · ' + c.subs + ' 个子文件夹') : '');
+    main.appendChild(titleLine);
+    main.appendChild(meta);
+    open.appendChild(arrow);
+    open.appendChild(ico);
+    open.appendChild(main);
+    open.addEventListener('click', function () { toggleFolderOpen(f.id); open.blur(); });
+    function actBtn(label, title, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'doc-folder-act'; b.textContent = label; b.title = title;
+      b.addEventListener('click', function (ev) { ev.stopPropagation(); fn(); b.blur(); });
+      return b;
+    }
+    row.appendChild(open);
+    row.appendChild(actBtn('＋', '新建子文件夹', function () { promptNewFolder(f.id); }));
+    row.appendChild(actBtn('改', '重命名文件夹', function () { promptRenameFolder(f.id); }));
+    row.appendChild(actBtn('删', '删除文件夹', function () { deleteFolderSafe(f.id); }));
+    list.appendChild(row);
+    if (isOpen) {
+      folderChildren(f.id).forEach(function (cf) { buildHomeFolderRow(cf, depth + 1, list); });
+      docsInFolder(f.id).forEach(function (d) { list.appendChild(buildHomeDocItem(d, depth + 1, false)); });
+    }
+  }
+
   function renderLibrary() {
     var list = $('libList');
     var docs = state.allDocs.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+    var folders = state.folders || [];
     list.innerHTML = '';
     var tools = document.querySelector('#librarySection .lib-tools');
-    if (tools) tools.classList.toggle('hidden', !docs.length);
-    if (!docs.length) {
+    if (tools) tools.classList.toggle('hidden', !docs.length && !folders.length);
+    if (!docs.length && !folders.length) {
       $('libCount').textContent = '';
       var e0 = document.createElement('div');
       e0.className = 'lib-empty';
-      e0.innerHTML = '<span class="empty-mark">卷</span><span>尚无保存的文件</span><span class="empty-sub">上传一份文本、Word（.docx）、EPUB 或 MOBI 书籍，它会出现在这里，并记住你的阅读进度与批注</span>';
+      e0.innerHTML = '<span class="empty-mark">卷</span><span>尚无保存的文件</span><span class="empty-sub">上传一份文本、Word（.docx）、EPUB 或 MOBI 书籍，或上传压缩包，它会出现在这里，并记住你的阅读进度与批注</span>';
       list.appendChild(e0);
       return;
     }
@@ -5076,104 +5550,44 @@
     if (q) {
       shown = [];
       for (var si = 0; si < docs.length; si++) {
-        if (getSearchText(docs[si]).indexOf(q) >= 0) shown.push(docs[si]);
+        if (getSearchText(docs[si]).indexOf(q) >= 0 || (docsInFolderNameMatch(docs[si], q))) shown.push(docs[si]);
       }
     }
-    $('libCount').textContent = q ? ('找到 ' + shown.length + ' / ' + docs.length + ' 个') : ('共 ' + docs.length + ' 个');
+    $('libCount').textContent = q ? ('找到 ' + shown.length + ' / ' + docs.length + ' 个') : ('共 ' + docs.length + ' 个文件' + (folders.length ? (' · ' + folders.length + ' 个文件夹') : ''));
     var clearBtn = $('libSearchClear');
     if (clearBtn) clearBtn.classList.toggle('hidden', q === '');
-    if (!shown.length) {
-      var empty = document.createElement('div');
-      empty.className = 'lib-empty';
-      var mark = document.createElement('span');
-      mark.className = 'empty-mark';
-      mark.textContent = '寻';
-      var txt = document.createElement('span');
-      txt.textContent = '没有找到匹配「' + rawQ + '」的文件';
-      empty.appendChild(mark);
-      empty.appendChild(txt);
-      list.appendChild(empty);
+    if (q) {
+      if (!shown.length) {
+        var empty = document.createElement('div');
+        empty.className = 'lib-empty';
+        var mark = document.createElement('span');
+        mark.className = 'empty-mark';
+        mark.textContent = '寻';
+        var txt = document.createElement('span');
+        txt.textContent = '没有找到匹配「' + rawQ + '」的文件';
+        empty.appendChild(mark);
+        empty.appendChild(txt);
+        list.appendChild(empty);
+        return;
+      }
+      shown.forEach(function (d) { list.appendChild(buildHomeDocItem(d, 0, true)); });
       return;
     }
-    shown.forEach(function (d) {
-      var item = document.createElement('div');
-      item.className = 'doc-item' + (d.id === state.activeId ? ' active-doc' : '');
-      item.setAttribute('role', 'listitem');
-      var open = document.createElement('button');
-      open.type = 'button';
-      open.className = 'doc-open';
-      open.title = '打开继续阅读';
-      var ico = document.createElement('span');
-      ico.className = 'doc-ico';
-      ico.innerHTML = DOC_SVG;
-      var main = document.createElement('span');
-      main.className = 'doc-main';
-      var titleLine = document.createElement('span');
-      titleLine.className = 'doc-title-line';
-      var nm = document.createElement('span');
-      nm.className = 'doc-name';
-      nm.textContent = d.name;
-      titleLine.appendChild(nm);
-      if (d.id === state.activeId) {
-        var badge = document.createElement('span');
-        badge.className = 'doc-badge';
-        badge.textContent = '阅读中';
-        titleLine.appendChild(badge);
-      }
-      var meta = document.createElement('span');
-      meta.className = 'doc-meta';
-      var total = typeof d.total === 'number' && d.total > 0 ? d.total : 0;
-      var prog = total ? (Math.min((d.cur || 0) + 1, total) + ' / ' + total + ' 句') : '—';
-      var annCount = 0;
-      for (var k in d.annotations) if (d.annotations[k]) annCount++;
-      var mkCount = Array.isArray(d.marked) ? d.marked.length : 0;
-      meta.textContent = '进度 ' + prog + ' · 批注 ' + annCount + ' · 高亮 ' + mkCount + ' · ' + fmtWhen(d.updatedAt || d.createdAt);
-      main.appendChild(titleLine);
-      main.appendChild(meta);
-      open.appendChild(ico);
-      open.appendChild(main);
-      open.addEventListener('click', function () {
-        closeModals();
-        var doc = findDoc(d.id) || d;
-        openDocRecord(doc);
-        open.blur();
-      });
-      var del = document.createElement('button');
-      del.type = 'button';
-      del.className = 'doc-del';
-      del.textContent = '删除';
-      del.title = '从文件库删除（不影响你原来的文件）';
-      del.addEventListener('click', function () {
-        if (!del.classList.contains('armed')) {
-          del.classList.add('armed');
-          del.textContent = '再点确认';
-          setTimeout(function () {
-            if (del.isConnected && del.classList.contains('armed')) {
-              del.classList.remove('armed');
-              del.textContent = '删除';
-            }
-          }, 3000);
-          return;
-        }
-        deleteDoc(d.id);
-        del.blur();
-      });
-      var ren = document.createElement('button');
-      ren.type = 'button';
-      ren.className = 'doc-rename';
-      ren.title = '重命名';
-      ren.setAttribute('aria-label', '重命名文件');
-      ren.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-4.2L15.6 5.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19 4 20z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.8 7l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-      ren.addEventListener('click', function (ev) {
-        ev.stopPropagation();
-        openRenameDialog(d.id);
-        ren.blur();
-      });
-      item.appendChild(open);
-      item.appendChild(ren);
-      item.appendChild(del);
-      list.appendChild(item);
-    });
+    var rootFolders = folderChildren('');
+    var rootDocs = docs.filter(function (d) { return !d.folderId || !folderById(d.folderId); });
+    if (!rootFolders.length && !rootDocs.length) {
+      // 可能有 folder 为空但孤儿文档；都渲染在根目录
+      docs.forEach(function (d) { list.appendChild(buildHomeDocItem(d, 0, true)); });
+      return;
+    }
+    rootFolders.forEach(function (f) { buildHomeFolderRow(f, 0, list); });
+    rootDocs.forEach(function (d) { list.appendChild(buildHomeDocItem(d, 0, false)); });
+  }
+  function docsInFolderNameMatch(d, q) {
+    if (!q) return false;
+    var f = d && d.folderId ? folderById(d.folderId) : null;
+    if (!f) return false;
+    return folderPathNames(f.id).toLowerCase().indexOf(q) >= 0;
   }
 
   function refreshLibraryIfVisible() {
@@ -5306,7 +5720,7 @@
       createdAt: now, updatedAt: now, sig: sig,
       srcBlocks: clean,
       cur: clamp(parseInt(startPos, 10) || 0, 0, model.zhList.length - 1),
-      annotations: {}, marked: [], bookmarks: [], translations: {}, total: model.zhList.length, sentVersion: 2, srcSel: docIncludeSource()
+      annotations: {}, marked: [], bookmarks: [], translations: {}, total: model.zhList.length, sentVersion: 2, srcSel: docIncludeSource(), folderId: ''
     };
     state.allDocs.push(doc);
     idbPut(doc);
@@ -5487,6 +5901,7 @@
     contentEl.classList.remove('seg-instant');
     var frag = document.createDocumentFragment();
     var zhSpans = [];
+    state.transEls = {};
     for (var b = 0; b < state.blocks.length; b++) {
       var blk = state.blocks[b];
       if (blk.kind === 'heading') {
@@ -5503,7 +5918,13 @@
           if (state.bookmarks[blk.zhPos]) hspan.classList.add('bookmarked');
           zhSpans[blk.zhPos] = hspan;
           hd.appendChild(hspan);
-          if (blk.tkey && state.translations[blk.tkey]) hd.appendChild(createTransEl(blk.tkey, state.translations[blk.tkey]));
+          if (blk.tkey && state.translations[blk.tkey]) {
+            var htel = createTransEl(blk.tkey, state.translations[blk.tkey], blk.zhPos);
+            if (state.marked[blk.zhPos]) htel.classList.add('marked');
+            if (state.bookmarks[blk.zhPos]) htel.classList.add('bookmarked');
+            state.transEls[blk.tkey] = htel;
+            hd.appendChild(htel);
+          }
           if (state.annotations[blk.zhPos]) hd.appendChild(createAnnEl(blk.zhPos, state.annotations[blk.zhPos]));
         } else {
           hd.textContent = blk.text;
@@ -5583,7 +6004,14 @@
         }
         p.appendChild(span);
         if (seg.tkey && state.translations[seg.tkey]) {
-          p.appendChild(createTransEl(seg.tkey, state.translations[seg.tkey]));
+          var bpos = (typeof seg.zhPos === 'number' ? seg.zhPos : -1);
+          var btel = createTransEl(seg.tkey, state.translations[seg.tkey], bpos);
+          if (bpos >= 0) {
+            if (state.marked[bpos]) btel.classList.add('marked');
+            if (state.bookmarks[bpos]) btel.classList.add('bookmarked');
+          }
+          state.transEls[seg.tkey] = btel;
+          p.appendChild(btel);
         }
         if (typeof seg.zhPos === 'number' && state.annotations[seg.zhPos]) {
           p.appendChild(createAnnEl(seg.zhPos, state.annotations[seg.zhPos]));
@@ -5611,17 +6039,39 @@
     // 跨度大时临时关闭过渡动画：否则成千上万个句子会同时跑颜色过渡，iPhone 上直接卡死/闪退
     var many = (to - from) > 60;
     if (many) contentEl.classList.add('seg-instant');
+    var curTransKey = state.curTransKey || '';
     for (var i = from; i <= to; i++) {
       var el = spans[i];
-      if (!el) continue;
+      var zEnt = state.zhList[i];
+      var keyI = zEnt && zEnt.key;
+      var transHere = !!(keyI && state.translations[keyI]);
+      var transCur = !!(transHere && curTransKey && keyI === curTransKey && i === cur);
       var wantRead = i < cur;
-      var wantCur = i === cur;
+      var wantCur = (i === cur) && !transCur;
       var wantMark = !!state.marked[i];
       var wantBm = !!state.bookmarks[i];
-      if (el.classList.contains('read') !== wantRead) el.classList.toggle('read', wantRead);
-      if (el.classList.contains('current') !== wantCur) el.classList.toggle('current', wantCur);
-      if (el.classList.contains('marked') !== wantMark) el.classList.toggle('marked', wantMark);
-      if (el.classList.contains('bookmarked') !== wantBm) el.classList.toggle('bookmarked', wantBm);
+      if (el) {
+        if (el.classList.contains('read') !== wantRead) el.classList.toggle('read', wantRead);
+        if (el.classList.contains('current') !== wantCur) el.classList.toggle('current', wantCur);
+        if (el.classList.contains('marked') !== wantMark) el.classList.toggle('marked', wantMark);
+        if (el.classList.contains('bookmarked') !== wantBm) el.classList.toggle('bookmarked', wantBm);
+      }
+      var tel = keyI && state.transEls ? state.transEls[keyI] : null;
+      if (tel) {
+        if (tel.classList.contains('read') !== wantRead) tel.classList.toggle('read', wantRead);
+        if (tel.classList.contains('current') !== transCur) tel.classList.toggle('current', transCur);
+        if (tel.classList.contains('marked') !== wantMark) tel.classList.toggle('marked', wantMark);
+        if (tel.classList.contains('bookmarked') !== wantBm) tel.classList.toggle('bookmarked', wantBm);
+      }
+    }
+    // 清理范围外遗留的译文 current 标记
+    if (state.transEls) {
+      for (var tk in state.transEls) {
+        var te = state.transEls[tk];
+        if (!te) continue;
+        var wantT = curTransKey === tk && state.translations[tk] && state.zhList[cur] && state.zhList[cur].key === tk;
+        if (te.classList.contains('current') !== wantT) te.classList.toggle('current', wantT);
+      }
     }
     state.appliedCur = cur;
     if (many) {
@@ -5749,8 +6199,14 @@
     var prevCur0 = state.cur;
     pos = clamp(pos, 0, total - 1);
     state.cur = pos;
+    var zSel = state.zhList[pos];
+    var hasTrSel = !!(zSel && zSel.key && state.translations[zSel.key]);
+    var preferT = opts.preferTrans !== false;
+    state.curTransKey = (preferT && hasTrSel) ? zSel.key : '';
     applySegClasses();
-    var el = contentEl.querySelector('.seg.zh[data-i="' + pos + '"]');
+    var el = state.curTransKey
+      ? contentEl.querySelector('.trans[data-i="' + pos + '"]')
+      : contentEl.querySelector('.seg[data-i="' + pos + '"]');
     if (el && opts.scroll !== false) {
       if (state.focus) centerFocusSentence(el, opts.instant);
       else ensureVisible(el, opts.instant);
@@ -5816,7 +6272,8 @@
     closeModals();
     editingZh = zhPos;
     var ann = state.annotations[zhPos];
-    $('annTarget').textContent = cleanCoreText(state.zhList[zhPos].core);
+    var zAnn = state.zhList[zhPos];
+    $('annTarget').textContent = (zAnn && zAnn.key && state.curTransKey === zAnn.key && state.translations[zAnn.key]) ? state.translations[zAnn.key] : cleanCoreText(zAnn.core);
     $('annText').value = ann ? ann.text : '';
     annColor = ann && /^#[0-9a-fA-F]{6}$/.test(ann.color) ? ann.color.toUpperCase() : DEFAULT_ANN_COLOR;
     $('annSize').value = String(ann ? ann.delta : 3);
@@ -6757,7 +7214,7 @@
     }
     return null;
   }
-  function aiDefaultUiCfg() { return { font: '', fontSize: 14, depth: 'standard', qaModel: null, transModel: null, selectSource: false, panelRect: null }; }
+  function aiDefaultUiCfg() { return { font: '', fontSize: 14, depth: 'standard', qaModel: null, transModel: null, selectSource: false, panelRect: null, folderScope: '' }; }
   function aiLoadUiCfg() {
     var cfg = null;
     try { cfg = JSON.parse(localStorage.getItem(AI_UI_LS) || 'null'); } catch (e) { cfg = null; }
@@ -6773,6 +7230,7 @@
     cfg.qaModel = aiNormModelChoice(cfg.qaModel);
     cfg.transModel = aiNormModelChoice(cfg.transModel);
     cfg.selectSource = !!cfg.selectSource;
+    cfg.folderScope = typeof cfg.folderScope === 'string' ? cfg.folderScope : '';
     var pr = cfg.panelRect;
     if (!pr || typeof pr !== 'object' || !(pr.w > 0) || !(pr.h > 0)) cfg.panelRect = null;
     else {
@@ -7191,10 +7649,12 @@
     }
     setTimeout(next, 120);
   }
-  function aiRetrieveLibrary(query, limit, excludeDocId) {
+  function aiRetrieveLibrary(query, limit, excludeDocId, folderId) {
     var qt = aiTokenize(query);
     if (!qt.length) return [];
     var hits = [];
+    var allowedFolders = null;
+    if (folderId && folderById(folderId)) allowedFolders = folderDescendantIds(folderId);
     function scanChunks(recLike, chunks) {
       if (!chunks || !chunks.length) return;
       var recHits = [];
@@ -7211,16 +7671,19 @@
     for (var d = 0; d < state.allDocs.length; d++) {
       var doc = state.allDocs[d];
       if (!doc || doc.id === excludeDocId) continue;
+      if (allowedFolders && !allowedFolders[doc.folderId || '']) continue;
       if (doc.sig && !doc.sig) continue;
       var idxRec = docIndexEnsure(doc);
       if (!idxRec) continue;
       scanChunks({ kind: 'doc', name: doc.name || '', docId: doc.id }, idxRec.chunks);
     }
-    // 笔记
-    for (var r = 0; r < libRecords.length; r++) {
-      var rec = libRecords[r];
-      if (!rec || rec.kind !== 'note' || !rec.chunks || !rec.chunks.length) continue;
-      scanChunks(rec, rec.chunks);
+    // 笔记（限定文件夹参考范围时不引用笔记）
+    if (!allowedFolders) {
+      for (var r = 0; r < libRecords.length; r++) {
+        var rec = libRecords[r];
+        if (!rec || rec.kind !== 'note' || !rec.chunks || !rec.chunks.length) continue;
+        scanChunks(rec, rec.chunks);
+      }
     }
     hits.sort(function (a, b) { return b.score - a.score; });
     return hits.slice(0, limit);
@@ -7239,8 +7702,9 @@
     if (selText) return { text: selText.slice(0, 4000), from: 'drag', blockIdx: curBlock, headingPath: hp, posText: pos };
     if (state.cur >= 0 && state.zhList[state.cur]) {
       var zcur = state.zhList[state.cur];
-      var core = cleanCoreText(zcur.core).replace(/\s+/g, ' ').trim();
-      if (core) return { text: core, from: 'cur', blockIdx: curBlock, headingPath: hp, posText: pos, pos: state.cur, key: zcur.key, heading: !!zcur.heading };
+      var useTr = !!(zcur.key && state.curTransKey === zcur.key && state.translations[zcur.key]);
+      var core = useTr ? String(state.translations[zcur.key]).replace(/\s+/g, ' ').trim() : cleanCoreText(zcur.core).replace(/\s+/g, ' ').trim();
+      if (core) return { text: core, from: useTr ? 'trans' : 'cur', blockIdx: curBlock, headingPath: hp, posText: pos, pos: state.cur, key: zcur.key, heading: !!zcur.heading, translated: useTr };
     }
     return null;
   }
@@ -7292,8 +7756,13 @@
     var query = selText + ' ' + headingPath + (extraQuery ? ' ' + extraQuery : '');
     var libHits = [], bookHits = [];
     var refsCount = 0, notesCount = 0;
-    if (depth !== 'quick') {
-      var raw = aiRetrieveLibrary(query, depth === 'deep' ? 8 : 5, home ? null : state.docId);
+    var folderScope = aiGetUiCfg().folderScope || '';
+    if (folderScope && !folderById(folderScope)) folderScope = '';
+    var folderSetForBook = folderScope ? folderDescendantIds(folderScope) : null;
+    var curDocInScope = !folderScope || !!((state.allDocs && state.docId) ? (function () { var dd = findDoc(state.docId); return dd && folderSetForBook[dd.folderId || '']; })() : false);
+    if (depth !== 'quick' || folderScope) {
+      var libLimit = depth === 'deep' ? 8 : (depth === 'quick' ? 4 : 5);
+      var raw = aiRetrieveLibrary(query, libLimit, home ? null : state.docId, folderScope || null);
       var rn = 0, nn = 0;
       for (var i = 0; i < raw.length; i++) {
         var hit = raw[i];
@@ -7301,7 +7770,7 @@
         else { rn++; hit.tag = '库' + rn; refsCount++; }
         libHits.push(hit);
       }
-      if (!home) bookHits = aiSearchChunks(aiGetBookChunks(), query, 2, selText.slice(0, 24));
+      if (!home && curDocInScope) bookHits = aiSearchChunks(aiGetBookChunks(), query, 2, selText.slice(0, 24));
     }
     return {
       sel: { text: selText, from: (quote && quote.from) || 'cur', blockIdx: curBlock, headingPath: headingPath, posText: posText },
@@ -7311,7 +7780,7 @@
       libHits: libHits, bookHits: bookHits,
       counts: { refs: refsCount, notes: notesCount, book: bookHits.length },
       mode: mode, depth: depth, bookName: home ? '主页' : (state.docName || '当前文档'),
-      posText: posText
+      posText: posText, folderScope: folderScope, folderName: folderScope ? folderPathNames(folderScope) : ''
     };
   }
 
@@ -7445,8 +7914,11 @@
   function aiContextPrompt(ctx) {
     var p = [];
     var home = aiIsHomeScope();
+    if (ctx.folderScope) {
+      p.push('【参考范围限定】本次只允许根据文件夹「' + (ctx.folderName || '') + '」内的文件回答。不要引用其他文件夹的文件、笔记或模型自身知识；如果检索结果中没有能回答问题的内容，请直接说明在该文件夹内没有找到，不要猜测或补充。');
+    }
     if (home) {
-      p.push('【本次对话场景】主页通用对话：没有选中某一本书的特定句子。下面的检索结果来自「我的文件」与「笔记」，请结合用户的问题使用。');
+      p.push('【本次对话场景】主页通用对话：没有选中某一本书的特定句子。' + (ctx.folderScope ? '下面的检索结果只来自所选文件夹内的文件。' : '下面的检索结果来自「我的文件」与「笔记」，请结合用户的问题使用。'));
     } else {
       p.push('【本次阅读上下文】');
       p.push('书籍：' + ctx.bookName + (ctx.posText ? '（' + ctx.posText + '）' : ''));
@@ -7968,6 +8440,8 @@
       var bits = [];
       if (ai.draft.headingPath) bits.push('章节：' + ai.draft.headingPath);
       if (ai.draft.posText) bits.push(ai.draft.posText);
+      var fScope = aiGetUiCfg().folderScope || '';
+      if (fScope && folderById(fScope)) bits.push('参考文件夹：' + folderPathNames(fScope));
       bits.push(aiModeLabel(ai.mode) + ' · ' + aiDepthLabel(ai.depth));
       $('aiCtxMeta').textContent = bits.join(' · ');
     }
@@ -8386,9 +8860,15 @@
     if (transAnim.el) transAnim.el.textContent = transAnim.full;
     if (transAnim.key) state.translations[transAnim.key] = String(transAnim.full || '').slice(0, 4000);
     markCurrentDocDirty('content');
+    var finishedKey = transAnim.key;
     var cb = transAnim.opts && transAnim.opts.done;
     var anchor = transAnim.anchor;
     transAnim.active = false; transAnim.el = null; transAnim.key = '';
+    // 默认优先选中译文：当前句刚得到译文时，把当前选中切到译文
+    if (finishedKey && state.cur >= 0 && state.zhList[state.cur] && state.zhList[state.cur].key === finishedKey) {
+      state.curTransKey = finishedKey;
+    }
+    try { applySegClasses(); } catch (eCls) {}
     autoProgressHide();
     transScrollAnchorRestore(anchor);
     if (cb) { try { cb(); } catch (e) {} }
@@ -8404,9 +8884,12 @@
     if (!transAnim.active) return;
     clearInterval(transAnim.timer); transAnim.timer = null;
     var el = transAnim.el;
+    var ck = transAnim.key;
     if (el && el.parentNode) el.parentNode.removeChild(el);
+    if (ck && state.transEls) delete state.transEls[ck];
     var anchor = transAnim.anchor;
     transAnim.active = false; transAnim.el = null; transAnim.key = '';
+    try { applySegClasses(); } catch (eCls) {}
     transScrollAnchorRestore(anchor);
   }
   function insertTranslationSmooth(key, text, opts) {
@@ -8424,13 +8907,19 @@
     }
     var existing = span.parentNode.querySelector('.trans[data-key="' + key + '"]');
     if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    if (state.transEls) delete state.transEls[key];
     var el = document.createElement('span');
     el.className = 'trans';
     el.dataset.key = key;
-    el.title = '译文（由翻译功能插入）';
+    var tpos = findZhPosByKey(key);
+    if (tpos >= 0) el.dataset.i = String(tpos);
+    el.title = '译文（点击选中；右键可操作）';
     el.textContent = '';
     var anchor = transScrollAnchorCapture();
     span.parentNode.insertBefore(el, span.nextSibling);
+    if (!state.transEls) state.transEls = {};
+    state.transEls[key] = el;
+    try { applySegClasses(); } catch (eCls) {}
     transAnim.active = true;
     transAnim.el = el;
     transAnim.key = key;
@@ -9044,6 +9533,24 @@
     if (a && ai.mode !== a.id) ai.mode = a.id;
     if (sel.value !== ai.mode) sel.value = ai.mode;
   }
+  function refreshAiFolderScopeOptions() {
+    var sel = $('aiFolderScope');
+    if (!sel) return;
+    var cfg = aiGetUiCfg();
+    var cur = cfg.folderScope || '';
+    if (cur && !folderById(cur)) { cur = ''; cfg.folderScope = ''; aiSaveUiCfg(cfg); }
+    sel.innerHTML = '';
+    var o0 = document.createElement('option');
+    o0.value = ''; o0.textContent = '全部文件';
+    sel.appendChild(o0);
+    folderTreeFlat().forEach(function (f) {
+      var o = document.createElement('option');
+      o.value = f.id;
+      o.textContent = (f.depth ? new Array(f.depth + 1).join('　') : '') + '📁 ' + f.name;
+      sel.appendChild(o);
+    });
+    sel.value = cur;
+  }
   function aiRefreshAssistantUI() {
     var list = aiGetAssistants();
     var a = aiAssistantById(ai.mode);
@@ -9422,6 +9929,7 @@
     applyAiAppearance();
     applyAiPanelRect();
     aiRefreshAssistantUI();
+    refreshAiFolderScopeOptions();
     aiUpdateModelHint();
     aiUpdatePromptUI();
   }
@@ -9730,7 +10238,7 @@
             var doc = {
               id: uid(), name: uniqueDocName(rec.name || snippetName(clean)),
               createdAt: now, updatedAt: now, sig: sig, srcBlocks: clean,
-              cur: 0, annotations: {}, marked: [], bookmarks: [], translations: {}, total: model.zhList.length, sentVersion: 2, srcSel: false
+              cur: 0, annotations: {}, marked: [], bookmarks: [], translations: {}, total: model.zhList.length, sentVersion: 2, srcSel: false, folderId: ''
             };
             state.allDocs.push(doc);
             idbPut(doc);
@@ -9747,34 +10255,74 @@
   }
 
   /* ================= 文件抽屉 / 全屏 ================= */
+  function buildDrawerDocRow(d, depth) {
+    var row = document.createElement('div');
+    row.className = 'fd-doc-row';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'fd-item' + (d.id === state.docId ? ' active' : '');
+    if (depth > 0) b.style.paddingLeft = (12 + depth * 18) + 'px';
+    var nm = document.createElement('span'); nm.className = 'fd-item-name'; nm.textContent = d.name || '未命名';
+    var meta = document.createElement('span'); meta.className = 'fd-item-meta';
+    var total = typeof d.total === 'number' && d.total > 0 ? d.total : 0;
+    var prog = total ? ('进度 ' + Math.min((d.cur || 0) + 1, total) + ' / ' + total + ' 句') : '—';
+    var annCount = 0;
+    for (var k in d.annotations) if (d.annotations[k]) annCount++;
+    var mkCount = Array.isArray(d.marked) ? d.marked.length : 0;
+    meta.textContent = prog + ' · 批注 ' + annCount + ' · 高亮 ' + mkCount + (d.updatedAt ? ' · ' + fmtWhen(d.updatedAt) : '');
+    b.appendChild(nm); b.appendChild(meta);
+    b.addEventListener('click', function () {
+      closeFileDrawer();
+      if (d.id !== state.docId) openDocRecord(d);
+    });
+    var mv = document.createElement('button');
+    mv.type = 'button'; mv.className = 'fd-move'; mv.textContent = '移'; mv.title = '移动到文件夹';
+    mv.addEventListener('click', function (ev) { ev.stopPropagation(); openMoveDialog(d.id); });
+    row.appendChild(b); row.appendChild(mv);
+    return row;
+  }
+  function buildDrawerFolderRow(f, depth, list) {
+    var row = document.createElement('div');
+    row.className = 'fd-folder-row';
+    var open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'fd-folder-open';
+    open.style.paddingLeft = (12 + depth * 18) + 'px';
+    open.title = '展开 / 收起文件夹';
+    var arrow = document.createElement('span'); arrow.className = 'fd-folder-arrow';
+    var isOpen = state.folderOpen[f.id] !== false;
+    arrow.textContent = isOpen ? '▾' : '▸';
+    var ico = document.createElement('span'); ico.className = 'fd-folder-ico'; ico.innerHTML = FOLDER_SVG;
+    var nm = document.createElement('span'); nm.className = 'fd-folder-name'; nm.textContent = f.name;
+    var c = folderCounts(f.id);
+    var cnt = document.createElement('span'); cnt.className = 'fd-folder-count';
+    cnt.textContent = c.docs + ' 文件' + (c.subs ? (' · ' + c.subs + ' 夹') : '');
+    open.appendChild(arrow); open.appendChild(ico); open.appendChild(nm); open.appendChild(cnt);
+    open.addEventListener('click', function () { toggleFolderOpen(f.id); });
+    var add = document.createElement('button');
+    add.type = 'button'; add.className = 'fd-folder-add'; add.textContent = '＋'; add.title = '新建子文件夹';
+    add.addEventListener('click', function (ev) { ev.stopPropagation(); promptNewFolder(f.id); });
+    row.appendChild(open); row.appendChild(add);
+    list.appendChild(row);
+    if (isOpen) {
+      folderChildren(f.id).forEach(function (cf) { buildDrawerFolderRow(cf, depth + 1, list); });
+      docsInFolder(f.id).forEach(function (d) { list.appendChild(buildDrawerDocRow(d, depth + 1)); });
+    }
+  }
   function renderFileDrawer() {
     var list = $('fileDrawerList'); if (!list) return;
     var docs = state.allDocs.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
-    var cnt = $('fdCount'); if (cnt) cnt.textContent = docs.length ? ('共 ' + docs.length + ' 个') : '';
+    var folders = state.folders || [];
+    var cnt = $('fdCount'); if (cnt) cnt.textContent = (docs.length || folders.length) ? ('共 ' + docs.length + ' 个' + (folders.length ? (' · ' + folders.length + ' 夹') : '')) : '';
     list.innerHTML = '';
-    if (!docs.length) {
+    if (!docs.length && !folders.length) {
       var e = document.createElement('div'); e.className = 'fd-empty'; e.textContent = '还没有文件，请返回主页上传。';
       list.appendChild(e); return;
     }
-    docs.forEach(function (d) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'fd-item' + (d.id === state.docId ? ' active' : '');
-      var nm = document.createElement('span'); nm.className = 'fd-item-name'; nm.textContent = d.name || '未命名';
-      var meta = document.createElement('span'); meta.className = 'fd-item-meta';
-      var total = typeof d.total === 'number' && d.total > 0 ? d.total : 0;
-      var prog = total ? ('进度 ' + Math.min((d.cur || 0) + 1, total) + ' / ' + total + ' 句') : '—';
-      var annCount = 0;
-      for (var k in d.annotations) if (d.annotations[k]) annCount++;
-      var mkCount = Array.isArray(d.marked) ? d.marked.length : 0;
-      meta.textContent = prog + ' · 批注 ' + annCount + ' · 高亮 ' + mkCount + (d.updatedAt ? ' · ' + fmtWhen(d.updatedAt) : '');
-      b.appendChild(nm); b.appendChild(meta);
-      b.addEventListener('click', function () {
-        closeFileDrawer();
-        if (d.id !== state.docId) openDocRecord(d);
-      });
-      list.appendChild(b);
-    });
+    var rootFolders = folderChildren('');
+    var rootDocs = docs.filter(function (d) { return !d.folderId || !folderById(d.folderId); });
+    rootFolders.forEach(function (f) { buildDrawerFolderRow(f, 0, list); });
+    rootDocs.forEach(function (d) { list.appendChild(buildDrawerDocRow(d, 0)); });
   }
   function openFileDrawer() {
     if (!fileDrawerEl) return;
@@ -10193,6 +10741,7 @@
     var v = $('imgViewer'), st = $('imgvStage'), im = imgvImg();
     if (!v || !st || !im) return;
     bindButton($('imgvClose'), closeImageViewer);
+    bindCloseQuick($('imgvClose'), closeImageViewer);
     bindButton($('imgvZoomIn'), function () { imgvZoomBy(1.25); });
     bindButton($('imgvZoomOut'), function () { imgvZoomBy(0.8); });
     bindButton($('imgvReset'), function () { imgvReset(); });
@@ -10510,6 +11059,340 @@
     return n + b * 3;
   }
 
+  /* ================= 大型人文语料格式：TEI XML（Perseus / First1KGreek / OGL）与 TLG Beta Code ================= */
+  function teiLocalName(el) { return String((el && (el.localName || el.nodeName)) || '').replace(/^.*:/, '').toLowerCase(); }
+  function teiTextOf(el, skipNotes) {
+    if (!el) return '';
+    var out = '';
+    (function walk(node) {
+      if (!node) return;
+      if (node.nodeType === 3) { out += node.nodeValue || ''; return; }
+      if (node.nodeType !== 1) return;
+      var ln = teiLocalName(node);
+      if (ln === 'note' || ln === 'milestone' || ln === 'pb' || ln === 'cb' || ln === 'gap' || ln === 'supplied') return;
+      if (ln === 'lb' || ln === 'br') { out += '\n'; return; }
+      for (var i = 0; i < node.childNodes.length; i++) walk(node.childNodes[i]);
+    })(el);
+    return out.replace(/\u00a0/g, ' ').replace(/[ \t\r\f\v]+/g, ' ').replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{2,}/g, '\n').replace(/^\s+|\s+$/g, '');
+  }
+  function teiHasBlockChild(el) {
+    if (!el || !el.children) return false;
+    for (var i = 0; i < el.children.length; i++) {
+      var ln = teiLocalName(el.children[i]);
+      if (ln === 'div' || ln === 'l' || ln === 'p' || ln === 'lg' || ln === 'sp' || ln === 'q' || ln === 'quote' || ln === 'ab' || ln === 'head' || ln === 'speaker' || ln === 'list' || ln === 'item' || ln === 'title' || ln === 'note') return true;
+    }
+    return false;
+  }
+  function parseTeiBlocks(xmlText) {
+    var doc = null;
+    try { doc = new DOMParser().parseFromString(String(xmlText || ''), 'text/xml'); } catch (e) { doc = null; }
+    if (!doc || (doc.getElementsByTagName('parsererror').length && doc.getElementsByTagName('parsererror')[0].textContent)) {
+      try { doc = new DOMParser().parseFromString(String(xmlText || ''), 'text/html'); } catch (e2) { doc = null; }
+    }
+    if (!doc || !doc.documentElement) return [];
+    var bodyEl = null;
+    var all = doc.getElementsByTagName('*');
+    for (var i = 0; i < all.length; i++) {
+      var ln = teiLocalName(all[i]);
+      if (ln === 'body') { bodyEl = all[i]; break; }
+    }
+    if (!bodyEl) {
+      for (var j = 0; j < all.length; j++) if (teiLocalName(all[j]) === 'text') { bodyEl = all[j]; break; }
+    }
+    if (!bodyEl) bodyEl = doc.documentElement;
+    var blocks = [];
+    function pushBody(txt) {
+      var t = normalizeBlockText(String(txt || ''));
+      if (t) blocks.push({ type: 'body', text: t });
+    }
+    function pushHeading(level, txt) {
+      var t = String(txt || '').replace(/\s+/g, ' ').trim();
+      if (!t) return;
+      var lv = Math.max(1, Math.min(6, parseInt(level, 10) || 1));
+      blocks.push({ type: 'heading', level: lv, text: t });
+    }
+    function headLabelForDiv(el, partDepth) {
+      var sub = '';
+      try { sub = el.getAttribute && (el.getAttribute('subtype') || el.getAttribute('type') || ''); } catch (e) {}
+      var n = '';
+      try { n = el.getAttribute && el.getAttribute('n') || ''; } catch (e2) {}
+      if (!sub && !n) return '';
+      if (sub === 'edition' || sub === 'translation') return '';
+      var label = '';
+      if (sub && sub !== 'textpart') label = sub.charAt(0).toUpperCase() + sub.slice(1);
+      else if (sub === 'textpart') label = 'Part';
+      if (n) label += (label ? ' ' : 'Part ') + n;
+      return label;
+    }
+    function walk(el, partDepth) {
+      var kids = el.childNodes || [];
+      for (var i = 0; i < kids.length; i++) {
+        var n = kids[i];
+        if (!n || n.nodeType !== 1) continue;
+        var ln = teiLocalName(n);
+        if (ln === 'note' || ln === 'milestone' || ln === 'pb' || ln === 'cb' || ln === 'figure' || ln === 'table' || ln === 'fw' || ln === 'del' || ln === 'add') continue;
+        if (ln === 'div') {
+          var headEl = null;
+          var subs = n.children || [];
+          for (var c = 0; c < subs.length; c++) if (teiLocalName(subs[c]) === 'head') { headEl = subs[c]; break; }
+          var subType = ''; var nAttr = '';
+          try { subType = n.getAttribute('subtype') || n.getAttribute('type') || ''; } catch (eS) {}
+          try { nAttr = n.getAttribute('n') || ''; } catch (eN) {}
+          var isPart = !!(subType && subType !== 'edition' && subType !== 'translation') || !!nAttr;
+          var lvl = Math.max(1, Math.min(6, partDepth + 1));
+          if (headEl) pushHeading(partDepth + 1, teiTextOf(headEl, true));
+          else if (isPart) {
+            var lab = headLabelForDiv(n, partDepth);
+            if (lab) pushHeading(partDepth + 1, lab);
+          }
+          walk(n, partDepth + (isPart ? 1 : 0));
+          continue;
+        }
+        if (ln === 'head' || ln === 'title' || ln === 'argument') {
+          // div 的直接 head 已在 div 分支处理，避免重复标题
+          var parLn = n.parentNode ? teiLocalName(n.parentNode) : '';
+          if (ln === 'head' && parLn === 'div') continue;
+          var ht = teiTextOf(n, true);
+          if (ht) pushHeading(partDepth + 1, ht);
+          continue;
+        }
+        if (ln === 'l' || ln === 'p' || ln === 'ab' || ln === 'seg' || ln === 'item' || ln === 'cell') {
+          var bt = teiTextOf(n, true);
+          if (bt) pushBody(bt);
+          continue;
+        }
+        if (ln === 'speaker') {
+          var sp = teiTextOf(n, true);
+          if (sp) pushBody('【' + sp + '】');
+          continue;
+        }
+        if (ln === 'sp' || ln === 'lg' || ln === 'group' || ln === 'list' || ln === 'q' || ln === 'quote' || ln === 'castList' || ln === 'div' || ln === 'body' || ln === 'text') {
+          if (teiHasBlockChild(n)) walk(n, partDepth);
+          else { var qt = teiTextOf(n, true); if (qt) pushBody(qt); }
+          continue;
+        }
+        // 其它元素：如果包含块级元素就递归，否则当正文
+        if (teiHasBlockChild(n)) walk(n, partDepth);
+        else { var ot = teiTextOf(n, true); if (ot) pushBody(ot); }
+      }
+    }
+    walk(bodyEl, 0);
+    return blocks;
+  }
+
+  /* ---------- TLG / PHI Beta Code → Unicode Greek ---------- */
+  var BETA_MAP = {
+    a: 'α', b: 'β', g: 'γ', d: 'δ', e: 'ε', z: 'ζ', h: 'η', q: 'θ', i: 'ι', k: 'κ', l: 'λ', m: 'μ', n: 'ν', c: 'ξ', o: 'ο', p: 'π', r: 'ρ', s: 'σ', t: 'τ', u: 'υ', f: 'φ', x: 'χ', y: 'ψ', w: 'ω'
+  };
+  var BETA_MARKS = { ')': '\u0313', '(': '\u0314', '/': '\u0301', '\\': '\u0300', '=': '\u0342', '|': '\u0345', '+': '\u0308' };
+  var BETA_DIAC = /[)(\/\\=|+]/;
+  var GREEK_LETTER_RE = /[α-ωΑ-Ωἀ-῿]/;
+  function betaToGreek(input) {
+    var s = String(input || '');
+    var out = '';
+    var i = 0, n = s.length;
+    var pendingMarks = '', upperNext = false;
+    while (i < n) {
+      var ch = s.charAt(i);
+      if (ch === '*') { upperNext = true; i++; continue; }
+      if (BETA_DIAC.test(ch)) {
+        while (i < n && BETA_DIAC.test(s.charAt(i))) { pendingMarks += BETA_MARKS[s.charAt(i)] || ''; i++; }
+        continue;
+      }
+      var lowerC = ch.toLowerCase();
+      if (BETA_MAP[lowerC] && /[A-Za-z]/.test(ch)) {
+        var isUp = upperNext;
+        var base = BETA_MAP[lowerC];
+        if (isUp) base = base.toUpperCase();
+        i++;
+        var marks = pendingMarks;
+        while (i < n && BETA_DIAC.test(s.charAt(i))) { marks += BETA_MARKS[s.charAt(i)] || ''; i++; }
+        // TLG 变体 s1/s2/s3：数字本身不输出
+        if (i < n && /[0-9]/.test(s.charAt(i)) && (lowerC === 's' || lowerC === 'h' || lowerC === 'w')) i++;
+        var g = base + marks;
+        try { g = g.normalize('NFC'); } catch (e) {}
+        if (!isUp && lowerC === 's') {
+          var nxt = i < n ? s.charAt(i) : '';
+          if (!/[A-Za-z]/.test(nxt) && !BETA_DIAC.test(nxt) && nxt !== '*') g = g.replace(/σ/g, 'ς');
+        }
+        out += g;
+        pendingMarks = ''; upperNext = false;
+        continue;
+      }
+      if (pendingMarks) pendingMarks = '';
+      if (upperNext) upperNext = false;
+      out += ch;
+      i++;
+    }
+    return out;
+  }
+  function looksLikeBetaCode(text) {
+    var s = String(text || '');
+    if (!s) return false;
+    var cjk = (s.match(/[\u4e00-\u9fff]/g) || []).length;
+    if (cjk > 10) return false;
+    var matches = s.match(/[A-Za-z][)(\/\\=|+]/g) || [];
+    var stars = s.match(/\*[A-Za-z]/g) || [];
+    var greek = (s.match(/[α-ωΑ-Ω]/g) || []).length;
+    if (greek > matches.length * 2 && greek > 20) return false;
+    return (matches.length >= 12 && (matches.length + stars.length) / Math.max(1, s.length) > 0.006) || stars.length >= 5;
+  }
+  function decodeCorpusText(name, txt) {
+    var low = String(name || '').toLowerCase();
+    var isTei = /\.(xml|tei|teix)$/.test(low) || /\.tei\.xml$/.test(low) || /^\s*(?:<\?xml[^>]*>\s*)?(?:<tei:TEI\b|<TEI\b)/i.test(String(txt).slice(0, 600));
+    if (isTei) {
+      var tb = [];
+      try { tb = parseTeiBlocks(txt); } catch (e) { tb = []; }
+      if (tb && tb.length) return tb;
+    }
+    var isBeta = /\.(tlg|beta|betacode)$/.test(low) || (looksLikeBetaCode(txt) && !/\.(md|markdown|mdown|mkd)$/.test(low));
+    if (isBeta) txt = betaToGreek(txt);
+    if (/\.(md|markdown|mdown|mkd)$/.test(low) && !isBeta) return parseMarkdownBlocks(txt);
+    return parsePlainBlocks(txt);
+  }
+
+  /* ---------- ZIP 压缩包读取 ---------- */
+  function listZipEntries(u8) {
+    var out = [];
+    if (!u8 || u8.length < 22) return out;
+    var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    var eocd = -1, minPos = Math.max(0, u8.length - 65557);
+    for (var i = u8.length - 22; i >= minPos; i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) return out;
+    var total = dv.getUint16(eocd + 10, true);
+    var off = dv.getUint32(eocd + 16, true);
+    var decoder = new TextDecoder('utf-8');
+    for (var k = 0; k < total; k++) {
+      if (off + 46 > u8.length || dv.getUint32(off, true) !== 0x02014b50) break;
+      var flags = dv.getUint16(off + 8, true);
+      var method = dv.getUint16(off + 10, true);
+      var compSize = dv.getUint32(off + 20, true);
+      var nameLen = dv.getUint16(off + 28, true);
+      var extraLen = dv.getUint16(off + 30, true);
+      var commentLen = dv.getUint16(off + 32, true);
+      var localOff = dv.getUint32(off + 42, true);
+      var nameBytes = u8.subarray(off + 46, off + 46 + nameLen);
+      var entryName = '';
+      try { entryName = decoder.decode(nameBytes); } catch (eN) { entryName = ''; }
+      if (entryName) {
+        if (localOff + 30 <= u8.length && dv.getUint32(localOff, true) === 0x04034b50) {
+          var lNameLen = dv.getUint16(localOff + 26, true);
+          var lExtraLen = dv.getUint16(localOff + 28, true);
+          var dataStart = localOff + 30 + lNameLen + lExtraLen;
+          out.push({ name: entryName, method: method, compSize: compSize, data: u8.subarray(dataStart, Math.min(u8.length, dataStart + compSize)) });
+        }
+      }
+      off += 46 + nameLen + extraLen + commentLen;
+    }
+    return out;
+  }
+  function unzipEntryBytes(u8, ent) {
+    if (!ent) return Promise.reject(new Error('条目不存在'));
+    return inflateZipEntry(ent);
+  }
+  function isZipFileName(name) { return /\.zip$/i.test(String(name || '')); }
+  function findOrCreateFolderByName(name, parentId) {
+    var kids = folderChildren(parentId);
+    for (var i = 0; i < kids.length; i++) if (kids[i].name === name) return kids[i];
+    return createFolder(name, parentId, true);
+  }
+  function importZipArchive(file) {
+    if (!file) return;
+    var zipName = String(file.name || '压缩包').replace(/\.zip$/i, '').trim() || '压缩包';
+    setInputMsg('正在读取压缩包…');
+    showLoadProgress('正在解析压缩包…', 4, file.name || '');
+    readBlobBuffer(file).then(function (ab) {
+      var u8 = new Uint8Array(ab);
+      var isZip = u8.length > 4 && u8[0] === 0x50 && u8[1] === 0x4B && u8[2] === 0x03 && u8[3] === 0x04;
+      if (!isZip) throw new Error('不是有效的 zip 压缩包');
+      var all = listZipEntries(u8);
+      var docs = [];
+      for (var i = 0; i < all.length; i++) {
+        var nm = all[i].name.replace(/\\/g, '/');
+        if (!nm || /\/$/.test(nm)) continue;
+        if (/(^|\/)__MACOSX\//.test(nm) || /(^|\/)\._/.test(nm) || /(^|\/)\.[^/]+/.test(nm)) continue;
+        var base = nm.split('/').pop();
+        if (!base || /^__/.test(base)) continue;
+        if (!aiSupportedDocName(base)) continue;
+        docs.push({ name: nm, base: base, ent: all[i] });
+      }
+      if (!docs.length) {
+        hideLoadProgress(0);
+        setInputMsg('压缩包里没有找到支持的文件（支持 .txt / .md / .docx / .epub / .mobi / .xml / .tei / .tlg / .beta 等）。');
+        toast('压缩包里没有可导入的文件');
+        return;
+      }
+      setLoadProgress(8, '正在创建文件夹…', file.name || '');
+      var topFolder = findOrCreateFolderByName(zipName, '');
+      if (state.folderOpen) state.folderOpen[topFolder.id] = true;
+      var pathFolderCache = {};
+      function folderForZipPath(relDir) {
+        var cur = topFolder.id;
+        var parts = String(relDir || '').split('/').filter(Boolean);
+        var acc = '';
+        for (var p = 0; p < parts.length; p++) {
+          acc += '/' + parts[p];
+          if (pathFolderCache[acc]) { cur = pathFolderCache[acc]; continue; }
+          var f = findOrCreateFolderByName(parts[p], cur);
+          pathFolderCache[acc] = f.id;
+          if (state.folderOpen) state.folderOpen[f.id] = true;
+          cur = f.id;
+        }
+        return cur;
+      }
+      var done = 0, ok = 0, dup = 0, fail = 0;
+      var total = docs.length;
+      setInputMsg('正在导入压缩包：0 / ' + total);
+      function step() {
+        if (done >= total) {
+          foldersSave();
+          refreshFoldersUI();
+          renderLibrary();
+          try { prebuildDocIndexes(); } catch (ePI) {}
+          var msg = '压缩包「' + zipName + '」导入完成：新增 ' + ok + ' 个文件' + (dup ? ('，跳过重复 ' + dup + ' 个') : '') + (fail ? ('，失败/跳过 ' + fail + ' 个') : '') + '，并已按压缩包内目录创建文件夹。';
+          setInputMsg(msg);
+          hideLoadProgress(200);
+          toast('压缩包导入完成：' + ok + ' 个文件');
+          return;
+        }
+        var dEnt = docs[done];
+        var rel = dEnt.name;
+        var slash = rel.lastIndexOf('/');
+        var relDir = slash >= 0 ? rel.slice(0, slash) : '';
+        // 压缩包内若本身有同名大文件夹则不重复嵌套
+        var relParts = relDir ? relDir.split('/') : [];
+        if (relParts.length && relParts[0] === zipName) relParts.shift();
+        var folderId = folderForZipPath(relParts.join('/'));
+        setInputMsg('正在导入压缩包：' + (done + 1) + ' / ' + total + '（' + rel + '）');
+        setLoadProgress(8 + ((done) / total) * 88, '正在导入 ' + (done + 1) + ' / ' + total, rel);
+        unzipEntryBytes(u8, dEnt.ent).then(function (bytes) {
+          var fake;
+          try {
+            fake = new File([bytes], dEnt.base, { type: 'application/octet-stream' });
+          } catch (eF) {
+            fake = new Blob([bytes]);
+            try { Object.defineProperty(fake, 'name', { value: dEnt.base }); } catch (eF2) {}
+          }
+          return readDocFileBlocks(fake);
+        }).then(function (clean) {
+          var res = importDocSilent(dEnt.base, clean, folderId);
+          if (res && res.status === 'ok') ok++;
+          else if (res && res.status === 'dup') dup++;
+          else fail++;
+        }, function () { fail++; }).then(function () {
+          done++;
+          setTimeout(step, 0);
+        });
+      }
+      step();
+    })['catch'](function (e) {
+      hideLoadProgress(0);
+      setInputMsg('导入压缩包失败：' + (e && e.message ? e.message : String(e)));
+    });
+  }
+
   /* ================= 文件读取（docx / txt / md） ================= */
   function isOleCompound(buf) {
     return buf.length > 8 && buf[0] === 0xD0 && buf[1] === 0xCF && buf[2] === 0x11 && buf[3] === 0xE0;
@@ -10539,8 +11422,7 @@
       }
       if (name.slice(-4) === '.doc') { var e4 = new Error('DOC_FORMAT'); e4.code = 'DOC_FORMAT'; throw e4; }
       var txt = decodeTextBuffer(buf);
-      var isMd = /\.(md|markdown|mdown|mkd)$/.test(name);
-      var pblocks = isMd ? parseMarkdownBlocks(txt) : parsePlainBlocks(txt);
+      var pblocks = decodeCorpusText(name, txt);
       return finish(pblocks);
     });
   }
@@ -10555,12 +11437,15 @@
     if (low.slice(-5) === '.docx') return '解析 Word 文件失败：' + reason;
     if (low.slice(-5) === '.epub') return '解析 EPUB 失败：' + reason;
     if (low.slice(-5) === '.mobi' || low.slice(-4) === '.prc' || low.slice(-4) === '.azw') return '解析 MOBI 失败：' + reason;
+    if (/\.(xml|tei|tlg|beta|betacode)$/.test(low)) return '解析语料文件失败：' + reason;
+    if (/\.zip$/.test(low)) return '解析压缩包失败：' + reason;
     return '读取文件失败：' + reason;
   }
 
   function handleFile(file) {
     if (!file) return;
     setInputMsg('');
+    if (isZipFileName(file.name)) { importZipArchive(file); return; }
     showLoadProgress('正在读取文件…', 6, file.name || '');
     setTimeout(function () {
       readDocFileBlocks(file).then(function (clean) {
@@ -10581,10 +11466,10 @@
   }
 
   function aiSupportedDocName(name) {
-    return /\.(txt|md|markdown|mdown|mkd|docx|epub|mobi|azw|azw3|prc)$/i.test(String(name || ''));
+    return /\.(txt|md|markdown|mdown|mkd|docx|epub|mobi|azw|azw3|prc|xml|tei|teix|tlg|beta|betacode)$/i.test(String(name || ''));
   }
 
-  function importDocSilent(name, clean) {
+  function importDocSilent(name, clean, folderId) {
     var sig = docSig(clean);
     var existing = findBySig(sig);
     if (existing) return { status: 'dup', doc: existing };
@@ -10596,7 +11481,7 @@
       name: uniqueDocName(name || snippetName(clean)),
       createdAt: now, updatedAt: now, sig: sig,
       srcBlocks: clean,
-      cur: 0, annotations: {}, marked: [], bookmarks: [], translations: {}, total: model.zhList.length, sentVersion: 2, srcSel: docIncludeSource()
+      cur: 0, annotations: {}, marked: [], bookmarks: [], translations: {}, total: model.zhList.length, sentVersion: 2, srcSel: docIncludeSource(), folderId: folderId || ''
     };
     state.allDocs.push(doc);
     idbPut(doc);
@@ -10673,9 +11558,11 @@
   /* ================= 复制当前句 ================= */
   function copyCurrent() {
     if (state.cur < 0 || !state.zhList.length) return;
-    var text = cleanCoreText(state.zhList[state.cur].core);
+    var zc = state.zhList[state.cur];
+    var isTrCur = !!(zc && zc.key && state.curTransKey === zc.key && state.translations[zc.key]);
+    var text = isTrCur ? state.translations[zc.key] : cleanCoreText(zc.core);
     var done = function (ok) {
-      if (ok) { toast('已复制当前句'); return; }
+      if (ok) { toast(isTrCur ? '已复制当前译文' : '已复制当前句'); return; }
       selectCurrentSentence();
       toast('已选中当前句，请按 ⌘C / Ctrl+C 复制');
     };
@@ -10704,7 +11591,7 @@
   }
 
   function selectCurrentSentence() {
-    var el = contentEl.querySelector('.seg.zh.current');
+    var el = contentEl.querySelector('.trans.current') || contentEl.querySelector('.seg.current') || contentEl.querySelector('.seg.zh.current');
     if (!el || !window.getSelection || !document.createRange) return;
     try {
       var range = document.createRange();
@@ -10748,12 +11635,14 @@
     return Promise.resolve(persistCurrentDocNow()).then(function () {
       var data = {
         app: 'sentence-reader-lite', v: 1, exportedAt: new Date().toISOString(),
+        folders: state.folders || [],
         settings: collectLiteSettings(),
         docs: state.allDocs.map(function (d) {
           return {
             id: d.id, name: d.name, createdAt: d.createdAt, updatedAt: d.updatedAt,
             sig: d.sig, srcBlocks: d.srcBlocks, cur: d.cur,
-            annotations: d.annotations, marked: d.marked, bookmarks: d.bookmarks || [], translations: d.translations || {}, total: d.total, sentVersion: 2, srcSel: !!d.srcSel
+            annotations: d.annotations, marked: d.marked, bookmarks: d.bookmarks || [], translations: d.translations || {}, total: d.total, sentVersion: 2, srcSel: !!d.srcSel,
+            folderId: d.folderId || ''
           };
         }),
         library: aiExportLibraryData(),
@@ -10799,6 +11688,7 @@
     readBlobText(file).then(function (text) {
       var raw = JSON.parse(text);
       if (!raw || typeof raw !== 'object' || !Array.isArray(raw.docs)) throw new Error('文件内容不是本阅读器的备份');
+      if (Array.isArray(raw.folders)) mergeFoldersFromList(raw.folders);
       var added = 0, updated = 0;
       for (var i = 0; i < raw.docs.length; i++) {
         var d = sanitizeDocRecord(raw.docs[i]);
@@ -10814,6 +11704,7 @@
           updated++;
         }
       }
+      refreshFoldersUI();
       var libChanged = aiImportLibraryData(raw.library);
       try { migrateOldLibRefs(); } catch (e) {}
       if (raw.aiPrompts && typeof raw.aiPrompts === 'object') {
@@ -10835,6 +11726,7 @@
           if (raw.aiUi.depth === 'quick' || raw.aiUi.depth === 'standard' || raw.aiUi.depth === 'deep') u.depth = raw.aiUi.depth;
           u.qaModel = aiNormModelChoice(raw.aiUi.qaModel) || ((raw.aiUi.model === 'std' || raw.aiUi.model === 'deep') ? { profile: 'qa', kind: raw.aiUi.model } : null);
           u.transModel = aiNormModelChoice(raw.aiUi.transModel);
+          if (typeof raw.aiUi.folderScope === 'string') u.folderScope = raw.aiUi.folderScope;
           var prevSel = u.selectSource;
           u.selectSource = !!raw.aiUi.selectSource;
           if (raw.aiUi.panelRect && typeof raw.aiUi.panelRect === 'object') {
@@ -10845,6 +11737,7 @@
           aiSaveUiCfg(u);
           ai.depth = u.depth;
           applyAiAppearance(); applyAiPanelRect(); syncAiLookFields(); aiUpdateModelHint();
+          try { refreshAiFolderScopeOptions(); } catch (eFS) {}
           if (prevSel !== u.selectSource) { try { applySelectSourceToggle(); } catch (eSS) {} }
         }
         if (raw.autoTransCfg && typeof raw.autoTransCfg === 'object') {
@@ -11050,15 +11943,17 @@
       posText: state.cur >= 0 ? ('第 ' + (state.cur + 1) + ' / ' + state.zhList.length + ' 句') : ''
     };
   }
-  function ctxQuoteFromSentence(idx) {
+  function ctxQuoteFromSentence(idx, asTrans) {
     var z = state.zhList[idx];
     if (!z) return null;
     var block = z.block;
+    var useTr = !!(asTrans && z.key && state.translations[z.key]);
     return {
-      text: cleanCoreText(z.core).replace(/\s+/g, ' ').trim(), from: 'cur', blockIdx: block,
+      text: useTr ? String(state.translations[z.key]).replace(/\s+/g, ' ').trim() : cleanCoreText(z.core).replace(/\s+/g, ' ').trim(),
+      from: useTr ? 'trans' : 'cur', blockIdx: block,
       headingPath: block >= 0 ? aiHeadingPathFor(block) : '',
       posText: '第 ' + (idx + 1) + ' / ' + state.zhList.length + ' 句',
-      pos: idx, key: z.key || '', heading: !!z.heading
+      pos: idx, key: z.key || '', heading: !!z.heading, translated: useTr
     };
   }
   function ctxShowMenu(e, items) {
@@ -11132,8 +12027,15 @@
     if (t.closest('#content')) {
       var selText = '';
       try { var s2 = window.getSelection ? window.getSelection() : null; if (s2 && !s2.isCollapsed) selText = String(s2).trim(); } catch (e1) {}
+      var trHitCtx = t.closest('.trans');
       var seg = t.closest('.seg[data-i]');
-      var sidx = seg ? Number(seg.getAttribute('data-i')) : (state.cur >= 0 ? state.cur : -1);
+      var sidx = -1, asTransCtx = false;
+      if (trHitCtx && trHitCtx.dataset.i) { sidx = Number(trHitCtx.dataset.i); asTransCtx = true; }
+      else if (seg) { sidx = Number(seg.getAttribute('data-i')); }
+      else if (state.cur >= 0) {
+        sidx = state.cur;
+        asTransCtx = !!(state.curTransKey && state.zhList[sidx] && state.zhList[sidx].key === state.curTransKey);
+      }
       var items3 = [];
       if (selText) {
         items3.push({ label: '复制选中文字', kbd: '⌘C', act: function () { ctxCopyText(selText); } });
@@ -11142,7 +12044,7 @@
         items3.push({ sep: true });
       }
       if (sidx >= 0 && state.zhList[sidx]) {
-        var q = ctxQuoteFromSentence(sidx);
+        var q = ctxQuoteFromSentence(sidx, asTransCtx);
         items3.push({ label: '讲解此句', act: function () { var thq = q; if (thq) ctxOpenAiWithQuote(thq, 'explain'); } });
         items3.push({ label: '用语言助手解析此句', act: function () { var thq = q; if (thq) ctxOpenAiWithQuote(thq, 'lang'); } });
         var marked = !!state.marked[sidx];
@@ -11154,7 +12056,11 @@
         items3.push({ label: '翻译此句', act: function () { aiTranslateSentence(sidx, 'normal'); } });
         items3.push({ label: '重新翻译此句', act: function () { aiTranslateSentence(sidx, 'retranslate'); } });
         items3.push({ label: '开始编辑', act: function () { goTo(sidx, { scroll: false }); enterEditMode(); } });
-        items3.push({ label: '复制此句', act: function () { ctxCopyText(cleanCoreText(state.zhList[sidx].core)); } });
+        items3.push({ label: '复制此句', act: function () {
+          var zc = state.zhList[sidx];
+          var useTr = !!(asTransCtx && zc && zc.key && state.translations[zc.key]);
+          ctxCopyText(useTr ? state.translations[zc.key] : cleanCoreText(zc.core));
+        } });
         items3.push({ sep: true });
       }
       items3.push({ label: '全选页面文字', kbd: '⌘A', act: function () {
@@ -11193,7 +12099,8 @@
       !backupDialogEl.classList.contains('hidden') || !aiDialogEl.classList.contains('hidden') ||
       !noteDialogEl.classList.contains('hidden') ||
       !exportDialogEl.classList.contains('hidden') ||
-      !autoTransDialogEl.classList.contains('hidden');
+      !autoTransDialogEl.classList.contains('hidden') ||
+      !moveDialogEl.classList.contains('hidden');
   }
 
   function endCapture() {
@@ -11226,6 +12133,8 @@
     noteDialogEl.classList.add('hidden');
     exportDialogEl.classList.add('hidden');
     autoTransDialogEl.classList.add('hidden');
+    moveDialogEl.classList.add('hidden');
+    moveDocId = '';
     editingZh = -1;
     noteEditingId = '';
     var ndBtn = $('noteDelete');
@@ -11245,14 +12154,25 @@
   // 关闭类按钮额外监听 pointerup：手指轻滑导致 click 被取消时也能可靠关闭
   function bindCloseQuick(el, fn) {
     if (!el) return;
-    var lastAt = 0;
+    var lastAt = 0, down = null;
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button && e.button !== 0) return;
+      down = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    });
     el.addEventListener('pointerup', function (e) {
       if (e.button && e.button !== 0) return;
       var now = Date.now();
-      if (now - lastAt < 300) return;
+      if (now - lastAt < 350) { down = null; return; }
+      if (down && down.id === e.pointerId) {
+        var dx = Math.abs(e.clientX - down.x), dy = Math.abs(e.clientY - down.y);
+        if (dx > 36 || dy > 36) { down = null; return; }
+      }
+      down = null;
       lastAt = now;
       try { fn(e); } catch (err) {}
     });
+    el.addEventListener('pointercancel', function () { down = null; });
   }
 
   bindButton($('btnFile'), function () {
@@ -11427,6 +12347,14 @@
     bindCloseQuick($('fileDrawerClose'), closeFileDrawer);
   })();
   if ($('aiAssistantSel')) $('aiAssistantSel').addEventListener('change', function () { aiSetMode(this.value); });
+  if ($('aiFolderScope')) $('aiFolderScope').addEventListener('change', function () {
+    var cfg = aiGetUiCfg();
+    cfg.folderScope = this.value || '';
+    aiSaveUiCfg(cfg);
+    var f = folderById(cfg.folderScope);
+    toast(f ? ('AI 问答将只参考文件夹「' + folderPathNames(f.id) + '」内的文件') : 'AI 问答将参考全部文件');
+    if (ai.open) aiRenderDraft();
+  });
   bindButton($('aiSettingsBtn'), function () { openAiDialog('', 'assistants'); });
   bindButton($('aiNewThread'), function () { aiStartNewThread(); });
   bindButton($('aiHistoryBtn'), function () { aiToggleHistory(); });
@@ -11548,6 +12476,12 @@
     try { if (searchInputEl) searchInputEl.focus(); } catch (e) {}
   });
   bindButton($('btnBookmark'), toggleBookmark);
+  bindButton($('btnNewFolder'), function () { promptNewFolder(''); });
+  bindButton($('fdNewFolder'), function () { promptNewFolder(''); });
+  bindButton($('moveClose'), closeModals);
+  bindButton($('moveCancel'), closeModals);
+  bindButton($('moveConfirm'), confirmMoveDialog);
+  if (moveDialogEl) moveDialogEl.addEventListener('click', function (e) { if (e.target === moveDialogEl) closeModals(); });
   bindButton($('btnAutoTrans'), autoTransToggle);
   bindButton($('btnAutoTransSet'), openAutoTransDialog);
   bindButton($('btnEdit'), goHome);
@@ -11746,6 +12680,14 @@
       return;
     }
     // 点击正文里的超链接（如 EPUB 注释链接）：跳到目标位置
+    var trHit = target && target.closest ? target.closest('.trans') : null;
+    if (trHit) {
+      var selT = window.getSelection ? window.getSelection() : null;
+      if (selT && !selT.isCollapsed && String(selT).trim().length > 1) return;
+      var ti = Number(trHit.dataset.i);
+      if (!isNaN(ti) && ti >= 0) goTo(ti, { preferTrans: true });
+      return;
+    }
     var linkEl = target && target.closest ? target.closest('.ilink') : null;
     if (linkEl) {
       var selL = window.getSelection ? window.getSelection() : null;
@@ -11767,7 +12709,7 @@
     var sel = window.getSelection ? window.getSelection() : null;
     if (sel && !sel.isCollapsed && String(sel).trim().length > 1) return; // 正在拖选文字，不跳转
     var pos = Number(el.dataset.i);
-    if (!isNaN(pos)) goTo(pos);
+    if (!isNaN(pos)) goTo(pos, { preferTrans: false });
   });
 
   window.addEventListener('keydown', function (e) {
@@ -11947,7 +12889,7 @@
           srcBlocks: blocks,
           cur: clamp(parseInt(saved.cur, 10) || 0, 0, model.zhList.length - 1),
           annotations: sanitizeAnnotations(saved.ann || saved.annotations, model.zhList.length),
-          marked: mk, bookmarks: [], translations: {}, total: model.zhList.length, sentVersion: 2, srcSel: false
+          marked: mk, bookmarks: [], translations: {}, total: model.zhList.length, sentVersion: 2, srcSel: false, folderId: ''
         };
         state.allDocs.push(doc);
         state.activeId = doc.id;
@@ -11985,6 +12927,7 @@
       try { aiInitFromStorage(); } catch (eAiInit) {}
       aiUpdateModelHint();
       aiUpdatePromptUI();
+      try { state.folders = foldersLoad(); } catch (eFolders) { state.folders = []; }
       renderLibrary();
       renderAiHomeLists();
       idbDocIndexGetAll().then(function (idxList) {
