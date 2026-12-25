@@ -161,22 +161,22 @@
     font-size:var(--fs,19px);line-height:var(--lh,1.9);color:var(--zh);
     overflow-wrap:break-word;word-break:break-word;
   }
-  #content[data-font="song"]{
+  #content[data-font="song"],#editText[data-font="song"]{
     font-family:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
   }
-  #content[data-font="noto"]{
+  #content[data-font="noto"],#editText[data-font="noto"]{
     font-family:Georgia,"Times New Roman","Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif;
   }
-  #content[data-font="kai"]{
+  #content[data-font="kai"],#editText[data-font="kai"]{
     font-family:Georgia,"Times New Roman","Kaiti SC","STKaiti","KaiTi","AR PL UKai CN",serif;
   }
-  #content[data-font="fangsong"]{
+  #content[data-font="fangsong"],#editText[data-font="fangsong"]{
     font-family:Georgia,"Times New Roman","STFangsong","FangSong","FangSong_GB2312",serif;
   }
-  #content[data-font="hei"]{
+  #content[data-font="hei"],#editText[data-font="hei"]{
     font-family:"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Heiti SC","Microsoft YaHei",sans-serif;
   }
-  #content[data-font="yuanti"]{
+  #content[data-font="yuanti"],#editText[data-font="yuanti"]{
     font-family:Georgia,"Yuanti SC","PingFang SC","Hiragino Sans GB",sans-serif;
   }
   .blk.body{white-space:pre-wrap;margin:0 0 .5em}
@@ -1280,14 +1280,26 @@
   /* ================= 统一文件导入 / 编辑模式 / 右键菜单 ================= */
   .upload-bar{flex-wrap:wrap}
   .upload-bar .upload-btn-dir{flex:0 0 auto;padding:8px 14px}
-  #editPane{position:fixed;left:0;right:0;top:var(--barH,0px);bottom:0;z-index:30;display:flex;flex-direction:column;background:var(--bg)}
+  #editPane{position:fixed;left:0;right:0;top:var(--barH,0px);bottom:0;z-index:30;display:flex;justify-content:center;background:var(--bg);overflow:hidden;animation:editPaneIn .16s ease}
   #editPane.hidden{display:none !important}
-  .edit-head{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--panel);flex:0 0 auto;flex-wrap:wrap}
-  .edit-title{font-weight:700;color:var(--accent);letter-spacing:.08em;font-size:14px}
-  .edit-info{font-size:12px;color:var(--en)}
-  .edit-head .spacer{flex:1 1 auto}
-  #editText{flex:1 1 auto;width:100%;box-sizing:border-box;border:0;outline:none;resize:none;padding:16px 18px 40px;background:var(--bg);color:var(--text);font-family:var(--ui-font);font-size:16px;line-height:1.85;letter-spacing:.01em;white-space:pre-wrap;tab-size:2;-webkit-overflow-scrolling:touch}
+  @keyframes editPaneIn{from{opacity:.55}to{opacity:1}}
+  #editText{flex:1 1 auto;width:100%;max-width:var(--pw,1160px);box-sizing:border-box;border:0;outline:none;resize:none;margin:0;padding:30px 28px 46vh;background:transparent;color:var(--zh);font-family:var(--ui-font);font-size:var(--fs,19px);line-height:var(--lh,1.9);letter-spacing:.01em;overflow-wrap:break-word;word-break:break-word;white-space:pre-wrap;tab-size:2;-webkit-overflow-scrolling:touch;caret-color:var(--accent)}
+  body.edit-caret #editText{caret-color:transparent}
+  #editText::selection{background:var(--accent-weak);color:var(--zh)}
+  #editCaret{position:absolute;left:0;top:0;width:3px;border-radius:2px;background:var(--accent);box-shadow:0 0 7px var(--accent);pointer-events:none;z-index:8;display:none;animation:editCaretBlink 1.08s steps(1,end) infinite}
+  #editCaret.show{display:block}
+  @keyframes editCaretBlink{0%,52%{opacity:1}53%,100%{opacity:0}}
+  #editFocusDim{position:absolute;inset:0;z-index:6;pointer-events:none}
+  #editFocusDim.hidden{display:none !important}
+  #editFocusDim .efd{position:absolute;left:0;right:0;background:var(--focus-dim,rgba(16,14,10,.42));pointer-events:none}
+  #efdRing{position:absolute;left:0;right:0;border-top:1px solid var(--accent);border-bottom:1px solid var(--accent);opacity:.4;pointer-events:none}
   body.edit-on #content,body.edit-on #toc,body.edit-on #tocRail,body.edit-on .float-nav,body.edit-on #linkBackBtn,body.edit-on #aiPanel{display:none !important}
+  body.edit-on #barMain{display:none !important}
+  body.edit-on #toolbar .slimbar #btnFiles,body.edit-on #toolbar .slimbar #btnTocSlim,body.edit-on #toolbar .slimbar #btnAiSlim,body.edit-on #toolbar .slimbar #btnAutoTrans,body.edit-on #toolbar .slimbar #btnAutoTransSet{display:none !important}
+  #btnEditDone{display:none !important}
+  body.edit-on #btnEditDone{display:inline-flex !important;background:var(--accent) !important;border-color:var(--accent) !important;color:var(--on-accent,#fff) !important;font-weight:600;letter-spacing:.04em;padding-left:16px !important;padding-right:16px !important}
+  body.edit-on #btnEditDone:hover{background:var(--accent) !important;color:var(--on-accent,#fff) !important;filter:brightness(1.08)}
+  @media (max-width:760px){ #editText{padding:22px 16px 46vh} }
   .ctx-menu{position:fixed;z-index:300;min-width:190px;max-width:290px;background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 26px rgba(0,0,0,.24);padding:5px;font-family:var(--ui-font);font-size:13px;color:var(--text);line-height:1.45}
   .ctx-menu.hidden{display:none !important}
   .ctx-item{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;box-sizing:border-box;padding:7px 10px !important;border:0 !important;border-radius:5px;background:transparent !important;box-shadow:none !important;cursor:pointer;text-align:left;font-family:inherit;font-size:13px !important;color:var(--text) !important;letter-spacing:.01em;min-height:0 !important;transform:none !important;font-weight:500}
@@ -1704,6 +1716,7 @@
     <span class="slim-spacer"></span>
     <button id="btnFocus" class="slim-btn" aria-pressed="false" title="聚焦模式：当前句居中，其余部分变暗">聚焦 (<span id="focusSlimKbd">F</span>)</button>
     <button id="btnFullscreen" class="slim-btn" type="button" title="切换全屏"><span id="fsLabel">全屏</span> (<span id="fsKbd">F11</span>)</button>
+    <button id="btnEditDone" class="slim-btn" type="button" title="完成编辑并保存修改（Esc 放弃修改）">完成编辑</button>
   </div>
   <div id="barMain">
     <div class="bar bar-nav">
@@ -2318,14 +2331,13 @@
 </aside>
 
 <div id="editPane" class="hidden" aria-label="编辑文档">
-  <div class="edit-head">
-    <span class="edit-title">编辑文档</span>
-    <span id="editInfo" class="edit-info"></span>
-    <span class="spacer"></span>
-    <button id="editCancel" type="button" class="mini">取消</button>
-    <button id="editSave" type="button" class="primary">保存修改</button>
-  </div>
   <textarea id="editText" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="在此编辑正文（Markdown / 纯文本）…"></textarea>
+  <div id="editFocusDim" class="hidden" aria-hidden="true">
+    <div id="efdTop" class="efd"></div>
+    <div id="efdBottom" class="efd"></div>
+    <div id="efdRing"></div>
+  </div>
+  <div id="editCaret" aria-hidden="true"></div>
 </div>
 
 <div id="ctxMenu" class="ctx-menu hidden" role="menu" aria-label="右键菜单"></div>
@@ -6942,6 +6954,13 @@
 
   function updateFocusOverlay() {
     var wrap = $('focusDim');
+    if (document.body.classList.contains('edit-on')) {
+      if (wrap) wrap.classList.add('hidden');
+      try { editUpdateOverlays(); } catch (eEditFo) {}
+      return;
+    }
+    var efd0 = $('editFocusDim'); if (efd0) efd0.classList.add('hidden');
+    var caret0 = $('editCaret'); if (caret0) caret0.classList.remove('show');
     if (!wrap) return;
     var el = (state.focus && !readerEl.classList.contains('hidden')) ? currentSelectionEl() : null;
     if (!el) { wrap.classList.add('hidden'); return; }
@@ -6977,9 +6996,15 @@
       b.title = (state.focus ? '关闭' : '开启') + '聚焦模式（当前句始终居中显示，其余部分变暗）';
     }
     updateFocusDimColor();
+    if (document.body.classList.contains('edit-on')) {
+      if (state.focus) { try { editFocusFollowCaret = true; editCenterOnFocus(false); } catch (eEf0) {} }
+      updateFocusOverlay();
+      if (persist) touchSettings();
+      return;
+    }
     if (state.focus && !readerEl.classList.contains('hidden')) {
       var el = currentSelectionEl();
-      if (el) centerFocusSentence(el);
+      if (el) centerFocusSentence(el, true);
     }
     updateFocusOverlay();
     if (persist) touchSettings();
@@ -7032,12 +7057,15 @@
   function applyAppearance() {
     document.documentElement.style.setProperty('--fs', state.fontSize + 'px');
     document.documentElement.style.setProperty('--pw', state.pageWidth + 'px');
+    document.documentElement.style.setProperty('--lh', String(state.lineHeight));
     readerEl.style.setProperty('--lh', String(state.lineHeight));
     contentEl.setAttribute('data-font', state.font);
+    if ($('editText')) $('editText').setAttribute('data-font', state.font);
     $('fontVal').textContent = String(state.fontSize);
     $('lhVal').textContent = state.lineHeight.toFixed(1);
     if ($('pwVal')) $('pwVal').textContent = String(state.pageWidth);
     selFontEl.value = state.font;
+    try { if (editingDoc) { editMetricsReset(); editScheduleOverlays(); } } catch (eEditAp) {}
   }
 
   function setPageWidth(w, persist) {
@@ -7082,7 +7110,7 @@
   var LS_LIB_KEY = 'reader-library-fallback-v1';
   var LS_CHAT_KEY = 'reader-aichats-fallback-v1';
   var AI_PROVIDERS = {
-    deepseek: { name: 'DeepSeek', endpoint: 'https://api.deepseek.com/chat/completions', modelStd: 'DeepSeek-V4.1-Flash', modelDeep: 'DeepSeek-V4-Pro', keyLabel: 'DeepSeek API Key', keyHint: 'sk-...' },
+    deepseek: { name: 'DeepSeek', endpoint: 'https://api.deepseek.com/chat/completions', modelStd: 'deepseek-flash', modelDeep: 'deepseek-v4-pro', keyLabel: 'DeepSeek API Key', keyHint: 'sk-...' },
     openai: { name: 'OpenAI', endpoint: 'https://api.openai.com/v1/chat/completions', modelStd: 'gpt-4o-mini', modelDeep: 'gpt-4o', keyLabel: 'OpenAI API Key', keyHint: 'sk-...' },
     gemini: { name: 'Google Gemini', endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', modelStd: 'gemini-2.0-flash', modelDeep: 'gemini-2.5-pro', keyLabel: 'Gemini API Key', keyHint: 'AIza...' },
     anthropic: { name: 'Anthropic Claude', endpoint: 'https://api.anthropic.com/v1/messages', modelStd: 'claude-3-5-haiku-latest', modelDeep: 'claude-sonnet-4-20250514', keyLabel: 'Anthropic API Key', keyHint: 'sk-ant-...' },
@@ -7092,7 +7120,7 @@
   var AI_API_SCOPES = ['global', 'qa', 'translate'];
   var AI_API_SCOPE_NAME = { global: '全局 API', qa: '问答 API', translate: '翻译 API' };
   function aiProviderDefaults(id) { return AI_PROVIDERS[id] || AI_PROVIDERS.custom; }
-  var AI_LEGACY_MODELS = { 'deepseek-chat': 'DeepSeek-V4.1-Flash', 'deepseek-reasoner': 'DeepSeek-V4-Pro' };
+  var AI_LEGACY_MODELS = { 'deepseek-chat': 'deepseek-flash', 'deepseek-reasoner': 'deepseek-v4-pro', 'deepseek-v4.1-flash': 'deepseek-flash', 'deepseek-v4-pro': 'deepseek-v4-pro', 'deepseek-flash': 'deepseek-flash' };
   function aiMigrateLegacyModel(provider, model) {
     var m = String(model || '').trim();
     if (provider === 'deepseek' && AI_LEGACY_MODELS[m.toLowerCase()]) return AI_LEGACY_MODELS[m.toLowerCase()];
@@ -10535,6 +10563,237 @@
     return base;
   }
 
+  function editTextRangeForZh(zhPos) {
+    var z = state.zhList && state.zhList[zhPos];
+    if (!z) return { start: 0, end: 0 };
+    var blocks = state.srcBlocks || [];
+    var bi = z.block;
+    var blk = state.blocks[bi];
+    var sbi = (blk && typeof blk.srcIndex === 'number') ? blk.srcIndex : bi;
+    if (!(sbi >= 0 && sbi < blocks.length)) return { start: 0, end: 0 };
+    var pre = [];
+    for (var i = 0; i < sbi; i++) {
+      var pt = srcBlockToMarkdown(blocks[i]);
+      if (pt !== null) pre.push(pt);
+    }
+    var base = pre.length ? pre.join('\n\n').length + 2 : 0;
+    var bsrc = blocks[sbi];
+    if (blk && blk.kind === 'heading') {
+      var lv = Math.max(1, Math.min(6, parseInt(bsrc.level, 10) || 1));
+      var hs = base + lv + 1;
+      return { start: hs, end: hs + String(bsrc.text || '').length };
+    }
+    if (blk && blk.segs) {
+      var inBlock = 0, target = -1, targetEnd = -1;
+      for (var s = 0; s < blk.segs.length; s++) {
+        var sg = blk.segs[s];
+        if (sg.lead) inBlock += String(sg.lead).length;
+        if (typeof sg.zhPos === 'number' && sg.zhPos === zhPos) {
+          target = inBlock;
+          targetEnd = target + markedToMarkdown(sg.core, sg.links).length + (sg.trail ? String(sg.trail).length : 0);
+          break;
+        }
+        inBlock += markedToMarkdown(sg.core, sg.links).length;
+        if (sg.trail) inBlock += String(sg.trail).length;
+      }
+      if (target >= 0) {
+        var adj = function (off) {
+          if (bsrc && bsrc.mdStyle === 'li') {
+            var dep = parseInt(bsrc.liDepth, 10) || 0;
+            var ind = '';
+            for (var d = 0; d < dep; d++) ind += '  ';
+            var marker = bsrc.liOrdered ? (bsrc.liMarker || '1.') : '-';
+            var preTxt = '';
+            if (bsrc.liMarker === '☑') preTxt = '[x] ';
+            else if (bsrc.liMarker === '☐') preTxt = '[ ] ';
+            return base + (ind + marker + ' ' + preTxt).length + off;
+          }
+          if (bsrc && bsrc.mdStyle === 'quote') {
+            var rawBefore = markedToMarkdown(bsrc.text || '', bsrc.links).slice(0, off);
+            var nl = (rawBefore.match(/\n/g) || []).length;
+            return base + off + 2 * (nl + 1);
+          }
+          return base + off;
+        };
+        return { start: adj(target), end: adj(targetEnd) };
+      }
+    }
+    var st0 = base;
+    try { st0 = editTextOffsetForZh(zhPos); } catch (e) { st0 = base; }
+    return { start: st0, end: st0 };
+  }
+
+  /* ---------- 编辑模式的排版对齐、明显光标与聚焦亮带 ---------- */
+  var editMetrics = { text: null, cw: 0, lh: 0, fontKey: '', lines: [], counts: [], tops: [], total: 0, cache: Object.create(null) };
+  var editFocusRange = null;
+  var editFocusFollowCaret = false;
+  var editPointCache = { key: '', x: 0, y: 0, h: 0 };
+  var editOverlayRaf = 0;
+  var editMirrorEl = null;
+
+  function editMetricsReset() {
+    editMetrics.text = null; editMetrics.cw = 0; editMetrics.lh = 0; editMetrics.fontKey = '';
+    editMetrics.lines = []; editMetrics.counts = []; editMetrics.tops = []; editMetrics.total = 0;
+    editMetrics.cache = Object.create(null);
+    editPointCache.key = '';
+  }
+  function editMirrorLine() {
+    if (!editMirrorEl) {
+      editMirrorEl = document.createElement('div');
+      editMirrorEl.setAttribute('aria-hidden', 'true');
+      editMirrorEl.style.cssText = 'position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none;box-sizing:content-box;padding:0;border:0;margin:0;white-space:pre-wrap;';
+      document.body.appendChild(editMirrorEl);
+    }
+    return editMirrorEl;
+  }
+  function editApplyMirrorStyle(mEl, cs, cw, lh) {
+    mEl.style.width = cw + 'px';
+    mEl.style.fontFamily = cs.fontFamily; mEl.style.fontSize = cs.fontSize; mEl.style.fontWeight = cs.fontWeight; mEl.style.fontStyle = cs.fontStyle;
+    mEl.style.lineHeight = lh + 'px'; mEl.style.letterSpacing = cs.letterSpacing; mEl.style.wordSpacing = cs.wordSpacing;
+    mEl.style.overflowWrap = cs.overflowWrap || 'break-word'; mEl.style.wordBreak = cs.wordBreak || 'break-word'; mEl.style.tabSize = cs.tabSize || '2';
+  }
+  function editEnsureMetrics(ta) {
+    if (!ta) return editMetrics;
+    var cs = window.getComputedStyle(ta);
+    var lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.9) || 30;
+    var padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+    var cw = Math.max(40, Math.floor(ta.clientWidth - padL - padR));
+    var fontKey = [cs.fontFamily, cs.fontSize, cs.fontWeight, cs.fontStyle, cs.letterSpacing, cs.wordSpacing, cs.overflowWrap, cs.wordBreak].join('|');
+    var val = ta.value;
+    if (editMetrics.text === val && editMetrics.cw === cw && editMetrics.lh === lh && editMetrics.fontKey === fontKey) return editMetrics;
+    if (editMetrics.cw !== cw || editMetrics.lh !== lh || editMetrics.fontKey !== fontKey) editMetrics.cache = Object.create(null);
+    var parts = val.split('\n');
+    var mEl = editMirrorLine();
+    editApplyMirrorStyle(mEl, cs, cw, lh);
+    var lines = [], counts = [], tops = [];
+    var startOff = 0, top = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var t = parts[i];
+      var cnt = editMetrics.cache[t];
+      if (cnt === undefined) {
+        mEl.textContent = t || '\u200b';
+        cnt = Math.max(1, Math.round(mEl.offsetHeight / lh));
+        editMetrics.cache[t] = cnt;
+      }
+      lines.push({ start: startOff, end: startOff + t.length });
+      counts.push(cnt);
+      tops.push(top);
+      top += cnt * lh;
+      startOff += t.length + 1;
+    }
+    editMetrics.text = val; editMetrics.cw = cw; editMetrics.lh = lh; editMetrics.fontKey = fontKey;
+    editMetrics.lines = lines; editMetrics.counts = counts; editMetrics.tops = tops; editMetrics.total = top;
+    editPointCache.key = '';
+    return editMetrics;
+  }
+  function editLineIndexForOffset(m, offset) {
+    var lo = 0, hi = m.lines.length - 1;
+    while (lo < hi) {
+      var mid = (lo + hi + 1) >> 1;
+      if (m.lines[mid].start <= offset) lo = mid; else hi = mid - 1;
+    }
+    return lo;
+  }
+  function editPointAt(ta, offset) {
+    var m = editEnsureMetrics(ta);
+    var lh = m.lh || 30;
+    if (!m.lines.length) return { x: 0, y: 0, h: lh };
+    offset = Math.max(0, Math.min(ta.value.length, offset));
+    var key = offset + '|' + m.cw + '|' + lh + '|' + m.lines.length + '|' + ta.value.length;
+    if (editPointCache.key === key) return editPointCache;
+    var cs = window.getComputedStyle(ta);
+    var padL = parseFloat(cs.paddingLeft) || 0, padT = parseFloat(cs.paddingTop) || 0;
+    var li = editLineIndexForOffset(m, offset);
+    var ln = m.lines[li];
+    var lineText = ta.value.slice(ln.start, ln.end);
+    var col = Math.max(0, Math.min(lineText.length, offset - ln.start));
+    var mEl = editMirrorLine();
+    editApplyMirrorStyle(mEl, cs, m.cw, lh);
+    mEl.textContent = '';
+    mEl.appendChild(document.createTextNode(lineText.slice(0, col)));
+    var mk = document.createElement('span');
+    mk.style.cssText = 'display:inline-block;width:0;height:' + lh + 'px;vertical-align:top;padding:0;margin:0;';
+    mEl.appendChild(mk);
+    mEl.appendChild(document.createTextNode(lineText.slice(col)));
+    var mr = mEl.getBoundingClientRect(), kr = mk.getBoundingClientRect();
+    var pt = { key: key, x: padL + (kr.left - mr.left), y: padT + m.tops[li] + (kr.top - mr.top), h: lh };
+    editPointCache = pt;
+    return pt;
+  }
+  function editPointViewport(ta, pt) {
+    var r = ta.getBoundingClientRect();
+    return { x: r.left + pt.x - ta.scrollLeft, y: r.top + pt.y - ta.scrollTop, h: pt.h, left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+  }
+  function editCaretShouldShow(ta) {
+    if (!ta || document.activeElement !== ta) return false;
+    try { return ta.selectionStart === ta.selectionEnd; } catch (e) { return false; }
+  }
+  function editUpdateOverlays() {
+    if (!editingDoc) return;
+    var ta = $('editText'); if (!ta) return;
+    var caret = $('editCaret');
+    var taR = ta.getBoundingClientRect();
+    var sel = 0;
+    try { sel = ta.selectionStart; } catch (e0) { sel = 0; }
+    var pt = (editCaretShouldShow(ta) || state.focus) ? editPointAt(ta, sel) : null;
+    if (caret) {
+      if (editCaretShouldShow(ta) && pt) {
+        var vr = editPointViewport(ta, pt);
+        var vis = vr.x >= taR.left - 2 && vr.x <= taR.right + 2 && vr.y + vr.h > taR.top + 2 && vr.y < taR.bottom - 2;
+        if (vis) {
+          var pane = $('editPane').getBoundingClientRect();
+          caret.style.left = Math.round(vr.x - pane.left) + 'px';
+          caret.style.top = Math.round(vr.y - pane.top + 1) + 'px';
+          caret.style.height = Math.max(12, Math.round(pt.h - 2)) + 'px';
+          caret.classList.add('show');
+        } else caret.classList.remove('show');
+      } else caret.classList.remove('show');
+    }
+    var fd = $('editFocusDim');
+    if (!fd) return;
+    if (!state.focus || !pt) { fd.classList.add('hidden'); return; }
+    var topY, botY;
+    if (editFocusRange && !editFocusFollowCaret) {
+      var p1 = editPointAt(ta, editFocusRange.start);
+      var p2 = editPointAt(ta, Math.max(editFocusRange.start, editFocusRange.end - 1));
+      var v1 = editPointViewport(ta, p1), v2 = editPointViewport(ta, p2);
+      topY = v1.y; botY = v2.y + v2.h;
+      if (botY < topY + pt.h) botY = topY + pt.h;
+    } else {
+      var vp = editPointViewport(ta, pt);
+      topY = vp.y; botY = vp.y + vp.h;
+    }
+    var paneR = $('editPane').getBoundingClientRect();
+    var vh = paneR.height;
+    var top = Math.max(0, Math.round(topY - paneR.top) - 6);
+    var bottom = Math.min(vh, Math.round(botY - paneR.top) + 6);
+    if (bottom <= top) { fd.classList.add('hidden'); return; }
+    fd.classList.remove('hidden');
+    var t = $('efdTop'), b = $('efdBottom'), ring = $('efdRing');
+    if (t) { t.style.left = '0px'; t.style.top = '0px'; t.style.width = '100%'; t.style.height = top + 'px'; }
+    if (b) { b.style.left = '0px'; b.style.top = bottom + 'px'; b.style.width = '100%'; b.style.height = Math.max(0, vh - bottom) + 'px'; }
+    if (ring) { ring.style.top = top + 'px'; ring.style.height = Math.max(0, bottom - top) + 'px'; }
+  }
+  function editScheduleOverlays() {
+    if (editOverlayRaf) return;
+    editOverlayRaf = requestAnimationFrame(function () {
+      editOverlayRaf = 0;
+      try { editUpdateOverlays(); } catch (e) {}
+    });
+  }
+  function editCenterOnFocus(useRange) {
+    if (!editingDoc) return;
+    var ta = $('editText'); if (!ta) return;
+    editEnsureMetrics(ta);
+    var start = (useRange && editFocusRange) ? editFocusRange.start : ta.selectionStart;
+    var end = (useRange && editFocusRange) ? editFocusRange.end : start;
+    var p1 = editPointAt(ta, start);
+    var p2 = editPointAt(ta, Math.max(start, end - 1));
+    var mid = (p1.y + p2.y + p2.h) / 2;
+    var maxS = Math.max(0, ta.scrollHeight - ta.clientHeight);
+    ta.scrollTop = Math.max(0, Math.min(maxS, Math.round(mid - ta.clientHeight / 2)));
+  }
+
   function updateEditButton() {
     var b = $('btnEditDoc');
     if (!b) return;
@@ -10546,39 +10805,79 @@
     if (readerEl.classList.contains('hidden') || editingDoc) return;
     try { persistCurrentDocNow(); } catch (e) {}
     try { closeAiPanel(true); } catch (e) {}
+    // 记住阅读模式中当前句的屏幕位置，进入编辑后对齐，避免画面跳动
+    var preTop = null, preCenter = null;
+    try {
+      var se0 = currentSelectionEl();
+      if (se0) { var rr0 = se0.getBoundingClientRect(); preTop = rr0.top; preCenter = rr0.top + rr0.height / 2; }
+    } catch (ePre) {}
     editingDoc = true;
     editOriginalText = srcBlocksToMarkdown(state.srcBlocks);
-    $('editText').value = editOriginalText;
-    $('editInfo').textContent = (state.docName || '文档') + ' · Markdown / 正文纯文本（可直接删除、输入、复制粘贴；支持 Cmd/Ctrl+Z 撤销）';
+    var ta = $('editText');
+    ta.value = editOriginalText;
+    editMetricsReset();
+    editFocusRange = null; editFocusFollowCaret = false;
     $('editPane').classList.remove('hidden');
     document.body.classList.add('edit-on');
+    document.body.classList.add('edit-caret');
+    try { applyAppearance(); } catch (eApp) {}
+    updateBarHeight();
     updateEditButton();
-    window.scrollTo(0, 0);
-    // 自动定位到阅读模式里当前选中的那一句
+    updateFocusOverlay();
+    // 当前选中的那一句在 Markdown 原文中的范围
     var curPos0 = state.cur >= 0 ? state.cur : 0;
-    var startOff = 0;
-    try { startOff = editTextOffsetForZh(curPos0); } catch (eOff) { startOff = 0; }
-    if (!(startOff >= 0)) startOff = 0;
-    if (startOff > editOriginalText.length) startOff = editOriginalText.length;
-    setTimeout(function () {
-      try {
-        var ta = $('editText');
-        ta.focus();
-        ta.setSelectionRange(startOff, startOff);
-        var lh = parseFloat(window.getComputedStyle(ta).lineHeight) || 24;
-        var linesBefore = ta.value.slice(0, startOff).split('\n').length - 1;
-        ta.scrollTop = Math.max(0, (linesBefore - 3) * lh);
-      } catch (e) { try { $('editText').focus(); } catch (e2) {} }
-    }, 30);
+    var range = null;
+    try { range = editTextRangeForZh(curPos0); } catch (eR) { range = null; }
+    if (!range) { var st = 0; try { st = editTextOffsetForZh(curPos0); } catch (eO) {} range = { start: st, end: st }; }
+    range.start = Math.max(0, Math.min(editOriginalText.length, range.start));
+    range.end = Math.max(range.start, Math.min(editOriginalText.length, range.end));
+    editFocusRange = range;
+    editFocusFollowCaret = false;
+    var place = function () {
+      if (!editingDoc) return;
+      try { ta.focus(); ta.setSelectionRange(range.start, range.start); } catch (eSel) { try { ta.focus(); } catch (eSel2) {} }
+      editMetricsReset();
+      editEnsureMetrics(ta);
+      var p1 = editPointAt(ta, range.start);
+      var p2 = editPointAt(ta, Math.max(range.start, range.end - 1));
+      var taR = ta.getBoundingClientRect();
+      var desiredScreenY = state.focus ? (taR.top + ta.clientHeight / 2) : (preTop != null ? preTop : (taR.top + Math.min(ta.clientHeight * 0.3, 200)));
+      var mid = (p1.y + p2.y + p2.h) / 2;
+      var maxS = Math.max(0, ta.scrollHeight - ta.clientHeight);
+      ta.scrollTop = Math.max(0, Math.min(maxS, Math.round(mid - (desiredScreenY - taR.top))));
+      editUpdateOverlays();
+      updateFocusOverlay();
+    };
+    requestAnimationFrame(function () { setTimeout(place, 25); });
   }
 
   function leaveEditUI() {
     editingDoc = false;
+    var ta = $('editText');
+    if (ta) { try { ta.blur(); } catch (eB) {} ta.value = ''; }
     $('editPane').classList.add('hidden');
     document.body.classList.remove('edit-on');
-    $('editText').value = '';
+    document.body.classList.remove('edit-caret');
+    var fd = $('editFocusDim'); if (fd) fd.classList.add('hidden');
+    var cr = $('editCaret'); if (cr) cr.classList.remove('show');
     editOriginalText = '';
+    editFocusRange = null; editFocusFollowCaret = false;
+    editMetricsReset();
+    updateBarHeight();
     updateEditButton();
+    try { updateFocusOverlay(); } catch (eFo) {}
+  }
+
+  function restoreReadingAfterEdit() {
+    updateBarHeight();
+    try {
+      var el = currentSelectionEl();
+      if (el) {
+        if (state.focus) centerFocusSentence(el, true);
+        else ensureVisible(el, true);
+      }
+      updateFocusOverlay();
+    } catch (e) {}
   }
 
   function cancelEditMode() {
@@ -10587,12 +10886,19 @@
       if (!window.confirm('放弃本次修改？')) return;
     }
     leaveEditUI();
+    restoreReadingAfterEdit();
     toast('已取消编辑');
   }
 
   function saveEditMode() {
     if (!editingDoc) return;
     var text = $('editText').value;
+    if (text === editOriginalText) {
+      leaveEditUI();
+      restoreReadingAfterEdit();
+      toast('已退出编辑（内容未改动）');
+      return;
+    }
     var clean = null;
     try { clean = sanitizeSrcBlocks(parseMarkdownBlocks(text)); } catch (e) { clean = null; }
     if (!clean) { toast('没有读到可用文字，未保存'); return; }
@@ -10709,7 +11015,8 @@
     idbPut(doc);
     try { docIndexRebuild(doc); } catch (e) {}
     leaveEditUI();
-    try { openDocRecord(doc, { scroll: false }); } catch (e3) {}
+    try { openDocRecord(doc, { scroll: true }); } catch (e3) {}
+    restoreReadingAfterEdit();
     if (lostAnn) toast('已保存修改；有 ' + lostAnn + ' 条批注因所在原句被改动无法定位，已移除');
     else toast('已保存修改，文档与 AI 检索索引已更新');
   }
@@ -12302,8 +12609,35 @@
   bindButton($('btnFullscreen'), toggleFullscreen);
   bindButton($('fileDrawerClose'), closeFileDrawer);
   if (fileDrawerMaskEl) fileDrawerMaskEl.addEventListener('click', closeFileDrawer);
-  bindButton($('editSave'), saveEditMode);
-  bindButton($('editCancel'), cancelEditMode);
+  bindButton($('btnEditDone'), saveEditMode);
+  (function setupEditPaneEvents() {
+    var ta = $('editText');
+    if (!ta) return;
+    var follow = function () { if (!editingDoc) return; editFocusFollowCaret = true; editScheduleOverlays(); };
+    ta.addEventListener('input', function () {
+      if (!editingDoc) return;
+      editFocusFollowCaret = true;
+      editPointCache.key = '';
+      editScheduleOverlays();
+    });
+    ta.addEventListener('keydown', function (e) {
+      if (!editingDoc || e.isComposing) return;
+      var k = e.key || '';
+      if (MOD_KEYS.indexOf(k) >= 0) return;
+      editFocusFollowCaret = true;
+    });
+    ta.addEventListener('keyup', follow);
+    ta.addEventListener('click', follow);
+    ta.addEventListener('mouseup', follow);
+    ta.addEventListener('focus', function () { if (editingDoc) editScheduleOverlays(); });
+    ta.addEventListener('blur', function () { var c = $('editCaret'); if (c) c.classList.remove('show'); });
+    ta.addEventListener('select', function () { if (editingDoc) editScheduleOverlays(); });
+    ta.addEventListener('scroll', function () { if (editingDoc) editScheduleOverlays(); }, { passive: true });
+    document.addEventListener('selectionchange', function () {
+      if (!editingDoc || document.activeElement !== ta) return;
+      editScheduleOverlays();
+    });
+  })();
   document.addEventListener('contextmenu', ctxHandleContextMenu);
   if (ctxMenuEl) {
     ctxMenuEl.addEventListener('mousedown', function (e) { e.preventDefault(); });
@@ -12761,7 +13095,17 @@
 
   window.addEventListener('keydown', function (e) {
     if (capturing || anyModalOpen()) return;
-    if (document.body.classList.contains('edit-on')) return;
+    if (document.body.classList.contains('edit-on')) {
+      if (e.isComposing) return;
+      if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        cancelEditMode();
+      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        saveEditMode();
+      }
+      return;
+    }
     if (readerEl.classList.contains('hidden')) return;
     if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'f' || e.key === 'F')) {
       e.preventDefault();
@@ -12869,7 +13213,7 @@
     }
   });
 
-  window.addEventListener('resize', function () { updateBarHeight(); applyFloatPos(); updateFocusOverlay(); try { applyAiPanelRect(); } catch (e) {} });
+  window.addEventListener('resize', function () { updateBarHeight(); applyFloatPos(); try { if (editingDoc) { editMetricsReset(); editScheduleOverlays(); } } catch (eEdR) {} updateFocusOverlay(); try { applyAiPanelRect(); } catch (e) {} });
   if (typeof ResizeObserver !== 'undefined') {
     try { new ResizeObserver(updateBarHeight).observe(toolbarEl); } catch (e) {}
   }
