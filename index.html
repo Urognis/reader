@@ -1696,23 +1696,19 @@
       </div>
     </section>
 
+    <div id="inputMsg" class="msg hidden" role="alert"></div>
+    <div id="installHint" class="install-hint hidden"></div>
+
     <section id="feedbackSection" class="home-section">
       <div class="lib-head">
-        <h2>反馈通道</h2>
-        <span class="hint">问题、建议、Bug 都可以发邮件</span>
+        <h2>联系开发者</h2>
+        <span class="hint">反馈通道 · 问题、建议、Bug 都可以发邮件</span>
       </div>
       <div class="home-cta-card">
-        <div class="home-cta-text"><b>联系开发者</b><span><a id="feedbackMailLink" href="mailto:phobyss@163.com">phobyss@163.com</a></span></div>
+        <div class="home-cta-text"><b>反馈邮箱</b><span><a id="feedbackMailLink" href="mailto:phobyss@163.com">phobyss@163.com</a></span></div>
         <button id="btnCopyEmail" class="mini" type="button" title="复制反馈邮箱">复制邮箱</button>
       </div>
     </section>
-
-    <div id="inputMsg" class="msg hidden" role="alert"></div>
-    <div id="installHint" class="install-hint hidden"></div>
-    <div class="home-foot">
-      <kbd>↑</kbd>/<kbd>↓</kbd> 选句 · <kbd>空格</kbd> AI 助手 · <kbd>M</kbd> 高亮 · <kbd>K</kbd> 书签 · <kbd>A</kbd> 批注 · <kbd>H</kbd> 返回主页 · <kbd>T</kbd> 导航 · <kbd>Ctrl</kbd>+<kbd>F</kbd> 搜索本书 · <kbd>F</kbd> 聚焦 · <kbd>·</kbd> 显隐原文 · <kbd>C</kbd> 复制当前句（可在「快捷键」自定义）<br>
-      导入、阅读、编辑、导出、备份完全离线，文件只保存在本机；仅 AI 助手 / 自动翻译需要联网调用模型厂商 API（费用直接付给模型厂商）。
-    </div>
   </div>
 </section>
 
@@ -6314,7 +6310,7 @@
     if (idx < 0) { toast('没有找到这条链接的跳转目标'); return; }
     linkBackStack.push({ cur: state.cur, scrollY: window.scrollY });
     showLinkBackBtn();
-    goTo(idx, { scroll: true });
+    goTo(idx, { scroll: true, keepLinkBack: true });
     toast('已跳转到注释 / 链接位置');
   }
 
@@ -6323,7 +6319,7 @@
     var prev = linkBackStack.pop();
     showLinkBackBtn();
     if (prev && typeof prev.cur === 'number' && prev.cur >= 0) {
-      goTo(prev.cur, { scroll: false });
+      goTo(prev.cur, { scroll: false, keepLinkBack: true });
       window.scrollTo(0, Math.max(0, prev.scrollY || 0));
       updateFocusOverlay();
     }
@@ -6384,6 +6380,8 @@
     if (!total) return;
     var prevCur0 = state.cur;
     pos = clamp(pos, 0, total - 1);
+    // 跳转到链接目标后，如果读者又选中了别的句子，就收起左下角「返回原处」按钮，避免一直干扰阅读
+    if (!opts.initial && !opts.keepLinkBack && pos !== prevCur0 && linkBackStack.length) clearLinkBack();
     state.cur = pos;
     var zSel = state.zhList[pos];
     var hasTrSel = !!(zSel && zSel.key && state.translations[zSel.key]);
