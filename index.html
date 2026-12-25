@@ -1521,6 +1521,9 @@
   .para-trans{color:var(--accent);font-size:.93em;line-height:inherit;margin:0 0 .8em;cursor:pointer;white-space:pre-wrap;overflow-wrap:break-word;border-radius:3px;transition:background-color .12s ease;font-family:var(--ui-font)}
   .para-trans:hover{background:var(--hover)}
   .para-trans.current{background:var(--accent-weak);color:var(--zh);box-shadow:0 0 0 2px var(--accent);border-radius:3px}
+  .para-trans-sent{cursor:pointer;border-radius:3px;transition:background-color .12s ease}
+  .para-trans-sent:hover{background:var(--hover)}
+  .para-trans-sent.current{background:var(--accent-weak);color:var(--zh);box-shadow:0 0 0 2px var(--accent);border-radius:3px}
   .blk.body + .para-trans{margin-top:-.15em}
   .blk.heading + .para-trans{margin-top:-.15em}
   /* 双语原文可选时的选中/高亮样式 */
@@ -1653,7 +1656,6 @@
         <button id="btnBackupHome" class="mini" title="导出 / 导入备份文件">备份</button>
         <button id="btnSkinHome" class="mini" title="打开设置（皮肤、阅读字体、默认阅读模式、AI 设置）">设置</button>
         <button id="btnAiHome" class="mini" title="直接打开 AI 助手（主页通用对话，可检索全部文件与笔记）">AI 助手</button>
-        <button id="btnAiSettingsHome" class="mini" title="配置 AI 助手（服务商、API Key、模型与提示词）">AI 设置</button>
         <button id="btnSponsorTop" class="mini" title="自愿赞赏支持开发者（不影响任何功能）">赞赏</button>
         <button id="btnGuideHome" class="mini" title="查看使用指南与 API Key 获取方法">使用指南</button>
       </div>
@@ -2146,8 +2148,8 @@
           </ol>
           <h3>二、AI 助手与获取 API Key</h3>
           <ol>
-            <li>在主页右上角点「AI 设置」，选择模型服务商（默认 <b>DeepSeek</b>），填写你自己的 API Key，点「保存」。Key 只保存在这台设备上，不会写入备份文件；没有 Key 无法使用 AI 助手。</li>
-            <li><b>DeepSeek（推荐，便宜、中文好）：</b>打开 <code>https://platform.deepseek.com/</code> → 注册/登录 → 进入「API keys」→ 点「创建 API key」→ 复制以 <code>sk-</code> 开头的 Key → 粘贴到「AI 设置」→ 保存。注意账户需要先充值/有余额（在平台的充值/用量页面操作），按实际用量计费。</li>
+            <li>在主页右上角点「设置」→「AI 设置」，选择模型服务商（默认 <b>DeepSeek</b>），填写你自己的 API Key，点「保存」。Key 只保存在这台设备上，不会写入备份文件；没有 Key 无法使用 AI 助手。</li>
+            <li><b>DeepSeek（推荐，便宜、中文好）：</b>打开 <code>https://platform.deepseek.com/</code> → 注册/登录 → 进入「API keys」→ 点「创建 API key」→ 复制以 <code>sk-</code> 开头的 Key → 粘贴到「设置 → AI 设置」→ 保存。注意账户需要先充值/有余额（在平台的充值/用量页面操作），按实际用量计费。</li>
             <li><b>OpenAI：</b>打开 <code>https://platform.openai.com/api-keys</code> → 登录 → Create new secret key → 复制 <code>sk-...</code>；服务商选「OpenAI」，保存。需要账户有可用额度，模型名一般保持默认即可。</li>
             <li><b>Google Gemini：</b>打开 <code>https://aistudio.google.com/app/apikey</code> → 登录 Google 账号 → Get API key / Create API key → 复制 <code>AIza...</code>；服务商选「Google Gemini」，保存。该接口有免费额度，也可在设置里改模型名。</li>
             <li><b>Anthropic Claude：</b>打开 <code>https://console.anthropic.com/</code> → API Keys → Create Key → 复制 <code>sk-ant-...</code>；服务商选「Anthropic Claude」，保存。</li>
@@ -2165,7 +2167,7 @@
             <li>「导航」(原目录按钮，快捷键 T) 打开右侧导航面板，顶部可切换「目录 / 书签 / 搜索」。<b>书签</b>：选中一句后点「书签」、按 K 或右键「添加书签」，在导航的「书签」页可点击跳转或移除。<b>搜索</b>：按 Ctrl+F（macOS ⌘F）或打开导航切到「搜索」，输入关键词即可搜索本书每一句，点击结果跳转。</li>
             <li>点「编辑」会自动滚动并定位到阅读时当前选中的那一句。</li>
             <li><b>图片：</b>Markdown（data:/http(s) 图片）、EPUB 与 DOCX 中内嵌的图片会显示在正文对应位置；点击图片进入查看器，可滚轮/双击/＋− 缩放、拖动平移，电脑上可用方向键移动，0 或「适应屏幕」还原，Esc 关闭。</li>
-            <li><b>双语原文可选：</b>在 AI 设置 →「外观与阅读」里可开启（默认关闭）「双语阅读时可选中原文」；开启后方向键和鼠标可以选中英文等原文句子（而不只是中文译文）。</li>
+            <li><b>双语原文可选：</b>在「设置 → AI 设置 → 外观与阅读」里可开启（默认关闭）「双语阅读时可选中原文」；开启后方向键和鼠标可以选中英文等原文句子（而不只是中文译文）。</li>
             <li>右键菜单还提供「添加书签」「从此句开始自动翻译」「翻译此句」「重新翻译此句」「开始编辑」等操作；批注、高亮、书签与译文都只保存在阅读器自己的数据里，不会修改导入的源文件。</li>
             <li>标题和正文一样，可以点击选中、用 ↑/↓ 切换到、按 M 高亮、按 A 批注，也可以用 AI 讲解。</li>
             <li>「编辑」按钮可修改正文文字（删除、输入、复制粘贴、撤销等）；编辑视图会同时显示译文（每个段落下方的「【译文 N】…」行），可直接修改或删除译文，保存后阅读器内的译文同步更新并由自动重新分句、更新 AI 检索索引。Markdown 文件直接编辑 Markdown 源文并重新渲染。</li>
@@ -4343,7 +4345,7 @@
     btnStyle: DEFAULT_BTN_STYLE, skinOverrides: {}, pageWidth: 1160,
     keys: { prev: DEFAULT_KEYS.prev, next: DEFAULT_KEYS.next, mark: DEFAULT_KEYS.mark, bookmark: DEFAULT_KEYS.bookmark, ai: DEFAULT_KEYS.ai, voice: DEFAULT_KEYS.voice, files: DEFAULT_KEYS.files, bar: DEFAULT_KEYS.bar, fullscreen: DEFAULT_KEYS.fullscreen, en: DEFAULT_KEYS.en, ann: DEFAULT_KEYS.ann, toc: DEFAULT_KEYS.toc, focus: DEFAULT_KEYS.focus, home: DEFAULT_KEYS.home },
     tocOpen: true, barCollapsed: false, floatNav: null, floatPos: { prev: { x: 2, y: 58 }, next: { x: 98, y: 58 }, ai: { x: 2, y: 94 } }, focus: false, rail: true,
-    annotations: {}, marked: {}, bookmarks: {}, translations: {}, paraTranslations: {}, paraSelKey: '', readingMode: 'sentence', defaultReadingMode: 'sentence', zhSpans: [], transEls: {}, paraEls: {}, curTransKey: '', appliedCur: -1,
+    annotations: {}, marked: {}, bookmarks: {}, translations: {}, paraTranslations: {}, paraSelKey: '', paraSelSent: -1, readingMode: 'sentence', defaultReadingMode: 'sentence', zhSpans: [], transEls: {}, paraEls: {}, curTransKey: '', appliedCur: -1,
     folders: [], folderOpen: {}, activeFolderId: ''
   };
   var capturing = null;
@@ -5975,7 +5977,7 @@
     state.bookmarks = sanitizeMarked(Array.isArray(doc.bookmarks) ? doc.bookmarks : [], model.zhList.length);
     state.translations = sanitizeTranslations(doc.translations);
     state.paraTranslations = sanitizeTranslations(doc.paraTranslations);
-    state.paraSelKey = '';
+    state.paraSelKey = ''; state.paraSelSent = -1;
     state.readingMode = opts.keepReadingMode
       ? (state.readingMode === 'para' ? 'para' : 'sentence')
       : (state.defaultReadingMode === 'para' ? 'para' : 'sentence');
@@ -6270,14 +6272,37 @@
   function paraCompleteTextForBlock(b) {
     return paraCompleteTextForUnit(paraUnitForBlock(b));
   }
+  function splitParaTransSentences(text) {
+    var parts = splitSentences(String(text == null ? '' : text));
+    if (!parts.length) parts = [String(text == null ? '' : text)];
+    return parts;
+  }
   function createParaTransEl(blockIndex, text) {
     var d = document.createElement('div');
     d.className = 'blk para-trans';
     d.dataset.para = 'p' + blockIndex;
     d.dataset.b = String(blockIndex);
-    d.textContent = text;
-    d.title = '段落译文（点击选中；可复制、让 AI 讲解；高亮与批注仍按句）';
+    d.title = '段落译文（点击具体句子可单独选中；右键可复制或让 AI 讲解）';
+    var parts = splitParaTransSentences(text);
+    for (var i = 0; i < parts.length; i++) {
+      var sp = document.createElement('span');
+      sp.className = 'para-trans-sent';
+      sp.dataset.para = 'p' + blockIndex;
+      sp.dataset.sent = String(i);
+      sp.textContent = parts[i];
+      d.appendChild(sp);
+    }
     return d;
+  }
+  function selectedParaTranslationText() {
+    if (!(readingModeIsPara() && state.paraSelKey)) return '';
+    var b = parseInt(String(state.paraSelKey).replace(/^p/, ''), 10);
+    var info = paraCompleteTextForBlock(b);
+    if (!info || !info.text) return '';
+    var parts = splitParaTransSentences(info.text);
+    var idx = (typeof state.paraSelSent === 'number') ? state.paraSelSent : -1;
+    if (idx >= 0 && parts[idx]) return String(parts[idx]).replace(/^\s+|\s+$/g, '');
+    return info.text;
   }
   function appendParaTransFrag(frag, b, unit) {
     var info = paraCompleteTextForUnit(unit);
@@ -6288,11 +6313,17 @@
   }
   function updateParaSelectionClasses() {
     if (!contentEl) return;
-    var list = contentEl.querySelectorAll('.para-trans');
-    for (var i = 0; i < list.length; i++) {
-      var on = !!(readingModeIsPara() && state.paraSelKey && list[i].dataset.para === state.paraSelKey);
-      if (list[i].classList.contains('current') !== on) list[i].classList.toggle('current', on);
+    var all = contentEl.querySelectorAll('.para-trans, .para-trans-sent');
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].classList.contains('current')) all[i].classList.remove('current');
     }
+    if (!(readingModeIsPara() && state.paraSelKey)) return;
+    var block = contentEl.querySelector('.para-trans[data-para="' + state.paraSelKey + '"]');
+    if (!block) return;
+    var spans = block.querySelectorAll('.para-trans-sent');
+    var idx = (typeof state.paraSelSent === 'number') ? state.paraSelSent : -1;
+    if (spans.length && idx >= 0 && spans[idx]) spans[idx].classList.add('current');
+    else block.classList.add('current');
   }
   function refreshParaTransBlock(blockIndex) {
     if (!readingModeIsPara() || !contentEl) return;
@@ -6332,7 +6363,7 @@
     try { oldEl = (contentEl && !readerEl.classList.contains('hidden')) ? currentSelectionEl() : null; if (oldEl) oldTop = oldEl.getBoundingClientRect().top; } catch (e0) {}
     if (state.docId) { try { persistCurrentDocNow(); } catch (eP) {} }
     state.readingMode = mode;
-    state.paraSelKey = '';
+    state.paraSelKey = ''; state.paraSelSent = -1;
     if (contentEl && !readerEl.classList.contains('hidden') && state.blocks && state.blocks.length) {
       renderContent();
       state.appliedCur = -1;
@@ -6350,11 +6381,12 @@
   }
   function toggleReadingMode() { setReadingMode(readingModeIsPara() ? 'sentence' : 'para'); }
 
-  function selectParaTranslation(paraKey) {
+  function selectParaTranslation(paraKey, sentIdx) {
     if (!readingModeIsPara() || !paraKey) return;
     var b = parseInt(String(paraKey).replace(/^p/, ''), 10);
     if (!(b >= 0)) return;
     state.paraSelKey = paraKey;
+    state.paraSelSent = (typeof sentIdx === 'number' && sentIdx >= 0) ? sentIdx : 0;
     state.curTransKey = '';
     var u = paraUnitForBlock(b);
     if (u && u.positions.length) state.cur = u.positions[0];
@@ -6694,7 +6726,7 @@
     pos = clamp(pos, 0, total - 1);
     // 跳转到链接目标后，如果读者又选中了别的句子，就收起左下角「返回原处」按钮，避免一直干扰阅读
     if (!opts.initial && !opts.keepLinkBack && pos !== prevCur0 && linkBackStack.length) clearLinkBack();
-    if (state.paraSelKey) state.paraSelKey = '';
+    if (state.paraSelKey) { state.paraSelKey = ''; state.paraSelSent = -1; }
     state.cur = pos;
     var zSel = state.zhList[pos];
     var hasTrSel = !readingModeIsPara() && !!(zSel && zSel.key && state.translations[zSel.key]);
@@ -7432,6 +7464,8 @@
   function currentSelectionEl() {
     if (!contentEl) return null;
     if (readingModeIsPara() && state.paraSelKey) {
+      var pse = contentEl.querySelector('.para-trans-sent.current');
+      if (pse) return pse;
       var pe = contentEl.querySelector('.para-trans.current');
       if (pe) return pe;
     }
@@ -7710,7 +7744,7 @@
   function aiNoKeyMsg(scope) {
     var sc = (scope === 'translate' || scope === 'global') ? scope : 'qa';
     var role = sc === 'translate' ? '翻译' : (sc === 'global' ? '全局 API' : 'AI 助手');
-    return '使用' + role + '前，请先在「AI 设置 → API 设置」中填写 ' + AI_API_SCOPE_NAME[sc] + (sc === 'global' ? '' : ' 或全局 API ') + ' 的 API Key（也可以更换其他服务商）。';
+    return '使用' + role + '前，请先在「设置 → AI 设置 → API 设置」中填写 ' + AI_API_SCOPE_NAME[sc] + (sc === 'global' ? '' : ' 或全局 API ') + ' 的 API Key（也可以更换其他服务商）。';
   }
   var libRecords = [];
   var docIndexMap = {};
@@ -8234,9 +8268,10 @@
     if (readingModeIsPara() && state.paraSelKey) {
       var pB = parseInt(String(state.paraSelKey).replace(/^p/, ''), 10);
       var pInfo = paraCompleteTextForBlock(pB);
-      if (pInfo && pInfo.text) {
+      var pSelText = selectedParaTranslationText();
+      if (pInfo && pSelText) {
         var pUnit = paraUnitForBlock(pB);
-        return { text: pInfo.text, from: 'paraTrans', blockIdx: pB, headingPath: pB >= 0 ? aiHeadingPathFor(pB) : '', posText: pUnit && pUnit.positions.length ? ('第 ' + (pUnit.positions[0] + 1) + ' / ' + state.zhList.length + ' 句') : '', translated: true };
+        return { text: pSelText, from: 'paraTrans', blockIdx: pB, headingPath: pB >= 0 ? aiHeadingPathFor(pB) : '', posText: pUnit && pUnit.positions.length ? ('第 ' + (pUnit.positions[0] + 1) + ' / ' + state.zhList.length + ' 句') : '', translated: true };
       }
     }
     if (state.cur >= 0 && state.zhList[state.cur]) {
@@ -8607,7 +8642,7 @@
       addItem(ch.label, ch.sub, curKey === aiChoiceTargetKey(ch), function () { aiSetQaModelChoice(ch.profile, ch.kind); });
     });
     var sep = document.createElement('div'); sep.className = 'ai-menu-sep'; menu.appendChild(sep);
-    addItem('在 AI 设置中修改 API / 模型…', '打开「API 设置」', false, function () { openAiDialog('', 'api', 'qa'); });
+    addItem('在设置中修改 API / 模型…', '打开「设置 → AI 设置 → API 设置」', false, function () { openAiDialog('', 'api', 'qa'); });
     addItem('恢复 AI 窗口默认大小', '把对话框还原到默认位置与大小', false, function () { aiResetPanelRect(); });
   }
   function toggleAiModelMenu() {
@@ -9117,11 +9152,11 @@
   }
   function aiHttpErrorText(status, msg, providerName) {
     var nm = providerName || aiProviderDisplayName();
-    if (status === 401) return 'API Key 无效或已失效，请到「AI 设置 → API 设置」检查 ' + nm + ' 的 API Key。';
+    if (status === 401) return 'API Key 无效或已失效，请到「设置 → AI 设置 → API 设置」检查 ' + nm + ' 的 API Key。';
     if (status === 402) return nm + ' 账户余额不足或额度用尽，请检查账户/额度后再试。';
     if (status === 429) return '请求太频繁或额度受限，请稍后再试。';
     if (status === 400) return '请求被拒绝（400）' + (msg ? '：' + msg : '');
-    if (status === 404) return '接口地址或模型名可能不正确（404）' + (msg ? '：' + msg : '') + '。请到「AI 设置 → API 设置」检查接口地址与模型名。';
+    if (status === 404) return '接口地址或模型名可能不正确（404）' + (msg ? '：' + msg : '') + '。请到「设置 → AI 设置 → API 设置」检查接口地址与模型名。';
     if (status >= 500) return nm + ' 服务暂时不可用（' + status + '），请稍后再试。';
     return nm + ' 返回错误（' + status + '）' + (msg ? '：' + msg : '');
   }
@@ -9137,8 +9172,8 @@
     var isAnthropic = pv === 'anthropic';
     var endpoint = tg.endpoint || '';
     var key = tg.key || '';
-    if (!endpoint) { onError(new Error('还没有填写 ' + providerName + ' 的 API 接口地址，请到「AI 设置 → API 设置」中补全。')); return null; }
-    if (!key) { onError(new Error('还没有填写 ' + providerName + ' 的 API Key，请到「AI 设置 → API 设置」中补全。')); return null; }
+    if (!endpoint) { onError(new Error('还没有填写 ' + providerName + ' 的 API 接口地址，请到「设置 → AI 设置 → API 设置」中补全。')); return null; }
+    if (!key) { onError(new Error('还没有填写 ' + providerName + ' 的 API Key，请到「设置 → AI 设置 → API 设置」中补全。')); return null; }
     var ctrl = null;
     try { if (typeof AbortController !== 'undefined') ctrl = new AbortController(); } catch (e) { ctrl = null; }
     if (!tg.noGlobalController) ai.controller = ctrl;
@@ -9370,17 +9405,19 @@
     var ctx = parseInt(c.ctx, 10); if (!(ctx >= 0 && ctx <= 20)) ctx = 5;
     var ctxChars = parseInt(c.ctxChars, 10); if (!(ctxChars >= 100 && ctxChars <= 5000)) ctxChars = 500;
     var pc = (c.para && typeof c.para === 'object') ? c.para : {};
-    var px = parseInt(pc.x, 10); if (!(px >= 0 && px <= 20)) px = 2;
-    var py = parseInt(pc.y, 10); if (!(py >= 1 && py <= 20)) py = 1;
+    var px = parseInt(pc.x, 10); if (!(px >= 0 && px <= 20)) px = 7;
+    var py = parseInt(pc.y, 10); if (!(py >= 1 && py <= 20)) py = 3;
     var pctx = parseInt(pc.ctx, 10); if (!(pctx >= 0 && pctx <= 20)) pctx = 2;
     var pctxChars = parseInt(pc.ctxChars, 10); if (!(pctxChars >= 100 && pctxChars <= 10000)) pctxChars = 1500;
-    _autoCfgCache = { x: x, y: y, ctx: ctx, ctxChars: ctxChars, para: { x: px, y: py, ctx: pctx, ctxChars: pctxChars } };
+    // 旧默认（每轮 3 段、阅读 1 段）升级为新默认（每轮 8 段、阅读 3 段触发下一轮）；用户自定义过的值不覆盖
+    if (c.paraV !== 2 && px === 2 && py === 1 && pctx === 2 && pctxChars === 1500) { px = 7; py = 3; }
+    _autoCfgCache = { x: x, y: y, ctx: ctx, ctxChars: ctxChars, para: { x: px, y: py, ctx: pctx, ctxChars: pctxChars }, paraV: 2 };
     return _autoCfgCache;
   }
   function aiGetAutoCfg() { return _autoCfgCache || aiLoadAutoCfg(); }
   function aiAutoCfgForMode(mode) {
     var cfg = aiGetAutoCfg();
-    if (mode === 'para') return cfg.para || { x: 2, y: 1, ctx: 2, ctxChars: 1500 };
+    if (mode === 'para') return cfg.para || { x: 7, y: 3, ctx: 2, ctxChars: 1500 };
     return { x: cfg.x, y: cfg.y, ctx: cfg.ctx, ctxChars: cfg.ctxChars };
   }
   function aiSaveAutoCfg(cfg) {
@@ -9391,18 +9428,18 @@
     var ctx = num(cfg.ctx !== undefined ? cfg.ctx : cur.ctx, 5); if (!(ctx >= 0 && ctx <= 20)) ctx = 5;
     var ctxChars = num(cfg.ctxChars !== undefined ? cfg.ctxChars : cur.ctxChars, 500); if (!(ctxChars >= 100 && ctxChars <= 5000)) ctxChars = 500;
     var pin = (cfg.para && typeof cfg.para === 'object') ? cfg.para : (cur.para || {});
-    var px = num(pin.x, 2); if (!(px >= 0 && px <= 20)) px = 2;
-    var py = num(pin.y, 1); if (!(py >= 1 && py <= 20)) py = 1;
+    var px = num(pin.x, 7); if (!(px >= 0 && px <= 20)) px = 7;
+    var py = num(pin.y, 3); if (!(py >= 1 && py <= 20)) py = 3;
     var pctx = num(pin.ctx, 2); if (!(pctx >= 0 && pctx <= 20)) pctx = 2;
     var pctxChars = num(pin.ctxChars, 1500); if (!(pctxChars >= 100 && pctxChars <= 10000)) pctxChars = 1500;
-    _autoCfgCache = { x: x, y: y, ctx: ctx, ctxChars: ctxChars, para: { x: px, y: py, ctx: pctx, ctxChars: pctxChars } };
+    _autoCfgCache = { x: x, y: y, ctx: ctx, ctxChars: ctxChars, para: { x: px, y: py, ctx: pctx, ctxChars: pctxChars }, paraV: 2 };
     try { localStorage.setItem(AUTO_TRANS_LS, JSON.stringify(_autoCfgCache)); } catch (e) {}
     autoTransSyncSettingsUI();
   }
   function aiSaveAutoCfgForMode(mode, patch) {
     var cfg = aiGetAutoCfg();
     if (mode === 'para') {
-      var pp = cfg.para || { x: 2, y: 1, ctx: 2, ctxChars: 1500 };
+      var pp = cfg.para || { x: 7, y: 3, ctx: 2, ctxChars: 1500 };
       var np = { x: pp.x, y: pp.y, ctx: pp.ctx, ctxChars: pp.ctxChars };
       for (var k in patch) if (patch.hasOwnProperty(k)) np[k] = patch[k];
       aiSaveAutoCfg({ x: cfg.x, y: cfg.y, ctx: cfg.ctx, ctxChars: cfg.ctxChars, para: np });
@@ -9609,7 +9646,7 @@
   function aiTranslateRawCall(text, onDelta, onDone, onError, ctxPos) {
     var target = aiTranslateTarget();
     if (!target.key) { openAiDialog(aiNoKeyMsg('translate'), 'api', 'translate'); return { error: 'no-key', target: target }; }
-    if (!target.model) { toast('翻译 API 还没有设置模型，请到「AI 设置 → API 设置」或自动翻译设置中选择'); return { error: 'no-model', target: target }; }
+    if (!target.model) { toast('翻译 API 还没有设置模型，请到「设置 → AI 设置 → API 设置」或自动翻译设置中选择'); return { error: 'no-model', target: target }; }
     var tg = {};
     for (var k in target) tg[k] = target[k];
     tg.noGlobalController = true;
@@ -12093,7 +12130,7 @@
     for (var bmi = 0; bmi < remapBookmarks.length; bmi++) state.bookmarks[remapBookmarks[bmi]] = 1;
     state.translations = newTrans;
     state.paraTranslations = newPara;
-    state.paraSelKey = '';
+    state.paraSelKey = ''; state.paraSelSent = -1;
     state.docUpdatedAt = now;
     state.docDirty = false;
     idbPut(doc);
@@ -13275,13 +13312,13 @@
   /* ================= 复制当前句 ================= */
   function copyCurrent() {
     if (readingModeIsPara() && state.paraSelKey) {
-      var pB = parseInt(String(state.paraSelKey).replace(/^p/, ''), 10);
-      var pInfo = paraCompleteTextForBlock(pB);
-      if (pInfo && pInfo.text) {
-        var pDone = function (ok) { toast(ok ? '已复制段落译文' : '复制失败'); };
+      var pText = selectedParaTranslationText();
+      if (pText) {
+        var isWholePara = !(typeof state.paraSelSent === 'number' && state.paraSelSent >= 0);
+        var pDone = function (ok) { toast(ok ? (isWholePara ? '已复制段落译文' : '已复制本句译文') : '复制失败'); };
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(pInfo.text).then(function () { pDone(true); }, function () { fallbackCopy(pInfo.text, pDone); });
-        } else fallbackCopy(pInfo.text, pDone);
+          navigator.clipboard.writeText(pText).then(function () { pDone(true); }, function () { fallbackCopy(pText, pDone); });
+        } else fallbackCopy(pText, pDone);
         return;
       }
     }
@@ -13759,14 +13796,21 @@
       try { var s2 = window.getSelection ? window.getSelection() : null; if (s2 && !s2.isCollapsed) selText = String(s2).trim(); } catch (e1) {}
       var paraHitCtx = t.closest('.para-trans');
       if (paraHitCtx) {
+        var psentCtx = t.closest('.para-trans-sent');
         var pkeyCtx = paraHitCtx.dataset.para || '';
         var pbCtx = parseInt(String(pkeyCtx).replace(/^p/, ''), 10);
         var pinfoCtx = paraCompleteTextForBlock(pbCtx);
-        var ptextCtx = pinfoCtx ? pinfoCtx.text : paraHitCtx.textContent;
+        var pwholeCtx = pinfoCtx ? pinfoCtx.text : paraHitCtx.textContent;
+        var ptextCtx = psentCtx ? String(psentCtx.textContent || '').replace(/^\s+|\s+$/g, '') : pwholeCtx;
         var pItems = [];
-        pItems.push({ label: '复制段落译文', kbd: '⌘C', act: function () { ctxCopyText(ptextCtx); } });
-        pItems.push({ label: '讲解本段译文', act: function () { ctxOpenAiWithQuote({ text: ptextCtx, from: 'paraTrans', blockIdx: pbCtx, headingPath: aiHeadingPathFor(pbCtx), posText: '' }, 'explain'); } });
-        pItems.push({ label: '用语言助手解析本段译文', act: function () { ctxOpenAiWithQuote({ text: ptextCtx, from: 'paraTrans', blockIdx: pbCtx, headingPath: aiHeadingPathFor(pbCtx), posText: '' }, 'lang'); } });
+        if (psentCtx) {
+          pItems.push({ label: '复制本句译文', kbd: '⌘C', act: function () { ctxCopyText(ptextCtx); } });
+          pItems.push({ label: '讲解本句译文', act: function () { ctxOpenAiWithQuote({ text: ptextCtx, from: 'paraTrans', blockIdx: pbCtx, headingPath: aiHeadingPathFor(pbCtx), posText: '' }, 'explain'); } });
+          pItems.push({ label: '用语言助手解析本句译文', act: function () { ctxOpenAiWithQuote({ text: ptextCtx, from: 'paraTrans', blockIdx: pbCtx, headingPath: aiHeadingPathFor(pbCtx), posText: '' }, 'lang'); } });
+          pItems.push({ sep: true });
+        }
+        pItems.push({ label: '复制整段译文', act: function () { ctxCopyText(pwholeCtx); } });
+        pItems.push({ label: '讲解整段译文', act: function () { ctxOpenAiWithQuote({ text: pwholeCtx, from: 'paraTrans', blockIdx: pbCtx, headingPath: aiHeadingPathFor(pbCtx), posText: '' }, 'explain'); } });
         pItems.push({ sep: true });
         pItems.push({ label: '从此段开始自动翻译', act: function () { var u0 = paraUnitForBlock(pbCtx); if (u0 && u0.positions.length) autoTransStartAt(u0.positions[0]); } });
         pItems.push({ label: '重新翻译此段', act: function () { aiTranslateParagraphManual(pbCtx, true); } });
@@ -14066,7 +14110,6 @@
   }, true);
   window.addEventListener('scroll', function () { ctxHide(); }, true);
   window.addEventListener('resize', function () { ctxHide(); });
-  bindButton($('btnAiSettingsHome'), function () { openAiDialog('', 'api'); });
   bindButton($('btnGuideHome'), openHomeGuide);
   bindButton($('btnGuideFromAi'), openHomeGuide);
   if ($('btnGuideSection')) bindButton($('btnGuideSection'), openHomeGuide);
@@ -14516,8 +14559,10 @@
     // 点击段落译文：整段选中（可复制 / AI 讲解）
     var paraHit = target && target.closest ? target.closest('.para-trans') : null;
     if (paraHit) {
+      var psHit = target.closest('.para-trans-sent');
       var pk = paraHit.dataset.para;
-      if (pk) selectParaTranslation(pk);
+      var psi = psHit ? parseInt(psHit.dataset.sent, 10) : 0;
+      if (pk) selectParaTranslation(pk, isNaN(psi) ? 0 : psi);
       return;
     }
     // 点击正文里的超链接（如 EPUB 注释链接）：跳到目标位置
