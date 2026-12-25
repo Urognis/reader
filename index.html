@@ -2354,6 +2354,7 @@
       <div id="aiKeyMsg" class="msg hidden" role="status"></div>
       <div class="ai-assist-editor-foot">
         <button id="btnAiKeyClear" type="button" class="mini">清除 Key</button>
+        <button id="btnAiScopeInherit" type="button" class="mini hidden" title="清空本 API 单独填写的服务商 / Key / 地址 / 模型，全部改用全局 API">继承全局</button>
         <span class="spacer"></span>
         <button id="aiSave" type="button" class="primary mini">保存 API 设置</button>
       </div>
@@ -7803,12 +7804,21 @@
     var g = aiGlobalProfile();
     if (scope === 'global') return g;
     var raw = aiRawProfile(scope);
+    // 本 API 没有填自己的 Key 时，整组直接继承全局 API：
+    // 即使之前在下拉里选过别的服务商，也不能拿其它服务商的 Key 去请求；等填了自己的 Key 才会启用单独配置。
+    if (!raw.key) {
+      return {
+        provider: g.provider, key: g.key, endpoint: g.endpoint,
+        modelStd: g.modelStd, modelDeep: g.modelDeep,
+        inherited: true, pendingProvider: (raw.provider && raw.provider !== g.provider) ? raw.provider : ''
+      };
+    }
     var pv = AI_PROVIDERS[raw.provider] ? raw.provider : g.provider;
     var def = aiProviderDefaults(pv);
     var same = (pv === g.provider);
     return {
       provider: pv,
-      key: raw.key || (same ? g.key : ''),
+      key: raw.key,
       endpoint: raw.endpoint || (same ? g.endpoint : '') || def.endpoint || '',
       modelStd: raw.modelStd || (same ? g.modelStd : '') || def.modelStd || '',
       modelDeep: raw.modelDeep || (same ? g.modelDeep : '') || def.modelDeep || def.modelStd || ''
@@ -8659,7 +8669,7 @@
     order.forEach(function (sc) {
       var prof = aiResolveProfile(sc);
       var raw = aiRawProfile(sc);
-      var explicit = sc === 'global' || !!(raw.provider || raw.key || raw.endpoint || raw.modelStd || raw.modelDeep);
+      var explicit = sc === 'global' || !!raw.key;
       var pname = aiProviderDefaults(prof.provider).name;
       var scName = AI_API_SCOPE_NAME[sc];
       var keyHint = prof.key ? '' : ' · 未填 Key';
@@ -10774,7 +10784,7 @@
     if (ki) {
       ki.value = raw.key || '';
       aiKeySetMasked(ki, true);
-      if (scope !== 'global' && !raw.key) ki.placeholder = '留空则继承全局：' + (g.key ? '已填写' : '未填写');
+      if (scope !== 'global' && !raw.key) ki.placeholder = '留空则继承全局 API：' + (g.key ? '已填写' : '未填写');
       else ki.placeholder = def.keyHint || 'API Key';
     }
     if ($('btnAiKeyShow')) $('btnAiKeyShow').textContent = '显示';
@@ -10803,16 +10813,22 @@
     var hint = $('aiApiScopeHint');
     if (hint) {
       if (scope === 'global') {
-        hint.textContent = '全局 API 是问答 / 翻译 API 的后备：它们没有填写或继承的项会使用这里的服务商、Key、接口地址与模型。';
+        hint.textContent = '全局 API 是问答 / 翻译 API 的后备：问答 API、翻译 API 没有单独填写 Key 时，会完整继承这里的服务商、Key、接口地址与模型。';
       } else {
         var bits = [];
         bits.push('服务商 ' + aiProviderDefaults(res.provider).name);
         bits.push('Key ' + (res.key ? '有效' : '未填写'));
         bits.push('模型 ' + (res.modelStd || '未设置') + (res.modelDeep && res.modelDeep !== res.modelStd ? ' / ' + res.modelDeep : ''));
-        var warn = (raw.provider && raw.provider !== g.provider && !raw.key) ? '（已选其他服务商，需填写该服务商的 Key，不能共用全局 Key）' : '';
-        hint.textContent = '当前生效：' + bits.join(' · ') + '。留空的项继承「全局 API」' + warn;
+        if (!raw.key) {
+          hint.textContent = '当前生效：继承全局 API → ' + bits.join(' · ') + '。' +
+            (res.pendingProvider ? ('已选择 ' + aiProviderDefaults(res.pendingProvider).name + ' 但还没填它的 Key，填好并保存后才会改用该服务商（不同服务商的 Key 不能共用）。') : '想单独使用其他服务商或模型，直接在下面填写并保存即可。');
+        } else {
+          hint.textContent = '当前生效：本 API 单独配置 → ' + bits.join(' · ') + '。点「清除 Key」或「继承全局」可改为使用全局 API。';
+        }
       }
     }
+    var inhBtn = $('btnAiScopeInherit');
+    if (inhBtn) inhBtn.classList.toggle('hidden', scope === 'global');
   }
   function aiOnApiProviderChange() {
     var scope = aiApiScope;
@@ -10829,7 +10845,7 @@
     if ($('aiModelDeep')) { $('aiModelDeep').value = ''; $('aiModelDeep').placeholder = scope !== 'global' ? ('留空继承：' + (def.modelDeep || def.modelStd || '')) : ('深度模型（默认 ' + (def.modelDeep || '') + '）'); }
     if ($('aiKeyInput')) {
       $('aiKeyInput').value = '';
-      $('aiKeyInput').placeholder = scope !== 'global' ? '留空则继承全局（同服务商时）' : (def.keyHint || 'API Key');
+      $('aiKeyInput').placeholder = scope !== 'global' ? '留空则继承全局 API' : (def.keyHint || 'API Key');
     }
     if ($('aiProviderHint')) $('aiProviderHint').textContent = aiProviderQueryHint(effPv);
   }
@@ -12906,6 +12922,7 @@
   }
 
   function goHome() {
+    try { persistCurrentDocNow(); } catch (eGh) {}
     setInputMsg('');
     closeModals();
     showHome();
@@ -14355,6 +14372,16 @@
     applySelectSourceToggle();
   });
   bindButton($('btnAiKeyClear'), clearAiKeyFromDialog);
+  bindButton($('btnAiScopeInherit'), function () {
+    var scope = aiApiScope;
+    if (scope === 'global') return;
+    aiSaveRawProfile(scope, { provider: '', key: '', endpoint: '', modelStd: '', modelDeep: '' });
+    aiFillProviderFields(scope);
+    setAiKeyMsg('已改为继承「全局 API」：' + AI_API_SCOPE_NAME[scope] + ' 将使用全局的服务商、Key、接口地址与模型。');
+    aiUpdateModelHint();
+    renderAiModelMenuIfOpen();
+    toast('已改为继承全局 API');
+  });
   bindButton($('btnAiKeyShow'), function () {
     var inp = $('aiKeyInput');
     var masked = aiKeyIsMasked(inp);
@@ -14948,6 +14975,7 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) persistCurrentDocNow();
   });
+  window.addEventListener('pagehide', function () { try { persistCurrentDocNow(); } catch (ePh) {} });
 
   /* ================= 旧版单文档存档迁移 ================= */
   function migrateLegacy(hasNewSettings) {
@@ -15111,8 +15139,23 @@
     } catch (e) {}
   })();
 
-  // PWA：通过 https（或 localhost）访问时注册 Service Worker，离线也能打开
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  // PWA：通过 https（或 localhost）访问时注册 Service Worker，离线也能打开。
+  // 安卓 App 内置页面不需要 SW（页面资源来自 APK 本体）；并清理旧版本可能注册过的 SW 与缓存，避免升级后加载到旧页面。
+  var IS_READER_APP = /ReaderApp/.test(navigator.userAgent || '');
+  if (IS_READER_APP) {
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(function (rs) {
+          (rs || []).forEach(function (r) { try { r.unregister(); } catch (e) {} });
+        })['catch'](function () {});
+      }
+      if (window.caches && caches.keys) {
+        caches.keys().then(function (ks) {
+          (ks || []).forEach(function (k) { try { caches.delete(k); } catch (e) {} });
+        })['catch'](function () {});
+      }
+    } catch (eSwClean) {}
+  } else if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', function () {
       try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
     });
