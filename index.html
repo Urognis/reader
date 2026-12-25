@@ -752,6 +752,12 @@
   .set-inline{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text);margin:8px 0}
   .set-inline .val{min-width:2.6em;text-align:center}
   #setDefaultMode,#setSelFont{width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text)}
+  @media (max-width:760px),(pointer:coarse){
+    .ai-key-row input[type="text"],.ai-key-row input[type="password"],#aiKeyInput{font-size:16px;min-height:44px;padding:10px 12px}
+    .ai-key-wrap{gap:6px}
+    .ai-key-wrap input{flex:1 1 0;width:100%;min-width:0}
+    #btnAiKeyShow{min-height:44px;padding:8px 12px !important}
+  }
   #guideDialog .sheet{width:min(680px,100%)}
   .guide-in-modal{padding:2px 2px 4px;border-top:0}
   #sponsorDialog .sheet{width:min(620px,100%)}
@@ -1400,7 +1406,8 @@
   .guide-body a{color:var(--accent)}
   .guide-tip{font-size:12px;color:var(--en);margin-top:8px;line-height:1.7}
   .ai-guide-link{margin-left:4px;padding:2px 8px !important;min-height:0 !important;font-size:11.5px !important;vertical-align:middle}
-  .ai-key-row select,.ai-key-row input[type="text"]{width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text)}
+  .ai-key-row select,.ai-key-row input[type="text"],.ai-key-row input[type="password"]{width:100%;box-sizing:border-box;font-family:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text)}
+  #aiKeyInput{-webkit-user-select:text;user-select:text;touch-action:manipulation;min-width:0}
   .ai-model-inputs{gap:8px}
   .ai-model-inputs input{flex:1 1 0;min-width:0}
   #aiProviderHint{margin:-2px 0 6px;line-height:1.65}
@@ -2325,7 +2332,7 @@
       <div class="ai-key-row">
         <label for="aiKeyInput" id="aiKeyLabel">DeepSeek API Key</label>
         <div class="ai-key-wrap">
-          <input id="aiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-...">
+          <input id="aiKeyInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="done" placeholder="sk-...">
           <button id="btnAiKeyShow" type="button" class="mini" title="显示或隐藏 Key">显示</button>
         </div>
       </div>
@@ -14265,6 +14272,23 @@
   $('aiKeyInput').addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); saveAiKeyFromDialog(); }
   });
+  // 安卓 WebView 兜底：点击密钥输入框（或标签）后确保拿到焦点并弹出键盘
+  (function setupKeyInputFocusFix() {
+    var ki = $('aiKeyInput');
+    if (!ki) return;
+    var ensure = function () {
+      setTimeout(function () {
+        try {
+          if (document.activeElement !== ki) ki.focus();
+          try { var len = ki.value.length; ki.setSelectionRange(len, len); } catch (eSel) {}
+        } catch (e) {}
+      }, 40);
+    };
+    ki.addEventListener('touchend', ensure, { passive: true });
+    ki.addEventListener('click', ensure);
+    var lab = document.querySelector('label[for="aiKeyInput"]');
+    if (lab) lab.addEventListener('click', ensure);
+  })();
   bindButton($('noteClose'), closeModals);
   bindButton($('noteCancel'), closeModals);
   bindButton($('noteSave'), saveNoteEdit);
